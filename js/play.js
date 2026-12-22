@@ -26,7 +26,8 @@ export function makePlay(G, n) {
   // bubblan som fastnar glider sista biten till sin plats, och grannarna gungar 1 bildpunkt utåt (a7)
   const nud = new Map();
   // Byt: bubblorna hoppar över varandra (0,15 s). Efter ett skott rullar nästa bubbla från Byt in i slungan (a8)
-  let flashT = 0;   // bombens gräddvita blixt (a9)
+  let flashT = 0;
+  const bolts = [], seeds = [];   // åskans blixt och maskrosens frön (a12)   // bombens gräddvita blixt (a9)
   const SWAP = 0.15; let load = null, dropT = 0;
   const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
   // layouten räknas om varje bildruta (telefonens storlek och säkra yta)
@@ -78,7 +79,25 @@ export function makePlay(G, n) {
     const boom = b.k === 'bomb';
     // bomben: allt inom räckhåll spricker utifrån och in i takt med tryckvågen
     const del = res.popped.map((p, i) => (boom ? Math.hypot(cx(p.r, p.c) - cx(r, c), cy(p.r) - cy(r)) / 27 * 0.12 : i * 0.035));
-    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : p.v.k === 'bomb' ? PAL.gul[1] : PAL.sten[1], i, n: boom ? 9 : 6, sp: boom ? 85 : 55 }); });
+    if (!boom && (res.bolts.length || res.seeds.length)) {
+      // blixten springer längs raden (bubblorna spricker i dess riktning); fröna når grannarna innan de spricker
+      const grp = []; for (const q of res.bolts) for (let k = q.i + 1; k < q.i + q.n; k++) grp[k] = ['b', q]; for (const q of res.seeds) for (let k = q.i + 1; k < q.i + q.n; k++) grp[k] = ['s', q];
+      let tt = 0;
+      for (let k = 0; k < del.length; k++) {
+        const q = grp[k];
+        if (!q) { del[k] = tt; tt += 0.035; continue; }
+        del[k] = del[q[1].i] + (q[0] === 'b' ? 0.03 + Math.abs(res.popped[k].c - q[1].c) * 0.016 : 0.16 + (k - q[1].i) * 0.015);
+        tt = Math.max(tt, del[k] + 0.035);
+      }
+      const L = (q) => at(q);
+      for (const q of res.bolts) { const [x0, y0] = L(q); bolts.push({ x0, y: y0, xa: ly.bx + R, xb: ly.bx + BW - R, t: -del[q.i] }); }
+      for (const q of res.seeds) {
+        const [x0, y0] = L(q);
+        for (let k = q.i + 1; k < q.i + q.n; k++) { const [x1, y1] = L(res.popped[k]); for (let j = 0; j < 3; j++) seeds.push({ x0, y0, x1: x1 + (j - 1) * 3, y1: y1 - 2 + j * 2, t: -del[q.i] - j * 0.02, h: hash(k, j, 7) }); }
+        for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.15 + 0.7 * hash(q.r, j, 8)); seeds.push({ x0, y0, x1: x0 + Math.cos(a) * 26, y1: y0 + Math.sin(a) * 22, t: -del[q.i] - 0.03 * j, h: hash(q.c, j, 9) }); }
+      }
+    }
+    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : p.v.k === 'bomb' ? PAL.gul[1] : p.v.k === 'mask' ? 0xf0e4cc : p.v.k === 'aska' ? PAL.skiffer[1] : PAL.sten[1], i, n: boom ? 9 : 6, sp: boom ? 85 : 55 }); });
     if (boom) {   // ring som växer, sot och gnistor
       const [x, y] = at({ r, c });
       fx.ring(x, y, 4, 34, 0.3, 0xfff8ec, 2); fx.ring(x, y, 2, 20, 0.22, PAL.gul[0], 1);
@@ -102,8 +121,9 @@ export function makePlay(G, n) {
     });
     const big = res.popped.length + res.fell.length;
     const ty = res.fell.length ? Math.max(ly.top + 10, Math.round(topY) - 18) : V.H * 0.4;   // «Plums!» ovanför klumpen
-    if (big >= 10) later(0.2, () => fx.rise(t('Plums!'), V.W / 2, ty, K.gul));
-    else if (big >= 6) later(0.2, () => fx.rise(t('Bra!'), V.W / 2, V.H * 0.4, K.cream));
+    const tw0 = res.bolts.length || res.seeds.length ? Math.max(0.2, Math.max(...del) + 0.1) : 0.2;   // efter blixten och fröna
+    if (big >= 10) later(tw0, () => fx.rise(t('Plums!'), V.W / 2, ty, K.gul));
+    else if (big >= 6) later(tw0, () => fx.rise(t('Bra!'), V.W / 2, V.H * 0.4, K.cream));
     if (res.popped.length || res.freed.length) G.guide?.event('pop');
     fixColors();
     persist();
@@ -210,6 +230,27 @@ export function makePlay(G, n) {
         continue;
       }
       ctx.drawImage(f.im, Math.round(f.x - 8), Math.round(f.y - 8));
+    }
+    // åskans blixt: gul sicksack längs raden i 0,2 s, fronten når kanten efter 0,17 s
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i]; b.t += dt; if (b.t < 0) continue; if (b.t > 0.2) { bolts.splice(i, 1); continue; }
+      const reach = Math.min(1, b.t / 0.17) * Math.max(b.x0 - b.xa, b.xb - b.x0), fl = Math.floor(b.t / 0.05);
+      const pts = []; for (let x = b.xa; x <= b.xb; x += 6) if (Math.abs(x - b.x0) <= reach) pts.push([x, b.y + ((Math.round(x / 6) + fl) % 2 ? -3 : 3) + Math.round((hash(x, fl, 3) - 0.5) * 2)]);
+      if (b.t > 0.15 && fl % 2) continue;   // flimrar innan den slocknar
+      for (let j = 1; j < pts.length; j++) {
+        const [xa, ya] = pts[j - 1], [xb, yb] = pts[j], n = Math.max(Math.abs(xb - xa), Math.abs(yb - ya));
+        for (let q = 0; q <= n; q++) { const X = Math.round(xa + (xb - xa) * q / n), Y = Math.round(ya + (yb - ya) * q / n); ctx.fillStyle = css(PAL.gul[3]); ctx.fillRect(X, Y - 2, 1, 6); ctx.fillStyle = css(PAL.gul[1]); ctx.fillRect(X, Y - 1, 1, 4); ctx.fillStyle = css(PAL.gul[0]); ctx.fillRect(X, Y, 1, 2); }
+      }
+    }
+    // maskrosens frön: blåser ut till grannarna (0,16 s) och driver sedan vidare uppåt
+    for (let i = seeds.length - 1; i >= 0; i--) {
+      const f = seeds[i]; f.t += dt; if (f.t < 0) continue; if (f.t > 0.6) { seeds.splice(i, 1); continue; }
+      let x, y;
+      if (f.t < 0.16) { const k = f.t / 0.16; x = f.x0 + (f.x1 - f.x0) * k; y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * 4; }
+      else { const k = (f.t - 0.16) / 0.44; x = f.x1 + (f.x1 - f.x0) * 0.4 * k + Math.sin(f.t * 9 + f.h * 6) * 2; y = f.y1 - 14 * k; }
+      if (f.t > 0.45 && Math.floor(f.t * 20) % 2) continue;
+      ctx.fillStyle = css(PAL.vitt[2]); ctx.fillRect(Math.round(x), Math.round(y) + 1, 1, 2);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 1);
     }
     // siktet
     if (aim && !ball) {
