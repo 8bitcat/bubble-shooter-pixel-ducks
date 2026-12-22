@@ -25,6 +25,9 @@ export function makePlay(G, n) {
   const timers = [], later = (s, f) => timers.push({ t: s, f });
   // bubblan som fastnar glider sista biten till sin plats, och grannarna gungar 1 bildpunkt utåt (a7)
   const nud = new Map();
+  // Byt: bubblorna hoppar över varandra (0,15 s). Efter ett skott rullar nästa bubbla från Byt in i slungan (a8)
+  const SWAP = 0.15; let load = null, dropT = 0;
+  const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
   // layouten räknas om varje bildruta (telefonens storlek och säkra yta)
   const lay = () => {
     const bx = Math.round((V.W - BW) / 2), top = V.safeT + 40;
@@ -46,8 +49,8 @@ export function makePlay(G, n) {
     ball = { tr, k: shotKind(), c: cur, d: 0, len: pathLen(tr.path), bounced: 0 };
     S.shots++; S.left--; aim = null; idleT = 0;
     sfx('skott');
-    if (special) { S.used[special === 'bomb' ? 'bomb' : 'regn']++; special = null; }
-    else { cur = nxt; nxt = ny(); }
+    if (special) { S.used[special === 'bomb' ? 'bomb' : 'regn']++; special = null; load = { t: 0, dur: 0.18, fran: 'ovan' }; }
+    else { cur = nxt; nxt = ny(); load = { t: 0, dur: 0.24, fran: 'byt' }; dropT = 0.3; swapT = 0; }
     if (sikte > 0) sikte--;
     G.guide?.event('skott');
   }
@@ -124,7 +127,7 @@ export function makePlay(G, n) {
     special = k; save.boost[k]--; persist(); sfx('klick');
     G.st8?.('hjalpmedel_' + k);
   }
-  function swap() { if (ball || special) return; [cur, nxt] = [nxt, cur]; swapT = 0.2; sfx('klick'); G.guide?.event('byt'); }
+  function swap() { if (ball || special || load) return; [cur, nxt] = [nxt, cur]; swapT = SWAP; sfx('klick'); G.guide?.event('byt'); }
 
   // ---------- ritning ----------
   const SKY = css(PAL.vatten[0]), MOLN = '#fff8ec';
@@ -218,17 +221,25 @@ export function makePlay(G, n) {
     // gummibandet och bubblan i slungan
     const pull = aim ? 3 : 0;
     ctx.fillStyle = css(PAL.rod[2]); ctx.fillRect(ly.sx - 9, ly.sy - 4, 7, 1); ctx.fillRect(ly.sx + 3, ly.sy - 4, 7, 1);
-    if (!ball) {
-      const k = special || 'b', im = bubble(k, cur), sc = swapT > 0 ? 1 - swapT * 2 : 1;
-      if (swapT > 0) swapT -= dt;
-      const w = Math.max(2, Math.round(16 * sc)); ctx.drawImage(im, ly.sx - (w >> 1), ly.sy - 8 + pull + (8 - (w >> 1)), w, w);
-      if (special) { const a = 0.35 + 0.35 * Math.sin(V.t * 8); ctx.globalAlpha = a; ctx.drawImage(icon(special === 'bomb' ? 'bomb' : 'regn'), ly.sx - 6, ly.sy - 22); ctx.globalAlpha = 1; }
-    }
     const kp = keeper(Math.floor(V.t * 2) % 2 && !aim ? 1 : 0); ctx.drawImage(kp, ly.sx - 44, ly.sy - 14);
-    // nästa bubbla (tryck = byt) med ordet «Byt» under (K3)
-    const nx = ly.sx + 30, ny0 = ly.sy - 2;
+    // bubblan i slungan och nästa bubbla (tryck = byt) med ordet «Byt» under (K3); mittpunkterna P0 och P1
+    const nx = ly.sx + 30, ny0 = ly.sy - 2, P0 = [ly.sx, ly.sy + pull], P1 = [nx, ny0 + 1];
+    let cp = P0, np = P1, visN = true;
+    if (swapT > 0) {   // den nya bubblan i slungan hoppar över i en båge, den gamla går under tillbaka till Byt
+      swapT -= dt; const k = Math.min(1, 1 - Math.max(0, swapT) / SWAP), e = ease(k), h = Math.sin(k * Math.PI);
+      cp = [P1[0] + (P0[0] - P1[0]) * e, P1[1] + (P0[1] - P1[1]) * e - h * 10];
+      np = [P0[0] + (P1[0] - P0[0]) * e, P0[1] + (P1[1] - P0[1]) * e + h * 3];
+    }
+    if (load) {   // efter skottet: nästa bubbla rullar från Byt (två små studsar), eller släpps ner när ett hjälpmedel använts
+      load.t += dt; const k = Math.min(1, load.t / load.dur), e = ease(k);
+      cp = load.fran === 'byt' ? [P1[0] + (P0[0] - P1[0]) * e, P1[1] + (P0[1] - P1[1]) * e - Math.abs(Math.sin(k * Math.PI * 2)) * 2] : [P0[0], P0[1] - 10 * (1 - e)];
+      if (k >= 1) load = null;
+    }
+    if (dropT > 0) { dropT -= dt; if (dropT > 0.15) visN = false; else np = [P1[0], P1[1] - 10 * Math.max(0, dropT) / 0.15]; }   // ny bubbla faller ner vid Byt
     ctx.fillStyle = 'rgba(42,28,30,0.35)'; ctx.fillRect(nx - 9, ny0 + 7, 18, 3);
-    ctx.drawImage(bubble('b', nxt), nx - 8, ny0 - 7);
+    if (visN) ctx.drawImage(bubble('b', nxt), Math.round(np[0] - 8), Math.round(np[1] - 8));
+    ctx.drawImage(bubble(special || 'b', cur), Math.round(cp[0] - 8), Math.round(cp[1] - 8));
+    if (special) { const a = 0.35 + 0.35 * Math.sin(V.t * 8); ctx.globalAlpha = a; ctx.drawImage(icon(special === 'bomb' ? 'bomb' : 'regn'), ly.sx - 6, ly.sy - 22); ctx.globalAlpha = 1; }
     text(ctx, t('Byt'), nx, ny0 + 12, { align: 'center', color: K.cream, outline: K.ink });
     hits.add(nx - 13, ny0 - 13, 26, 34, swap, { sound: false });
     G.targets.byt = [nx - 13, ny0 - 13, 26, 34];
