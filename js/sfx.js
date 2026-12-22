@@ -12,7 +12,7 @@ export function unlockAudio() {
 }
 const filer = {};
 function loadFiles() {
-  fetch('audio/lista.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((lista) => { for (const n of lista || []) {
+  fetch('audio/lista.json').then((r) => (r.ok || r.status === 0 ? r.json() : [])).catch(() => []).then((lista) => { for (const n of lista || []) {
     fetch(`audio/${n}.m4a`).then((r) => (r.ok || r.status === 0 ? r.arrayBuffer() : null)).then((b) => b && b.byteLength > 100 && ac.decodeAudioData(b, (buf) => { filer[n] = buf; if (n === 'musik' && LJUD.musik) musik(true); }, () => {})).catch(() => {});
   } });
 }
