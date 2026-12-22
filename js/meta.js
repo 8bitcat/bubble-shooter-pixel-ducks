@@ -69,6 +69,31 @@ export const pipBild = (on) => bild('pip:' + on, 8, 7, (P) => {
   P.kontur();
 });
 
+// ---------- s4 Ankboken: en sida per ras (räknas ur save.raser, som G.win fyller per vik) och guldungen ----------
+// En full sida ger en belöning en gång (save.bok[ras] = 1). En ny ras visas i en egen ruta första gången (save.bokSett).
+export const SIDOR = [
+  { ras: 'gul', mal: 30, vikar: [0, 4], gava: { coins: 300, bomb: 1 } },
+  { ras: 'grasand', mal: 30, vikar: [1], gava: { coins: 400, regn: 1 } },
+  { ras: 'mandarin', mal: 30, vikar: [2], gava: { coins: 500, bomb: 1, regn: 1 } },
+  { ras: 'ejder', mal: 30, vikar: [3], gava: { coins: 600, bomb: 1, regn: 1, sikte: 1 } },
+  { ras: 'guld', mal: 4, vikar: [], gava: { coins: 1500, bomb: 2, regn: 2, sikte: 2 } },
+];
+export const bokAntal = (s) => Math.min(s.mal, save.raser[s.ras] || 0);
+export const bokRedo = (s) => bokAntal(s) >= s.mal && !save.bok?.[s.ras];
+export const bokNagonRedo = () => SIDOR.some(bokRedo);
+export function bokHamta(s) { if (!bokRedo(s)) return null; save.bok = { ...save.bok, [s.ras]: 1 }; ge(s.gava); persist(); return s.gava; }
+// en ras som räddats men inte visats än (efter guiden, från bana 4, så att den inte stör de första banorna)
+export const nyRas = () => (save.guide.klar && save.lvl >= 4 ? SIDOR.find((s) => (save.raser[s.ras] || 0) > 0 && !save.bokSett?.[s.ras]) || null : null);
+export function bokSett(ras) { save.bokSett = { ...save.bokSett, [ras]: 1 }; persist(); }
+// en tom plats i boken: ankungens form i pergamentets mörka ton
+const SKUGGA = new Map();
+export function ankSkugga(im) {
+  if (SKUGGA.has(im)) return SKUGGA.get(im);
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = css(PAL.papper[2]); g.fillRect(0, 0, c.width, c.height);
+  SKUGGA.set(im, c); return c;
+}
+
 // en belöning { coins, bomb, regn, sikte } läggs till
 export function ge(g) {
   if (g.coins) save.coins += g.coins;

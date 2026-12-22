@@ -18,7 +18,7 @@ import { startUpdate } from './update.js';
 import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
-import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera } from './meta.js';
+import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas } from './meta.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
 const canvas = document.getElementById('game');
@@ -108,6 +108,7 @@ const G = {
     const w = G.afterWin; G.afterWin = null; if (!w) return;
     const o = save.offers;
     if (kistaFull() && save.guide.klar) { G.dlg.show('kista', {}); return; }   // s1: kistan öppnas när den är full
+    { const r = nyRas(); if (r) { G.dlg.show('nyras', { ras: r.ras }); return; } }   // s4: en ny ras visas första gången
     if (w.n >= 2 && G.notes.canAsk()) { G.dlg.show('notis'); return; }
     if (w.stars === 3 && save.sessions >= 3 && !o.ankpaket && save.lvl >= 6) { o.ankpaket = Date.now(); persist(); G.dlg.show('offer'); st8('erbjudande_visat', { plats: 'ankpaket' }); return; }
     if (w.stars === 3 && w.n >= 5) happyMoment('tre_stjarnor', save.days.length);

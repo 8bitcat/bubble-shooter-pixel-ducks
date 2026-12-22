@@ -11,7 +11,7 @@ import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
-import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild } from './meta.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild, bokNagonRedo } from './meta.js';
 
 // Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
 // räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
@@ -191,12 +191,14 @@ export function makeHome(G) {
         iconButton(ctx, fx0, py, 'feather', fit(t('Bana {0}', dag.n), 2 * fx0 + 20), () => G.play(dag.n), { badge: '×2' });
         G.targets.dagens = [fx0 - 4, py - 2, 32, 37];
       }
-      // ikonknapparna
-      const iy = py + 40, xs = [0.14, 0.38, 0.62, 0.86].map((f) => Math.round(V.W * f) - 12);
-      iconButton(ctx, xs[0], iy, 'map', t('Banor'), () => G.dlg.show('banor'));
-      iconButton(ctx, xs[1], iy, 'gift', t('Gåva'), () => G.dlg.show('gift'), { dot: giftReady() });
-      iconButton(ctx, xs[2], iy, 'shop', t('Butik'), () => { G.st8('butik_oppnad', { plats: 'start' }); G.dlg.show('shop'); }, { dot: offerLeft() > 0 });
-      iconButton(ctx, xs[3], iy, 'gear', t('Meny'), () => G.dlg.show('meny'));
+      // ikonknapparna: Banor, Gåva, Ankbok (s4), Butik och Meny. Orden kortas så att de inte går in i grannens
+      const iy = py + 40, xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => Math.round(V.W * f) - 12), lw = Math.floor(V.W / 5) - 1;
+      iconButton(ctx, xs[0], iy, 'map', fit(t('Banor'), lw), () => G.dlg.show('banor'));
+      iconButton(ctx, xs[1], iy, 'gift', fit(t('Gåva'), lw), () => G.dlg.show('gift'), { dot: giftReady() });
+      iconButton(ctx, xs[2], iy, 'book', fit(t('Ankbok'), lw), () => { G.st8('ankbok_oppnad'); G.dlg.show('ankbok', {}); }, { dot: bokNagonRedo() });
+      iconButton(ctx, xs[3], iy, 'shop', fit(t('Butik'), lw), () => { G.st8('butik_oppnad', { plats: 'start' }); G.dlg.show('shop'); }, { dot: offerLeft() > 0 });
+      iconButton(ctx, xs[4], iy, 'gear', fit(t('Meny'), lw), () => G.dlg.show('meny'));
+      G.targets.ankbok = [xs[2] - 4, iy - 2, 32, 37];
       G.targets.gava = [xs[1] - 4, iy - 2, 32, 37];
       void plank; void ITEMS; void ANTAL;
     },

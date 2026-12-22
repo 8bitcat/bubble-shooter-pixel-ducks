@@ -24,3 +24,13 @@
   en i taget. «Gratis från vinstserien!» stiger över slungan. Spela-knappen visar serien som fem små ankor på överkanten
   (gula = vinster i rad) och bomben/regnbågen som väntar. Provat: serie 2 → vinst → 3; bana med bomben i slungan
   (special=bomb, bomb-antalet oförändrat 1→2→1); serie 5: bomb, skott, sedan regnbåge; loseHeart → 0. Inga konsolfel.
+- **s4** – Ankboken. meta.js `SIDOR`: fem sidor (gul ankunge 30 – Vassviken och Åskviken, gräsand 30 – Isviken, mandarinand
+  30 – Stenviken, ejder 30 – Maskrosviken, guldunge 4 – Veckans ankjakt), räknade ur `save.raser` som G.win redan fyllde.
+  En full sida ger en belöning en gång (`save.bok`): 300 mynt + bomb, 400 + regnbåge, 500 + bomb + regnbåge, 600 + en av
+  varje, guldsidan 1 500 + två av varje. Rutan «Ankboken» (metarutor.js): fem flikar med ankungen (skugga när rasen inte
+  räddats), namn, «12/30», «Finns i: …», 6×5 platser (ankungen eller dess skugga, ritad med gfx.js duckling()), «Full sida:»
+  med belöningen och «Hämta». En ny ras visas i rutan «Ny anka!» första gången (G.afterRound, från bana 4 efter guiden,
+  `save.bokSett`) med «Öppna Ankboken». Hemskärmen har nu fem ikonknappar: Banor, Gåva, Ankbok (röd prick när en sida
+  kan hämtas), Butik, Meny; orden kortas med fit() till 1/5 av bredden. Provat i 390×844, 375×667 och 430×932 med
+  CDP-tryck: «Ny anka!» → «Öppna Ankboken» → gräsandssidan, fliken Gul (30/30) → «Hämta» +300 mynt och bomb, guldsidan,
+  «Stäng», ikonknappen öppnar boken. Inga konsolfel.
