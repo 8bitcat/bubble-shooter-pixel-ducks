@@ -22,7 +22,9 @@ export const hits = {
   block(x = 0, y = -50, w = 999, h = 2000) { areas.push({ x, y, w, h, f: null, o: { block: true } }); },
   top(px, py) { for (let i = areas.length - 1; i >= 0; i--) { const a = areas[i]; if (px >= a.x && px < a.x + a.w && py >= a.y && py < a.y + a.h) return a; } return null; },
   down(px, py) { held = this.top(px, py); return held; },
-  up(px, py) { const a = this.top(px, py); const h = held; held = null; if (a && a === h && a.f) { if (a.o.sound !== false) sfx(a.o.sound || 'klick'); a.f(px, py); return true; } return !!a; },
+  // ytorna skapas på nytt varje bildruta: samma knapp = samma läge och storlek (±2 för små rörelser), inte samma objekt.
+  // Med === gick bara tryck kortare än en bildruta fram, och ett riktigt fingertryck är 50–150 ms (rapporten 22 dec).
+  up(px, py) { const a = this.top(px, py); const h = held; held = null; if (a && h && a.f && Math.abs(a.x - h.x) <= 2 && Math.abs(a.y - h.y) <= 2 && a.w === h.w && a.h === h.h) { if (a.o.sound !== false) sfx(a.o.sound || 'klick'); a.f(px, py); return true; } return !!a; },
   cancel() { held = null; },
   isHeld: (x, y, w, h) => !!held && held.x <= x && held.y <= y && held.x + held.w >= x + w && held.y + held.h >= y + h,
   list: () => areas.slice(),
@@ -72,7 +74,8 @@ export const fit = (s, w, o) => { if (tw(s, o) <= w) return s; while (s.length >
 export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const [ljus, bas, mork, ink, skugga] = STIL[o.disabled ? 'gra' : o.stil || 'tra'];
-  const down = onTap && hits.isHeld(x, y - 3, w, h + 6), d = down ? 2 : 0;
+  const ex = Math.max(0, Math.ceil((22 - h) / 2));   // tryckytan minst 22 bildpunkter (44 pt) hög
+  const down = onTap && hits.isHeld(x, y - ex, w, h + 2 * ex), d = down ? 2 : 0;
   const L = c(ljus), B = c(bas), M = c(mork);
   ctx.fillStyle = K.ink; ctx.fillRect(x + 1, y + d, w - 2, h - d); ctx.fillRect(x, y + 1 + d, w, h - 2 - d);
   ctx.fillStyle = M; ctx.fillRect(x + 1, y + 1 + d, w - 2, h - 2 - d);
@@ -87,7 +90,6 @@ export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   if (o.sub) text(ctx, o.sub, x + w / 2, mid + 8, { align: 'center', color: ink });
   if (o.dot) reddot(ctx, x + w - 4, y - 2);
   if (onTap) {
-    const ex = Math.max(0, Math.ceil((22 - h) / 2));   // tryckytan minst 22 bildpunkter (44 pt) hög
     hits.add(x, y - ex, w, h + 2 * ex, () => { if (o.disabled) { o.onDisabled?.(); sfx('fel'); return; } onTap(); }, { sound: o.disabled ? false : o.sound });
   }
 }

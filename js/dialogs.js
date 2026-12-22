@@ -73,7 +73,8 @@ export function makeDialogs(G) {
     text(ctx, tn(kvar, '{0} ankunge kvar', '{0} ankungar kvar'), x + w / 2, p.y + 20, { align: 'center', bold: true, color: K.ink });
     para(ctx, tips, p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
     let by = p.y + 38 + tipsH;
-    button(ctx, x + 12, by, w - 24, bh0, t('+5 drag · {0}', EXTRA_DRAG_MYNT), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'extra_drag' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= EXTRA_DRAG_MYNT; persist(); sfx('mynt'); close(() => S.more(5)); G.st8('extra_drag_mynt'); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
+    // utan mynt: butiken, och sedan tillbaka till «Slut på drag!» (förut stod banan still med 0 drag efter köpet)
+    button(ctx, x + 12, by, w - 24, bh0, t('+5 drag · {0}', EXTRA_DRAG_MYNT), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'extra_drag' }); close(() => { G.dlg.show('shop', 'mynt'); G.dlg.queue.push(['lose', S]); }); return; } save.coins -= EXTRA_DRAG_MYNT; persist(); sfx('mynt'); close(() => S.more(5)); G.st8('extra_drag_mynt'); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
     by += bh0 + 6;
     if (visKop) {
       const pr = priceText('raddning');
@@ -302,7 +303,7 @@ export function makeDialogs(G) {
 
   // ---------- kön ----------
   Object.assign(D, {
-    show(name, arg) { if (D.open === name && name !== 'tip') return; if (D.open) { if (!D.queue.some((q) => q[0] === name)) D.queue.push([name, arg]); return; } D.open = name; D.arg = arg; D.t = 0; D.closing = 0; if (name === 'shop') S8('butik', arg || 'start'); },
+    show(name, arg) { if (D.open === name && name !== 'tip') return; if (name === 'lose' && (G.sceneName !== 'play' || G.scene?.S !== arg || !arg.over)) return; if (D.open) { if (!D.queue.some((q) => q[0] === name)) D.queue.push([name, arg]); return; } D.open = name; D.arg = arg; D.t = 0; D.closing = 0; if (name === 'shop') S8('butik', arg || 'start'); },
     swap(name, arg) { D.open = name; D.arg = arg; D.t = 0; },
     back: () => close(),
     autoOpen() { if (giftReady() && save.guide.klar && save.wins > 0) D.show('gift'); },   // högst en ruta av sig själv per start (K9)
