@@ -16,8 +16,10 @@
 - **1.0 bygge 1** VALID 22 dec 12:14, IN_BETA_TESTING i gruppen «Intern», Carl INSTALLED.
 - **Inskickad till App Review 22 dec** (reviewSubmission `343d1731…`) med alla sju köpen, WAITING_FOR_REVIEW,
   släpps efter godkännande (AFTER_APPROVAL).
+- **1.0 bygge 2** (dfc5132: knapparna tar riktiga fingertryck, «Köp mynt» leder tillbaka till «Slut på drag!») VALID 22 dec
+  14:10, IN_BETA_TESTING. Bygge 1 i granskningen har knappfelet: vid avslag, koppla bygge 2 (`asc-app.mjs bygge`) och skicka igen.
+- Apprapporten: https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks/ (49 förslag, Carl väljer).
 - Butiksbilder: 15 språk × 6,9" / 6,5" / iPad 13" × 5 bilder. `asc-app.mjs` försöker nu igen vid tillfälligt 401.
-- Apprapporten efter 1.0 är beställd i tornet (`/rapport/bubble-shooter-pixel-ducks/`).
 
 ## Medan versionen granskas
 - Ändringar byggs som nytt bygge med samma version och nästa byggnummer (`bygg_start.cmd … 2 1.0`) till TestFlight.
