@@ -438,12 +438,20 @@ export function makeDialogs(G) {
             : k === 'raddning' ? null : { title: t('Tack!'), text: t('{0} mynt har lagts till.', P.coins), ikon: 'coin' };
       if (a) D.show('reward', a);
     },
+    // Nedtoningen har en egen styrka (D.dimA): den ligger kvar medan en ruta tonas ut och tonas ut först när ingen ny
+    // ruta öppnades (från kön eller i after-callbacken). Bytet ritas i samma bildruta, så banan blinkar aldrig fram
+    // i full färg mellan två rutor (a4).
+    dimA: 0,
     draw(ctx, dt) {
-      if (!D.open) return;
+      if (!D.open) {
+        if (D.dimA > 0) { D.dimA = Math.max(0, D.dimA - dt / 0.15); ctx.globalAlpha = D.dimA; dim(ctx, 0.55); ctx.globalAlpha = 1; }
+        return;
+      }
       D.t += dt;
       let a = Math.min(1, D.t / 0.2);
-      if (D.closing) { D.closing -= dt; a = Math.max(0, D.closing / 0.15); if (D.closing <= 0) { const f = D.after, was = D.open; D.open = null; D.after = null; D.closing = 0; D.vik = was === 'banor' ? D.vik : D.vik; f?.(); if (!D.open && D.queue.length) { const [n, ar] = D.queue.shift(); D.show(n, ar); } return; } }
-      ctx.globalAlpha = a; dim(ctx, 0.55); hits.block();
+      if (D.closing) { D.closing -= dt; a = Math.max(0, D.closing / 0.15); if (D.closing <= 0) { const f = D.after; D.open = null; D.after = null; D.closing = 0; f?.(); if (!D.open && D.queue.length) { const [n, ar] = D.queue.shift(); D.show(n, ar); } D.draw(ctx, 0); return; } }
+      D.dimA = Math.max(D.dimA, Math.min(1, D.t / 0.2));
+      ctx.globalAlpha = D.dimA; dim(ctx, 0.55); hits.block(); ctx.globalAlpha = a;
       ctx.save(); ctx.translate(0, Math.round((1 - ease(Math.min(1, D.t / 0.2))) * 16) * (D.closing ? 0 : 1));
       const was = D.open;
       if (D.closing) { const ga = ctx.globalAlpha; R[was]?.(ctx, D.arg); ctx.globalAlpha = ga; hits.begin(); hits.block(); } else R[was]?.(ctx, D.arg);
