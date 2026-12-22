@@ -60,9 +60,12 @@ export function armera(G) {
   const i = G.arm.findIndex((k) => (k === 'sikte' ? !inf.sikte : !inf.special)); if (i < 0) return;
   const k = G.arm[i];
   if ((save.boost[k] || 0) <= 0) { G.arm.splice(i, 1); return; }
-  const r = G.targets['boost_' + k]; if (!r) return;
-  const a = hits.list().find((h) => h.f && Math.abs(h.x - r[0]) <= 1 && Math.abs(h.y - r[1]) <= 1 && h.w === r[2] && h.h === r[3]); if (!a) return;
-  G.arm.splice(i, 1); a.f();
+  if (sc.S.arm) { if (!sc.S.arm(k)) return; G.arm.splice(i, 1); }   // play.js lägger det i slungan (banor-agenten)
+  else {   // reserv: samma tryckyta som knappen
+    const r = G.targets['boost_' + k]; if (!r) return;
+    const a = hits.list().find((h) => h.f && Math.abs(h.x - r[0]) <= 1 && Math.abs(h.y - r[1]) <= 1 && h.w === r[2] && h.h === r[3]); if (!a) return;
+    G.arm.splice(i, 1); a.f();
+  }
   if (G.armGratis?.includes(k)) { G.armGratis.splice(G.armGratis.indexOf(k), 1); const [x, y] = inf.shooter; fx.rise(t('Gratis från vinstserien!'), x, y - 34, '#f6d050', 1.6); fx.glitter(x, y - 4, 6); }
 }
 // serien som små ankor (8×7) på Spela-knappen: gula för varje vinst i rad (högst 5), mörka för resten
@@ -129,7 +132,7 @@ export function ritaJakt(ctx, G) {
     sc.guld = b ? { r: b[0], c: b[1], cell: get(g, b[0], b[1]), fri: false, sagt: false } : { cell: null };
   }
   const q = sc.guld; if (!q.cell) return;
-  const inf = sc.info(), [sx, sy] = inf.shooter, bx = sx - BW / 2, top = V.safeT + 40;
+  const inf = sc.info(), [sx, sy] = inf.shooter, bx = sx - BW / 2, top = sc.S.taketY ?? inf.top ?? V.safeT + 40;   // taket från play.js
   const x = Math.round(bx + cx(q.r, q.c)), y = Math.round(top + cy(q.r) - sc.S.scroll);
   if (!inf.intro && !q.sagt) { q.sagt = true; fx.rise(t('Rädda guldungen!'), V.W / 2, top + 50, css(GU[1]), 1.8); }
   if (get(g, q.r, q.c) !== q.cell) { if (!q.fri) { q.fri = true; fx.glitter(x, y, 10); } return; }

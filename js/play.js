@@ -91,6 +91,8 @@ export function makePlay(G, n) {
     const shotY = Math.min(SHOT_Y + 50, V.H - V.safeB - top - 84);   // höga skärmar: lite längre skott i stället för tomt gräs
     return { bx, top, shotY, sx: bx + BW / 2, sy: top + shotY };
   };
+  // taket på skärmen (överkanten av rad 0 när kameran står i toppen): meta.js ritaJakt ritar guldungen efter det
+  Object.defineProperty(S, 'taketY', { get: () => lay().top, enumerable: false });
   const targetScroll = (ly) => Math.max(0, cy(Math.max(0, lowestRow(g))) + SHOT_GAP - ly.shotY);
   S.scroll = targetScroll(lay());
   // banans början (a15): kameran glider över taket (0,8 s), ankungarna vinkar och «Rädda N ankungar» syns innan slungan
@@ -111,7 +113,7 @@ export function makePlay(G, n) {
     ball = { tr, k: shotKind(), c: cur, d: 0, len: pathLen(tr.path), bounced: 0 };
     S.shots++; S.left--; aim = null; idleT = 0;
     sfx('skott');
-    if (special) { S.used[special === 'bomb' ? 'bomb' : 'regn']++; special = null; load = { t: 0, dur: 0.18, fran: 'ovan' }; }
+    if (special) { save.boost[special] = Math.max(0, (save.boost[special] || 0) - 1); persist(); S.used[special === 'bomb' ? 'bomb' : 'regn']++; special = null; load = { t: 0, dur: 0.18, fran: 'ovan' }; }
     else { cur = nxt; nxt = ny(); load = { t: 0, dur: 0.24, fran: 'byt' }; dropT = 0.3; swapT = 0; }
     if (sikte > 0) sikte--;
     G.guide?.event('skott');
@@ -242,15 +244,23 @@ export function makePlay(G, n) {
   }
 
   // ---------- hjälpmedlen ----------
+  // Bomb och regnbåge dras ur förrådet först när skottet går (fire), så att ett hjälpmedel som byts bort eller ångras
+  // aldrig försvinner. Sikte dras direkt (det gäller fem skott).
   function boost(k) {
     endIntro();
     if (ball || S.over) return;
     if ((save.boost[k] || 0) <= 0) { G.dlg.show('boost', { k, play: S }); return; }
-    if (k === 'sikte') { if (sikte > 0) return; save.boost.sikte--; sikte = 5; S.used.sikte++; sfx('stjarna', 1); persist(); return; }
-    if (special === k) { special = null; return; }   // tryck igen = ångra (inget dras)
-    special = k; save.boost[k]--; persist(); sfx('klick');
-    G.st8?.('hjalpmedel_' + k);
+    if (k !== 'sikte' && special === k) { special = null; return; }   // tryck igen = ångra (inget dras)
+    S.arm(k);
   }
+  // lägg hjälpmedlet k i slungan utan knappen (meta.js: gratisbomben och rutan före banan) → true om det ligger där
+  S.arm = (k) => {
+    if (ball || S.over || (save.boost[k] || 0) <= 0) return false;
+    if (k === 'sikte') { if (sikte > 0) return false; save.boost.sikte--; sikte = 5; S.used.sikte++; sfx('stjarna', 1); persist(); return true; }
+    if (special === k) return true;
+    special = k; sfx('klick'); G.st8?.('hjalpmedel_' + k);
+    return true;
+  };
   function swap() { if (intro) { endIntro(); load = null; dropT = 0; } if (ball || special || load) return; [cur, nxt] = [nxt, cur]; swapT = SWAP; sfx('klick'); G.guide?.event('byt'); }
 
   // ---------- ritning ----------
@@ -421,7 +431,7 @@ export function makePlay(G, n) {
     const by = ly.sy + 22, bxs = [V.W / 2 - 64, V.W / 2 - 12, V.W / 2 + 40];   // luft mellan orden (Farbjoker, Tähtäin)
     [['bomb', t('Bomb')], ['regn', t('Regnbåge')], ['sikte', t('Sikte')]].forEach(([k, lab], i) => {
       const on = (k === 'sikte' && sikte > 0) || special === k;
-      iconButton(ctx, bxs[i], by, k === 'regn' ? 'regn' : k === 'bomb' ? 'bomb' : 'aim', on && k === 'sikte' ? t('{0} kvar', sikte) : lab, () => boost(k), { badge: save.boost[k] || '+', stil: on ? 'gul' : 'papper' });
+      iconButton(ctx, bxs[i], by, k === 'regn' ? 'regn' : k === 'bomb' ? 'bomb' : 'aim', on && k === 'sikte' ? t('{0} kvar', sikte) : lab, () => boost(k), { badge: (save.boost[k] || 0) - (special === k ? 1 : 0) || (special === k ? '0' : '+'), stil: on ? 'gul' : 'papper' });
       G.targets['boost_' + k] = [bxs[i] - 4, by - 2, 32, 37];
     });
     // dammremsan längst ner: vattnet och ankungarna som landat
@@ -496,7 +506,7 @@ export function makePlay(G, n) {
     move(x, y) { if (!aim) return; const ly = lay(); aim.a = angleTo(ly, x, y); G.guide?.event('sikta'); },
     up(x, y) { if (!aim) return; const ly = lay(); if (y == null || y > ly.sy - 4) { aim = null; return; } aim.a = angleTo(ly, x, y); const a = aim.a; aim = null; fire(a); },
     cancel() { aim = null; },
-    info: () => ({ intro: !!intro, left: S.left, freed: S.freed, total: S.total, mal: L.mal, malKvar: S.malKvar(), fjTog, cur, nxt, special, sikte, ball: !!ball, shooter: (() => { const ly = lay(); return [ly.sx, ly.sy]; })() }),
+    info: () => ({ intro: !!intro, left: S.left, freed: S.freed, total: S.total, mal: L.mal, malKvar: S.malKvar(), fjTog, cur, nxt, special, sikte, ball: !!ball, shooter: (() => { const ly = lay(); return [ly.sx, ly.sy]; })(), top: lay().top, scroll: S.scroll }),
     // proven: skjut i en vinkel (grader)
     testShoot(deg) { if (!ball && !S.over) fire(deg * DEG); },
     ducksLeft: () => count(g, (v) => v.k === 'duck'),
