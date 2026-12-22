@@ -1,1 +1,2 @@
 All grafik är omritad: marken, dammen, skogen, de 61 byggena, bubblorna, ankungarna, ikonerna, rutorna och ett eget landskap för varje vik.
+Den nya grafiken ligger i TestFlight, version 1.0 bygge 5. Självuppdateringen går ut när Apple har godkänt 1.0.

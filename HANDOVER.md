@@ -3,7 +3,7 @@
 ## Läget nu
 - **App Store:** version 1.0 med **bygge 1** är inskickad till App Review sedan 22 dec (reviewSubmission `343d1731…`) med alla
   7 köp. Status WAITING_FOR_REVIEW, släpps efter godkännandet (AFTER_APPROVAL). Apple ID 6850623860, bundle `io.eightbitcat.bubbleducks`.
-- **TestFlight:** byggena 1–4 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. **Bygge 4** (22 dec 15:58) är det senaste.
+- **TestFlight:** byggena 1–5 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. **Bygge 5** (22 dec 18:25, omritningen) är det senaste.
 - **Bygge 1 har ett knappfel som stoppar spelet:** ett fingertryck som varar längre än en bildruta går inte fram. Det är rättat i
   bygge 2 och senare (dfc5132). Räkna med avslag på bygge 1.
 - **Omritningen är klar** (grenen omritning, mergad till master): all grafik och appikonen. Sidan med före och efter:
@@ -51,7 +51,7 @@
   `asc-testflight.mjs --bundle io.eightbitcat.bubbleducks`.
 
 ## Bevis
-- Byggloggen `bygg-1.0.log` (bygge 1–4 VALID), BESLUT.md (alla val, nyast överst), `tools/rapportval/logg-*.md` (prov per del).
+- Byggloggen `bygg-1.0.log` (bygge 1–5; bygge 5 VALID kollat 19:04, loggen slutar med 429 i statuskollen), BESLUT.md (alla val, nyast överst), `tools/rapportval/logg-*.md` (prov per del).
 - Rapporten med bilder och klipp: `D:\GamesProjects\kontrolltorn\app\rapporter\bubble-shooter-pixel-ducks\` (verktygen i `_verktyg\bubble\`).
 
 ## Öppna frågor
