@@ -1,0 +1,3 @@
+# Logg – agenten «guide» (rapportvalet 22 dec)
+
+- **u1** Guidens steg 3–5: handen ritas under målet och pekar uppåt, bubblan under handen och raden «3/5 · Hoppa över» under bubblan. Ryms raden inte hamnar den i bubblans nederkant, och ryms inte bubblan under målet (steg 5 på Spela) ligger den ovanför målet med raden överst. Provat: ny spelare genom hela guiden med CDP-pektryck (100 ms) i 390×844 och 430×932 (+ 375×667): handen under Till dammen/Bygg/Spela, Hoppa över 60–92 bp från Till dammen/Bygg och 44 bp från Spela, ingen överlappning, ett fel tryck på Nästa bana låter guiden stå kvar, 18/18 kontroller, inga konsolfel; shot.mjs start/rutor utan fel.
