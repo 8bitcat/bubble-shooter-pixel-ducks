@@ -145,16 +145,19 @@ export function makeDialogs(G) {
   }
   // ---------- hjärtan ----------
   R.hearts = (ctx) => {
+    // utan hjärtan (m2): rubriken säger det, tiden tills alla är fulla och vägen via dagens gåva när den väntar
+    const hn = hearts(), mx = maxHearts(), tom = hn <= 0, gava = tom && giftReady();
     const w = Math.min(176, V.W - 16), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3, x = (V.W - w) / 2;
-    const info = t('Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut.', owns('hjartverk') ? 10 : 20), infoH = paraH(info, w - 16);
-    const h = 15 + 34 + infoH + 6 + 30 + (visKop ? VERK_H + 2 : 0) + 20 + 8, y = Math.max(V.safeT + 22, (V.H - h) / 2);
-    const p = panel(ctx, x, y, w, h, t('Hjärtan'), () => close());
-    const hn = hearts(), mx = maxHearts();
+    const info = t('Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut.', owns('hjartverk') ? 10 : 20), infoH = paraH(info, w - 16), iy = tom ? 46 : 34;
+    const h = 15 + iy + infoH + 6 + (gava ? 30 : 0) + 30 + (visKop ? VERK_H + 2 : 0) + 20 + 8, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, tom ? t('Inga hjärtan kvar') : t('Hjärtan'), () => close());
     for (let i = 0; i < mx; i++) { ctx.globalAlpha = i < hn ? 1 : 0.3; ctx.drawImage(icon('heart'), Math.round(x + w / 2 - mx * 7 + i * 14), p.y + 2); }
     ctx.globalAlpha = 1;
     text(ctx, hn >= mx ? t('Alla hjärtan är fulla!') : t('Nästa hjärta om {0}', fmtTid(nextHeartIn())), x + w / 2, p.y + 20, { align: 'center', color: K.ink });
-    para(ctx, info, p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
-    let by = p.y + 40 + infoH;
+    if (tom) text(ctx, t('Alla fulla om {0}', fmtTid(Math.max(0, fullHeartsAt() - Date.now()))), x + w / 2, p.y + 32, { align: 'center', bold: true, color: K.ink });
+    para(ctx, info, p.x, p.y + iy, p.w, { align: 'center', color: K.brun2 });
+    let by = p.y + iy + 6 + infoH;
+    if (gava) { button(ctx, x + 12, by, w - 24, 24, t('Hämta dagens gåva'), () => close(() => G.dlg.show('gift')), { stil: 'gron', ikon: 'gift', pulse: true }); by += 30; }
     const ok = save.coins >= HJARTAN_MYNT;
     button(ctx, x + 12, by, w - 24, 24, t('Fyll på · {0}', HJARTAN_MYNT), () => { if (hn >= mx) return; if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjartan' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= HJARTAN_MYNT; refillHearts(); sfx('stjarna', 2); close(); }, { stil: 'gul', ikon: 'coin', disabled: hn >= mx });
     by += 30;
