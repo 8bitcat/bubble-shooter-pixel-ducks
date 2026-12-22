@@ -84,7 +84,11 @@ export function makePlay(G, n) {
       fx.ring(x, y, 4, 34, 0.3, 0xfff8ec, 2); fx.ring(x, y, 2, 20, 0.22, PAL.gul[0], 1);
       fx.soot(x, y, 14); fx.burst(x, y, PAL.gul[1], 6, 90); fx.burst(x, y, PAL.rod[1], 4, 70);
     }
-    res.fell.forEach((p, i) => { const [x, y] = at(p); falls.push({ x, y, im: vis(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 40, vy: -30 - i * 2, t: -0.1 - i * 0.012 }); });
+    // det som lossnar sprids åt sidorna med olika fart och spricker mot gräset (a11)
+    const fc = (v) => (v.k === 'b' ? RAMP[v.c][1] : v.k === 'mask' ? 0xf0e4cc : v.k === 'aska' ? PAL.skiffer[1] : PAL.sten[1]);
+    const mx = res.fell.reduce((a, p) => a + cx(p.r, p.c), 0) / (res.fell.length || 1);
+    let topY = Infinity;
+    res.fell.forEach((p, i) => { const [x, y] = at(p); topY = Math.min(topY, y); falls.push({ x, y, im: vis(p.v), c: fc(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 110 + (cx(p.r, p.c) - mx) * 1.2, vy: -25 - hash(p.r, p.c, 2) * 55, t: -0.06 - i * 0.008, i }); });
     res.thawed.forEach((p) => { const [x, y] = at(p); fx.burst(x, y, 0xe8f8ff, 5, 40); sfx('is'); });
     if (res.chain) sfx('aska');
     // ankungen sitter kvar i glaset tills grannen bredvid spricker (a3)
@@ -97,7 +101,8 @@ export function makePlay(G, n) {
       G.guide?.event('anka');
     });
     const big = res.popped.length + res.fell.length;
-    if (big >= 10) later(0.2, () => fx.rise(t('Plums!'), V.W / 2, V.H * 0.4, K.gul));
+    const ty = res.fell.length ? Math.max(ly.top + 10, Math.round(topY) - 18) : V.H * 0.4;   // «Plums!» ovanför klumpen
+    if (big >= 10) later(0.2, () => fx.rise(t('Plums!'), V.W / 2, ty, K.gul));
     else if (big >= 6) later(0.2, () => fx.rise(t('Bra!'), V.W / 2, V.H * 0.4, K.cream));
     if (res.popped.length || res.freed.length) G.guide?.event('pop');
     fixColors();
@@ -191,10 +196,19 @@ export function makePlay(G, n) {
       pops.splice(i, 1);
     }
     ctx.restore();
+    // ritas före marken, slungan och knapparna, så att de faller bakom dem och spricker vid gräslinjen
+    const grass = ly.sy + 14; let fallPops = 0;
     for (let i = falls.length - 1; i >= 0; i--) {
       const f = falls[i]; f.t += dt;
-      if (f.t > 0) { f.vy += 420 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
-      if (f.y > V.H + 20) { falls.splice(i, 1); continue; }
+      if (f.t > 0) {
+        f.vy += 420 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
+        if (f.x < ly.bx + 8) { f.x = ly.bx + 8; f.vx = Math.abs(f.vx) * 0.5; } else if (f.x > ly.bx + BW - 8) { f.x = ly.bx + BW - 8; f.vx = -Math.abs(f.vx) * 0.5; }
+      }
+      if (f.y >= grass - 7) {
+        falls.splice(i, 1); fx.burst(f.x, grass - 4, f.c, 5, 45); fx.burst(f.x, grass - 3, 0xfff8ec, 2, 30);
+        if (fallPops++ < 2) sfx('pop', 4 + (f.i % 8));
+        continue;
+      }
       ctx.drawImage(f.im, Math.round(f.x - 8), Math.round(f.y - 8));
     }
     // siktet
