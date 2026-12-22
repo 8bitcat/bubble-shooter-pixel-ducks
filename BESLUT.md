@@ -4,6 +4,18 @@ Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning
 
 ## 2026-12-22
 
+- **Rapportvalet, våg 2 (14 delar):**
+  - s1 Stjärnkistan (20 stjärnor ger mynt, bomb eller regnbåge) · s2 Dagens bana med dubbla fjädrar, samma för alla (frö = datum)
+  - s3 Vinstserien: 3 vinster = gratis bomb, 5 = även regnbåge · s4 Ankboken med 5 sidor och belöning per full sida
+  - s5 en strand per vik med 12 byggen (48 nya). Rekommenderat val: priser 30–90 fjädrar i stället för rapportens «från 300»,
+    eftersom en bana ger ~22 fjädrar; sista stranden blir klar vid ~bana 199
+  - s6 Veckans ankjakt (frö = veckan) med guldungen i taket · s7 «Välj hjälpmedel» före banan från bana 6, går att stänga av
+  - s8 Vinterdammen 20 dec–15 jan: snö, halsdukar, 10 vinterbanor (1001–1010), snögubben som belöning
+  - s9 nya banmål (taket, fjäderbubblor) i 32 av bana 41–200, bara på banor som inte är klarade · s10 Virvelviken, bana 201–240
+  - p3 butiken räknas en gång; nya händelser för vikar, dammen klar, ge upp, sikte och mynt
+  - p9 Ankbanken: 30 mynt per vinst, högst 3 000, öppnas för $2.99 (nytt förbrukningsköp, READY_TO_SUBMIT, följer nästa version)
+  - p8 (In-App Event) och p10 (PPO-prov) väntar på att 1.0 är READY_FOR_SALE
+  - Allt släpps som 1.0 bygge 4 till TestFlight. Butiksbilderna och texterna om de nya delarna görs till nästa version.
 - **Rapportvalet, våg 1 (33 delar, fyra agenter i egna worktrees, loggar i tools/rapportval/logg-*.md):**
   - u1 guidens hand under målet, «Hoppa över» under bubblan · u2 tipsen väntar tills rutor är stängda och ligger över slangbellan
   - u3 «Redo att bygga!» på egen rad · u4 nya feta m/M/w/W och ä/ü-prickar · u5 butiken med 42 px rader och ikoner
