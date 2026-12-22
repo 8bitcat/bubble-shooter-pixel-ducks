@@ -9,3 +9,11 @@
   Provat: prov med CDP-tryck (100 ms) i 390×844: tryck på kistan → rutan, full kista → «Öppna» → +250 mynt,
   kista 21→1, «Toppen!» stänger; kartans rad; vinst med 3 nya stjärnor 18→21 och rutan öppnas efter «Till dammen».
   Inga konsolfel.
+- **s2** – Dagens bana på riktigt. meta.js `dagens()`: en bana om dagen, fröet är dagens nummer (samma för alla), vald bland
+  de senaste 15 klarade banorna och nästa (aldrig bana 1), står fast hela dagen (`save.dag = {d, n, klar}`). Vinst på den
+  dubblar fjädrarna en gång; den gamla regeln «dagens första vinst dubblas» (`save.bonusDay`) är borta ur G.win.
+  Märkt på Spela-knappen («Bana 12 · Dagens bana» + gul ×2-skylt med fjädern) när det är nästa bana, annars som en egen
+  ikonknapp till vänster om Spela (fjädern, ×2, «Bana 7») som startar den; på kartan är dagens bana gul med en fjäder.
+  Dagens gåva säger «Dagens bana 7 ger dubbla fjädrar.» och notisen «Dagens bana ger dubbla fjädrar i dag» planeras bara
+  när dagens bana finns (guiden klar, bana ≥ 3). Provat i 390×844 med CDP-tryck: knappen till vänster startar bana 7,
+  vinst ger fj 10 (5×2, bonus), samma bana igen 5 utan bonus; skärmbilder av Spela, gåvan, kartan. Inga konsolfel.

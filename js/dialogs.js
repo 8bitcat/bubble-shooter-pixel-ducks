@@ -16,7 +16,7 @@ import { APP_STORE_ID, BUNDLE, VERSION, WEB } from './conf.js';
 import { MORE_RESERV } from './more.js';
 import { bild, PAL } from './px.js';
 import { metaRutor } from './metarutor.js';
-import { KISTA_MAL, kistaVisat, kistaFull, kistaIkon } from './meta.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaIkon, dagensOppen } from './meta.js';
 
 const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -319,6 +319,8 @@ export function makeDialogs(G) {
       text(ctx, g.coins ? String(g.coins) : '×1', cx0 + (cw - 2) / 2, cy0 + 28, { align: 'center', color: K.ink });
     });
     para(ctx, t('Kom tillbaka i morgon – gåvan växer för varje dag i rad.'), p.x, p.y + 60, p.w, { align: 'center', color: K.brun2 });
+    // s2: samma löfte som notisen – dagens bana ger dubbla fjädrar
+    const dag = dagensOppen(); if (dag) para(ctx, t('Dagens bana {0} ger dubbla fjädrar.', dag.n), p.x, p.y + 84, p.w, { align: 'center', color: K.gron2 });
     if (ready) button(ctx, x + 12, y + h - 32, w - 24, 26, t('Hämta'), () => {
       const r = claimGift(); if (!r) return;
       const from = [p.x + idx * cw + cw / 2, p.y + 34];
@@ -384,7 +386,9 @@ export function makeDialogs(G) {
     for (let i = 0; i < PER_VIK; i++) {
       const n = D.vik * PER_VIK + i + 1, cx0 = p.x + (i % COLS) * cw, cy0 = p.y + 50 + Math.floor(i / COLS) * RP, open = n <= save.lvl;
       const st = save.stars[n] || 0;
-      button(ctx, cx0, cy0, cw - 2, 22, open ? String(n) : '', () => close(() => G.play(n)), { stil: n === save.lvl ? 'gron' : open ? 'papper' : 'gra', disabled: !open, sound: 'klick', onDisabled: () => { G.flash = { s: t('Klara bana {0} först', save.lvl), life: 1.6 }; } });
+      // s2: dagens bana är gul med en fjäder (dubbla fjädrar), om fjädern och numret ryms
+      const dg = open && dagensOppen()?.n === n, fj = dg && tw(String(n), { bold: true }) + 15 <= cw - 4;
+      button(ctx, cx0, cy0, cw - 2, 22, open ? String(n) : '', () => close(() => G.play(n)), { stil: dg ? 'gul' : n === save.lvl ? 'gron' : open ? 'papper' : 'gra', ikon: fj ? 'feather' : undefined, disabled: !open, sound: 'klick', onDisabled: () => { G.flash = { s: t('Klara bana {0} först', save.lvl), life: 1.6 }; } });
       if (!open) ctx.drawImage(icon('lock'), cx0 + (cw - 14) / 2, cy0 + 4);
       for (let s = 0; s < 3; s++) ctx.drawImage(miniStjarna(s < st), Math.round(cx0 + (cw - 2) / 2 - 11 + s * 7), cy0 + 23);
     }

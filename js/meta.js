@@ -1,7 +1,10 @@
 // Metaspelet runt banorna (rapportvalet 22 dec): Stjärnkistan (s1). Logiken och bilderna här, rutorna i metarutor.js,
 // platserna på dammen i home.js och anropen från spelet i app.js.
-import { save, persist } from './save.js';
-import { PAL, bild } from './px.js';
+import { save, persist, dayNo } from './save.js';
+import { PAL, bild, hash, css } from './px.js';
+import { icon } from './gfx.js';
+import { text, tw } from './font.js';
+import { ANTAL } from './levels.js';
 
 // ---------- s1 Stjärnkistan: varje ny stjärna läggs i kistan, vid 20 öppnas den (ca var 8:e bana) ----------
 // Bara nya stjärnor räknas (en bana som spelas om för tre stjärnor ger skillnaden). Det som blir över går till nästa kista.
@@ -18,6 +21,23 @@ export function oppnaKista() {
   ge(g); persist();
   return g;
 }
+// ---------- s2 Dagens bana: en bana om dagen med dubbla fjädrar, samma för alla (fröet är datumet) ----------
+// Väljs bland de senaste 15 banorna spelaren har klarat och nästa bana (aldrig bana 1), och står fast hela dagen.
+// Ersätter den gamla regeln «dagens första vinst dubblas» (save.bonusDay). Notisen «Dagens bana ger dubbla fjädrar
+// i dag» (notes.js) och dagens gåva säger samma sak.
+export function dagens() {
+  if (!save.guide.klar || save.lvl < 3) return null;
+  const d = dayNo();
+  if (!save.dag || save.dag.d !== d) {
+    const top = Math.min(save.lvl, ANTAL), lo = Math.max(2, top - 14);
+    save.dag = { d, n: lo + Math.floor(hash(d, 7, 31) * (top - lo + 1) * 0.9999), klar: false }; persist();
+  }
+  return save.dag;
+}
+export const dagensOppen = () => { const d = dagens(); return d && !d.klar ? d : null; };
+// vinst på bana n → true om det var dagens bana (första gången i dag): fjädrarna dubblas
+export function dagensVinst(n) { const d = dagensOppen(); if (!d || d.n !== n) return false; d.klar = true; return true; }
+
 // en belöning { coins, bomb, regn, sikte } läggs till
 export function ge(g) {
   if (g.coins) save.coins += g.coins;
@@ -43,6 +63,18 @@ export const kistaBild = (oppen = 0) => bild('kista:' + oppen, 18, 16, (P) => {
   }
   P.kontur();
 });
+// «×2»-skylten (dubbla fjädrar): fjädern och ×2 på en gul platta → bredden
+export function x2(ctx, x, y) {
+  x = Math.round(x); y = Math.round(y);
+  const w = 17 + tw('×2', { bold: true }) + 3;
+  ctx.fillStyle = css(PAL.kontur); ctx.fillRect(x + 1, y, w - 2, 14); ctx.fillRect(x, y + 1, w, 12);
+  ctx.fillStyle = css(GU[1]); ctx.fillRect(x + 1, y + 1, w - 2, 12);
+  ctx.fillStyle = css(GU[0]); ctx.fillRect(x + 2, y + 1, w - 4, 1);
+  ctx.fillStyle = css(GU[2]); ctx.fillRect(x + 1, y + 11, w - 2, 2);
+  ctx.drawImage(icon('feather'), x + 2, y + 1);
+  text(ctx, '×2', x + 16, y + 3, { bold: true, color: css(PAL.kontur) });
+  return w;
+}
 // kistan som liten ikon (kartans rad), 12×12
 export const kistaIkon = () => bild('kista:ikon', 12, 12, (P) => {
   P.rect(1, 5, 10, 5, T[1]); P.rect(1, 5, 1, 5, T[0]); P.rect(10, 5, 1, 5, T[3]); P.rect(2, 9, 8, 1, T[2]);

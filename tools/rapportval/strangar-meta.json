@@ -94,5 +94,37 @@
   "cs": "Hraj o další hvězdy",
   "tr": "Daha çok yıldız için oyna",
   "id": "Main untuk bintang lagi"
+ },
+ "Bana {0} · Dagens bana": {
+  "en": "Level {0} · Daily level",
+  "de": "Level {0} · Tageslevel",
+  "fr": "Niveau {0} · Du jour",
+  "es": "Nivel {0} · Del día",
+  "it": "Livello {0} · Del giorno",
+  "pt": "Fase {0} · Do dia",
+  "nl": "Level {0} · Van de dag",
+  "da": "Bane {0} · Dagens bane",
+  "nb": "Bane {0} · Dagens bane",
+  "fi": "Taso {0} · Päivän taso",
+  "pl": "Poziom {0} · Dnia",
+  "cs": "Úroveň {0} · Dne",
+  "tr": "Bölüm {0} · Günün",
+  "id": "Level {0} · Harian"
+ },
+ "Dagens bana {0} ger dubbla fjädrar.": {
+  "en": "Daily level {0} gives double feathers.",
+  "de": "Tageslevel {0} gibt doppelte Federn.",
+  "fr": "Le niveau du jour {0} donne deux fois plus de plumes.",
+  "es": "El nivel del día {0} da plumas dobles.",
+  "it": "Il livello del giorno {0} dà piume doppie.",
+  "pt": "A fase do dia {0} dá penas em dobro.",
+  "nl": "Level van de dag {0} geeft dubbele veren.",
+  "da": "Dagens bane {0} giver dobbelt fjer.",
+  "nb": "Dagens bane {0} gir doble fjær.",
+  "fi": "Päivän taso {0} antaa tuplasti höyheniä.",
+  "pl": "Poziom dnia {0} daje podwójne pióra.",
+  "cs": "Úroveň dne {0} dává dvojnásobek peří.",
+  "tr": "Günün bölümü {0} iki kat tüy verir.",
+  "id": "Level harian {0} memberi bulu ganda."
  }
 }

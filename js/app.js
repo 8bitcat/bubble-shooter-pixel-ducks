@@ -3,7 +3,7 @@
 // Scenerna: dammen (start) och banan. Ovanpå: rutorna (dialogs.js), guiden (guide.js) och effekterna (fx.js).
 import { V, K, hits, text, tw } from './ui.js';
 import { unlockAudio, sfx } from './sfx.js';
-import { save, persist, dayNo, hearts, useHeart } from './save.js';
+import { save, persist, hearts, useHeart } from './save.js';
 import { makePlay } from './play.js';
 import { makeHome, homeBusy } from './home.js';
 import { makeDialogs } from './dialogs.js';
@@ -18,7 +18,7 @@ import { startUpdate } from './update.js';
 import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
-import { kistaStjarnor, kistaFull } from './meta.js';
+import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen } from './meta.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
 const canvas = document.getElementById('game');
@@ -70,12 +70,13 @@ const G = {
     n = Math.min(n, ANTAL);
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
     st8('bana_start', { plats: 'bana' + n });
+    if (dagensOppen()?.n === n) st8('dagens_bana_start', { plats: 'bana' + n });
     G.goto('play', n);
   },
   win(S) {
-    const n = S.n, stars = starsFor(S.left, S.L.drag), forst = !save.stars[n], today = dayNo();
+    const n = S.n, stars = starsFor(S.left, S.L.drag), forst = !save.stars[n];
     let fj = forst ? 6 + stars * 4 + Math.min(10, S.left) : 2 + stars;
-    const bonus = save.bonusDay !== today; if (bonus) { fj *= 2; save.bonusDay = today; }
+    const bonus = dagensVinst(n); if (bonus) fj *= 2;   // s2: dagens bana ger dubbla fjädrar (ersätter «dagens första vinst»)
     const mynt = 10 + stars * 5;
     kistaStjarnor(stars - (save.stars[n] || 0));   // s1: bara nya stjärnor fyller kistan
     save.stars[n] = Math.max(save.stars[n] || 0, stars);

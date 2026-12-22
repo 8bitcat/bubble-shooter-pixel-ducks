@@ -11,7 +11,7 @@ import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
-import { KISTA_MAL, kistaVisat, kistaFull, kistaBild } from './meta.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2 } from './meta.js';
 
 // Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
 // räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
@@ -172,10 +172,18 @@ export function makeHome(G) {
         button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
         G.targets.bygg = [bx, inner.y - 1, bw, 26];
       } else text(ctx, t('Dammen är klar! Fler saker kommer snart.'), inner.x + 2, inner.y + 6, { color: K.ink });
-      // Spela
-      const n = save.lvl, py = cy + 48;
-      button(ctx, V.W / 2 - 70, py, 140, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub: t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn)) });
-      G.targets.spela = [V.W / 2 - 70, py, 140, 32];
+      // Spela. Är nästa bana dagens bana (s2) står det på knappen, med ×2-skylten i hörnet. Är dagens bana en äldre bana
+      // står den som en egen knapp till vänster (fjädern, ×2 och banans nummer), och Spela blir smalare.
+      const n = save.lvl, py = cy + 48, dag = dagensOppen(), dagHar = dag && dag.n === n, vanster = dag && !dagHar;
+      const sw = vanster ? 116 : 140, sx = Math.round(V.W / 2 - sw / 2);
+      button(ctx, sx, py, sw, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub: fit(dagHar ? t('Bana {0} · Dagens bana', n) : t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn)), sw - 6) });
+      if (dagHar) x2(ctx, sx - 5, py - 7);
+      G.targets.spela = [sx, py, sw, 32];
+      if (vanster) {
+        const fx0 = Math.round((sx - 24) / 2);
+        iconButton(ctx, fx0, py, 'feather', fit(t('Bana {0}', dag.n), 2 * fx0 + 20), () => G.play(dag.n), { badge: '×2' });
+        G.targets.dagens = [fx0 - 4, py - 2, 32, 37];
+      }
       // ikonknapparna
       const iy = py + 40, xs = [0.14, 0.38, 0.62, 0.86].map((f) => Math.round(V.W * f) - 12);
       iconButton(ctx, xs[0], iy, 'map', t('Banor'), () => G.dlg.show('banor'));
