@@ -334,9 +334,14 @@ export function makeDialogs(G) {
   };
   // ---------- paus (K8) och meny ----------
   const toggle = (lab, on, f) => [lab + ': ' + (on ? t('På') : t('Av')), f];
+  // «Börja om (−1 hjärta)» när banan är påbörjad (m3): ett tryck i stället för Lämna → dammen → Spela.
+  // Tar det sista hjärtat startar banan inte; spelaren hamnar vid dammen med rutan Hjärtan (m2).
   R.pause = (ctx, S) => {
-    const rows = [[t('Fortsätt'), () => close(), 'gron'], toggle(t('Ljud'), LJUD.ljud, () => setLjud('ljud', !LJUD.ljud)), toggle(t('Musik'), LJUD.musik, () => setLjud('musik', !LJUD.musik)),
-      [t('Guide'), () => close(() => G.guide.replay())], [t('Språk'), () => G.dlg.swap('lang')], [S && S.shots ? t('Lämna banan (−1 hjärta)') : t('Startmenyn'), () => close(() => { if (S && S.shots && !S.over) G.loseHeart(); G.goto('home'); }), 'rod']];
+    const igang = !!(S && S.shots && !S.over);
+    const rows = [[t('Fortsätt'), () => close(), 'gron']];
+    if (igang) rows.push([t('Börja om (−1 hjärta)'), () => close(() => { G.loseHeart(); G.st8('borja_om', { plats: 'bana' + S.n }); if (hearts() > 0) G.play(S.n); else { G.goto('home'); G.play(S.n); } })]);
+    rows.push(toggle(t('Ljud'), LJUD.ljud, () => setLjud('ljud', !LJUD.ljud)), toggle(t('Musik'), LJUD.musik, () => setLjud('musik', !LJUD.musik)),
+      [t('Guide'), () => close(() => G.guide.replay())], [t('Språk'), () => G.dlg.swap('lang')], [S && S.shots ? t('Lämna banan (−1 hjärta)') : t('Startmenyn'), () => close(() => { if (S && S.shots && !S.over) G.loseHeart(); G.goto('home'); }), 'rod']);
     list(ctx, t('Paus'), rows);
   };
   R.meny = (ctx) => {
