@@ -18,6 +18,9 @@
   släpps efter godkännande (AFTER_APPROVAL).
 - **1.0 bygge 2** (dfc5132: knapparna tar riktiga fingertryck, «Köp mynt» leder tillbaka till «Slut på drag!») VALID 22 dec
   14:10, IN_BETA_TESTING. Bygge 1 i granskningen har knappfelet: vid avslag, koppla bygge 2 (`asc-app.mjs bygge`) och skicka igen.
+- **1.0 bygge 4** (22 dec 15:58) i TestFlight: 47 av 49 rapportdelar (BESLUT.md, tools/rapportval/logg-*.md). Vid avslag på
+  bygge 1: koppla bygge 4 och skicka igen (köpet ankbank följer med). p8/p10 väntar på READY_FOR_SALE.
+- Till nästa version: nya butiksbilder (skalan ändrad, u6) och texter om stränderna, vinterdammen och ankboken.
 - Apprapporten: https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks/ (49 förslag, Carl väljer).
 - Butiksbilder: 15 språk × 6,9" / 6,5" / iPad 13" × 5 bilder. `asc-app.mjs` försöker nu igen vid tillfälligt 401.
 
