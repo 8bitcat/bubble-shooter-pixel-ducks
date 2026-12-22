@@ -2,7 +2,7 @@
 //   1 sikta (dra med fingret) · 2 släpp och skjut · 3 Till dammen · 4 Bygg bryggan · 5 Spela nästa bana
 // Steg som pekar på en knapp tonar ner resten av skärmen, låter knappen lysa och har en hand; ett fel tryck skakar
 // målet. Handen sitter under målet och «Hoppa över» under bubblan, långt från målet. Guiden går att spela om från Meny/Paus.
-// Efter guiden: engångstips första gången något nytt dyker upp (Byt, studs, hjälpmedlen, hindren).
+// Efter guiden: engångstips första gången något nytt dyker upp (Byt, studs, hjälpmedlen, hindren, fallande bubblor).
 import { V, K, hits, button, para, paraH, text, tw } from './ui.js';
 import { hand } from './gfx.js';
 import { save, persist } from './save.js';
@@ -63,6 +63,8 @@ export function makeGuide(G) {
       else if (s?.id === 'skjut' && e === 'skott') next();
       else if (s?.id === 'bygg' && e === 'bygg') { next(); wait = BYGGE_KLART; }
       if (tip) { if (tip.id === 'byt' && e === 'byt') tip = null; else if (tip.id === 'hjalp' && e === 'skott') tip = null; else if (e === 'skott' && tip.autoSkott && --tip.autoSkott <= 0) tip = null; }
+      // m1: första gången något faller (play.js säger till). Står ett annat tips kvar väntar det till nästa gång.
+      if (e === 'fall' && !s && G.sceneName === 'play') tipOnce('fall', { text: t('Allt som inte hänger i taket faller – ankungar också!'), autoSkott: 2 });
     },
     miss() { if (steg()?.mal) { shakeT = 0.35; G.st8?.('guide_fel_tryck'); } },
     replay() { save.guide = { steg: 0, klar: false }; persist(); G.goto('play', 1); },

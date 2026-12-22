@@ -58,6 +58,7 @@ export function makePlay(G, n) {
     if (!res.popped.length && !res.freed.length && b.k === 'b') sfx('fast');
     res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -i * 0.035, c: p.v.k === 'b' ? RAMP[p.v.c][1] : PAL.sten[1], i }); });
     res.fell.forEach((p, i) => { const [x, y] = at(p); falls.push({ x, y, im: vis(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 40, vy: -30 - i * 2, t: -0.1 - i * 0.012 }); });
+    if (res.fell.length) G.guide?.event('fall');
     res.thawed.forEach((p) => { const [x, y] = at(p); fx.burst(x, y, 0xe8f8ff, 5, 40); sfx('is'); });
     if (res.chain) sfx('aska');
     res.freed.forEach((p, i) => freeDuck(at(p), i));
