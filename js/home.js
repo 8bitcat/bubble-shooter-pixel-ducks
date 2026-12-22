@@ -46,7 +46,8 @@ export function makeHome(G) {
       // HUD
       const y = V.safeT + 4, hn = hearts();
       const hw = counter(ctx, 6, y, 'heart', `${hn}/${maxHearts()}`, () => G.dlg.show('hearts'));
-      if (hn < maxHearts()) text(ctx, fmtTid(nextHeartIn()), 6 + hw / 2 + 4, y + 18, { align: 'center', color: K.cream, outline: K.ink });
+      // «+1 om 19:58»: säger vad timern räknar mot (u10)
+      if (hn < maxHearts()) text(ctx, t('+1 om {0}', fmtTid(nextHeartIn())), Math.max(2, 6 + Math.round(hw / 2) + 4 - Math.round(tw(t('+1 om {0}', '19:58')) / 2)), y + 18, { color: K.cream, outline: K.ink });
       G.targets.coins = [V.W - 66, y - 4, 64, 24];
       counter(ctx, V.W - 66, y, 'coin', save.coins, () => { G.st8('butik_oppnad', { plats: 'mynt' }); G.dlg.show('shop', 'mynt'); }, { plus: true, minW: 60 });
       if (bumpF > 0) bumpF -= dt;

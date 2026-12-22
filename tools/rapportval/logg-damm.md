@@ -10,3 +10,7 @@
   430×932 6/215/466 (förut 7/184), 440×956 6/220/478 (förut 7/188), iPad 1032×1376@2 8/220/344 (som förut). Startskärmen
   och bana 150 fotade i alla storlekar utan konsolfel; dammen hel på 430 och 440. Kvar för play.js (inte min fil):
   viknamnet bör kortas med fit() mot Ankor – på 375 pt (187 px, oförändrat) nuddar «Maskrosviken» fortfarande Ankor.
+- **u10** – gfx.js: ikonen 'heart' är en ritad hjärtform (två bågar, inskärning, spets, glans uppe till vänster) i stället
+  för stenen; gäller överallt där hjärtikonen visas. home.js: timern under hjärträknaren skrivs «+1 om 19:58» (ny nyckel
+  '+1 om {0}'), på fast plats så att den inte hoppar när siffrorna ändras. Provat: ikonen i 10× förstoring, startskärmen
+  i 390×844 och 430×932 utan konsolfel.
