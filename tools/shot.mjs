@@ -10,7 +10,8 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: false });
 const fel = []; page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') fel.push(m.text()); }); page.on('pageerror', (e) => fel.push('PAGEERROR ' + e.message));
 export async function open(q = '', save = null) {
-  await page.goto(`http://127.0.0.1:${port}/`);
+  // sparfilen sätts på en sida utan spelet, annars skriver spelet över den när sidan lämnas
+  await page.goto(`http://127.0.0.1:${port}/audio/lista.json`);
   await page.evaluate((s) => { localStorage.clear(); if (s) localStorage.setItem('ankor.save', JSON.stringify(s)); }, save);
   await page.goto(`http://127.0.0.1:${port}/?safe&lang=${lang}&testkop&testnotis${q}`);
   await page.waitForFunction(() => window.__dk?.ready, null, { timeout: 15000 });

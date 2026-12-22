@@ -117,9 +117,11 @@ export function makePlay(G, n) {
       for (let y = (-Math.round(S.scroll) % 24 + 24) % 24; y < V.H; y += 24) { ctx.fillStyle = T[3]; ctx.fillRect(x0 + 2, y, bw - 4, 1); ctx.fillRect(x0 + 4, y + 10, 1, 1); }
     }
     const beamY = ly.top - Math.round(S.scroll) - 6;
-    if (beamY > -8) { ctx.fillStyle = K.ink; ctx.fillRect(ly.bx - 2, beamY - 1, BW + 4, 8); ctx.fillStyle = T[1]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 5); ctx.fillStyle = T[0]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 1); ctx.fillStyle = T[3]; ctx.fillRect(ly.bx - 2, beamY + 5, BW + 4, 1); }
+    if (beamY < ly.top - 6) { ctx.fillStyle = K.ink; ctx.fillRect(ly.bx, ly.top - 7, BW, 1); ctx.fillStyle = 'rgba(42,28,30,0.25)'; ctx.fillRect(ly.bx, ly.top - 6, BW, 3); }
+    if (beamY > -8 && beamY >= ly.top - 6) { ctx.fillStyle = K.ink; ctx.fillRect(ly.bx - 2, beamY - 1, BW + 4, 8); ctx.fillStyle = T[1]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 5); ctx.fillStyle = T[0]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 1); ctx.fillStyle = T[3]; ctx.fillRect(ly.bx - 2, beamY + 5, BW + 4, 1); }
     // bubblorna
-    ctx.save(); ctx.beginPath(); ctx.rect(ly.bx, 0, BW, ly.sy - 6); ctx.clip();
+    const clipY = ly.top - 6;   // bubblorna syns aldrig bakom HUD:en
+    ctx.save(); ctx.beginPath(); ctx.rect(ly.bx, clipY, BW, ly.sy - 6 - clipY); ctx.clip();
     const wob = (r, c) => (Math.sin(V.t * 2 + r * 0.7 + c) > 0.97 ? 1 : 0);
     each(g, (v, r, c) => {
       const [x, y] = toScreen(ly, cx(r, c), cy(r)); if (y < -10 || y > V.H) return;

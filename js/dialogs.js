@@ -17,6 +17,8 @@ import { MORE_RESERV } from './more.js';
 
 const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
 const ease = (k) => 1 - (1 - k) * (1 - k);
+// kortar en text med … så att den får plats på bredden w
+const fit = (s, w, o) => { if (tw(s, o) <= w) return s; while (s.length > 1 && tw(s + '…', o) > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
 export function makeDialogs(G) {
   const D = { open: null, arg: null, t: 0, closing: 0, queue: [], scroll: 0 };
   const close = (then) => { if (D.closing) return; D.closing = 0.15; D.after = then; };
@@ -64,16 +66,17 @@ export function makeDialogs(G) {
   };
   // ---------- slut på drag (K11, K20, K22) ----------
   R.lose = (ctx, S) => {
-    const w = Math.min(176, V.W - 16), visKop = canBuy() && save.sessions >= 2 && S.n >= 8, h = visKop ? 196 : 168, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
+    const w = Math.min(176, V.W - 16), visKop = canBuy() && save.sessions >= 2 && S.n >= 8, ok = save.coins >= EXTRA_DRAG_MYNT;
+    const tips = t('Tips: skjut mot kanten så studsar bubblan bakom de andra.'), tipsH = paraH(tips, w - 16);
+    const bh0 = ok ? 24 : 30, h = 70 + tipsH + bh0 + 6 + (visKop ? 30 : 0) + 30, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Slut på drag!'));
     const kvar = S.total - S.freed;
     ctx.drawImage(bubble('duck'), x + w / 2 - 8, p.y);
     text(ctx, tn(kvar, '{0} ankunge kvar', '{0} ankungar kvar'), x + w / 2, p.y + 20, { align: 'center', bold: true, color: K.ink });
-    para(ctx, t('Tips: skjut mot kanten så studsar bubblan bakom de andra.'), p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
-    let by = p.y + 62;
-    const ok = save.coins >= EXTRA_DRAG_MYNT;
-    button(ctx, x + 12, by, w - 24, 24, t('+5 drag · {0}', EXTRA_DRAG_MYNT), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'extra_drag' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= EXTRA_DRAG_MYNT; persist(); sfx('mynt'); close(() => S.more(5)); G.st8('extra_drag_mynt'); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
-    by += 30;
+    para(ctx, tips, p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
+    let by = p.y + 38 + tipsH;
+    button(ctx, x + 12, by, w - 24, bh0, t('+5 drag · {0}', EXTRA_DRAG_MYNT), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'extra_drag' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= EXTRA_DRAG_MYNT; persist(); sfx('mynt'); close(() => S.more(5)); G.st8('extra_drag_mynt'); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
+    by += bh0 + 6;
     if (visKop) {
       const pr = priceText('raddning');
       button(ctx, x + 12, by, w - 24, 24, t('Rädda banan · {0}', pr || '…'), async () => { const r = await buy('raddning', 'slut_pa_drag'); if (r === 'ok') { close(() => S.more(5)); } }, { stil: 'bla', ikon: 'regn', disabled: !pr });
@@ -118,7 +121,7 @@ export function makeDialogs(G) {
     para(ctx, t(BOOSTTEXT[k]), p.x, p.y + 16, p.w, { align: 'center', color: K.ink });
     text(ctx, t('Gratis: i dagens gåva vid dammen.'), x + w / 2, p.y + 46, { align: 'center', color: K.brun2 });
     const pris = BOOST_MYNT[k], ok = save.coins >= pris;
-    button(ctx, x + 12, y + h - 60, w - 24, 24, t('Köp 1 · {0}', pris), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjalpmedel' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= pris; save.boost[k] = (save.boost[k] || 0) + 1; persist(); sfx('mynt'); close(); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
+    button(ctx, x + 12, y + h - (ok ? 60 : 66), w - 24, ok ? 24 : 30, t('Köp 1 · {0}', pris), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjalpmedel' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= pris; save.boost[k] = (save.boost[k] || 0) + 1; persist(); sfx('mynt'); close(); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
     button(ctx, x + 12, y + h - 30, w - 24, 20, t('Stäng'), () => close(), { stil: 'tra' });
   };
   // ---------- butiken (K24): erbjudandet, det bästa köpet, paketen, mynten; allt syns utan rullning ----------
@@ -133,11 +136,13 @@ export function makeDialogs(G) {
       ctx.fillStyle = k === 'ankpaket' ? 'rgba(246,208,80,0.35)' : i % 2 ? 'rgba(200,164,104,0.18)' : 'rgba(0,0,0,0)'; ctx.fillRect(p.x - 3, ry - 2, p.w + 6, rh - 2);
       const ik = k === 'ankpaket' ? 'duck' : k === 'hjartverk' ? 'heart' : k === 'dammkung' ? 'star' : 'coin';
       ctx.drawImage(icon(ik), p.x, ry + 6);
-      text(ctx, t(P.namn), p.x + 15, ry + 1, { bold: true, color: K.ink });
-      const rad = wrap(t(P.text), p.w - 70)[0] + (wrap(t(P.text), p.w - 70).length > 1 ? '…' : '');
-      text(ctx, rad, p.x + 15, ry + 13, { color: K.brun2 });
-      if (P.tag) { const tw0 = tw(t(P.tag)) + 6; ctx.fillStyle = K.rod2; ctx.fillRect(p.x + p.w - 58 - tw0 - 4 + 2, ry - 1, tw0, 11); text(ctx, t(P.tag), p.x + p.w - 58 - tw0 / 2 - 2 + 2, ry + 1, { align: 'center', color: K.cream }); }
-      if (k === 'ankpaket') text(ctx, t('{0} h kvar', Math.ceil(off / 3600e3)), p.x + p.w - 60, ry + 13, { align: 'right', color: K.rod2 });
+      const tx = p.x + 15, room = p.w - 15 - 58;
+      text(ctx, fit(t(P.namn), room, { bold: true }), tx, ry + 1, { bold: true, color: K.ink });
+      // rad två: etiketten (Bäst värde / tid kvar) först, sedan så mycket av beskrivningen som får plats
+      let lx = tx;
+      const tag = k === 'ankpaket' ? t('{0} h kvar', Math.ceil(off / 3600e3)) : P.tag ? t(P.tag) : '';
+      if (tag) { const tw0 = Math.min(room, tw(tag) + 6); ctx.fillStyle = K.rod2; ctx.fillRect(lx, ry + 11, tw0, 11); text(ctx, fit(tag, tw0 - 4), lx + tw0 / 2, ry + 13, { align: 'center', color: K.cream }); lx += tw0 + 4; }
+      if (room - (lx - tx) > 24) text(ctx, fit(t(P.text), room - (lx - tx)), lx, ry + 13, { color: K.brun2 });
       const pr = priceText(k);
       button(ctx, p.x + p.w - 54, ry, 54, 24, pr || (canBuy() ? '…' : P.usd), async () => { const r = await buy(k, D.arg || 'butik'); if (r === 'ok') close(() => D.bought(k)); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
     });
@@ -195,22 +200,27 @@ export function makeDialogs(G) {
   };
   // ---------- dammen: alla tolv byggen ----------
   R.dammen = (ctx) => {
-    const w = Math.min(196, V.W - 8), h = Math.min(V.H - V.safeT - V.safeB - 30, 300), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    // tre kolumner × fyra rader: bilden, namnet under och priset (eller bocken) under namnet
+    const nx = nextItem(), w = Math.min(204, V.W - 6), x = (V.W - w) / 2;
+    const foot = nx ? t('Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar.', Math.max(0, nx.kost - save.feathers), t(nx.namn)) : t('Hela dammen är byggd!');
+    // på låga skärmar (iPhone SE) tas namnen bort och bara bild + pris visas
+    const footH = paraH(foot, w - 16), compact = V.H - V.safeT - V.safeB - 50 - footH < 4 * 66, ch = compact ? 57 : 66, h = 40 + 4 * ch + footH, y = Math.max(V.safeT + 12, Math.min(Math.max(V.safeT + 22, (V.H - h) / 2), V.H - V.safeB - h - 2));
     const p = panel(ctx, x, y, w, h, t('Dammen'), () => close());
-    text(ctx, t('Fjädrar: {0}', save.feathers), p.x, p.y, { bold: true, color: K.ink });
-    const rh = 22, nx = nextItem();
+    ctx.drawImage(icon('feather'), p.x, p.y - 1); text(ctx, String(save.feathers), p.x + 14, p.y + 2, { bold: true, color: K.ink });
+    const cw = Math.floor(p.w / 3);
     ITEMS.forEach((it, i) => {
-      const col = i % 2, row = Math.floor(i / 2), ix = p.x + col * (p.w / 2), iy = p.y + 14 + row * rh * 1.6;
-      if (iy > y + h - 30) return;
-      const built = save.built.includes(it.id);
-      ctx.globalAlpha = built || it === nx ? 1 : 0.55;
-      ctx.drawImage(itemIcon(it.id), Math.round(ix - 14), Math.round(iy - 10), 56, 44);
+      const cx0 = p.x + (i % 3) * cw, cy0 = p.y + 14 + Math.floor(i / 3) * ch, mx = cx0 + cw / 2;
+      const built = save.built.includes(it.id), cur = it === nx;
+      if (cur) { ctx.fillStyle = 'rgba(246,208,80,0.35)'; ctx.fillRect(cx0, cy0, cw - 2, ch - 2); }
+      ctx.globalAlpha = built || cur ? 1 : 0.5;
+      ctx.drawImage(itemIcon(it.id), Math.round(mx - 28), cy0);
       ctx.globalAlpha = 1;
-      text(ctx, t(it.namn), ix + 40, iy + 2, { color: K.ink });
-      if (built) ctx.drawImage(icon('check'), ix + 40, iy + 12);
-      else { ctx.drawImage(icon('feather'), ix + 40, iy + 12); text(ctx, String(it.kost), ix + 54, iy + 15, { color: it === nx ? K.ink : K.gra }); }
+      if (!compact) text(ctx, fit(t(it.namn), cw - 2), mx, cy0 + 44, { align: 'center', color: K.ink });
+      const ky = cy0 + (compact ? 43 : 52);
+      if (built) ctx.drawImage(icon('check'), Math.round(mx - 6), ky);
+      else { const s = String(it.kost), ww = 14 + tw(s); ctx.drawImage(icon('feather'), Math.round(mx - ww / 2), ky); text(ctx, s, Math.round(mx - ww / 2) + 14, ky + 3, { color: cur ? K.ink : K.gra }); }
     });
-    if (nx) para(ctx, t('Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar.', Math.max(0, nx.kost - save.feathers), t(nx.namn)), p.x, y + h - 30, p.w, { color: K.brun2 });
+    para(ctx, foot, p.x, p.y + 16 + 4 * ch, p.w, { color: K.brun2 });
   };
   // ---------- banorna (kartan): vikarna som flikar, 40 banor per vik ----------
   R.banor = (ctx) => {
@@ -255,9 +265,10 @@ export function makeDialogs(G) {
     if (foot) text(ctx, foot, x + w / 2, y + h - 12, { align: 'center', color: K.papper4 });
   }
   R.lang = (ctx) => {
-    const rh = 19, w = Math.min(190, V.W - 8), rowsN = Math.ceil(LANGS.length / 2), h = 30 + rowsN * rh, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const rh = 23, w = Math.min(190, V.W - 8), rowsN = Math.ceil(LANGS.length / 2), h = 30 + rowsN * rh, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Språk'), () => close());
-    LANGS.forEach(([id, namn], i) => button(ctx, p.x + (i % 2) * (p.w / 2 + 1), p.y + Math.floor(i / 2) * rh, p.w / 2 - 1, 17, namn, () => { setLang(id); persist(); close(); }, { stil: id === LANG ? 'gul' : 'papper' }));
+    // ett udda sista språk får hela raden (Bahasa Indonesia)
+    LANGS.forEach(([id, namn], i) => button(ctx, p.x + (i % 2) * (p.w / 2 + 1), p.y + Math.floor(i / 2) * rh, i === LANGS.length - 1 && i % 2 === 0 ? p.w : p.w / 2 - 1, 21, namn, () => { setLang(id); persist(); close(); }, { stil: id === LANG ? 'gul' : 'papper' }));
   };
   // ---------- notisfrågan (K26): egen ruta med ett konkret löfte ----------
   R.notis = (ctx) => {

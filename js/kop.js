@@ -10,7 +10,7 @@ export const PRODUCTS = {
   mynt1: { usd: '$2.99', coins: 1200, namn: 'Myntpung', text: '1 200 mynt' },
   mynt2: { usd: '$5.99', coins: 3000, bomb: 2, namn: 'Myntkista', text: '3 000 mynt och 2 bomber', tag: 'Populärast' },
   mynt3: { usd: '$11.99', coins: 7000, bomb: 5, regn: 5, sikte: 5, namn: 'Myntskatt', text: '7 000 mynt och 5 av varje hjälpmedel', tag: 'Bäst värde' },
-  dammkung: { once: true, usd: '$24.99', coins: 10000, bomb: 10, regn: 10, sikte: 10, namn: 'Allt-i-ett: Dammkungen', text: 'Hjärtverkstaden, 10 000 mynt, 10 av varje hjälpmedel och ett guldbåthus i dammen' },
+  dammkung: { once: true, usd: '$24.99', coins: 10000, bomb: 10, regn: 10, sikte: 10, namn: 'Dammkungen', tag: 'Allt i ett', text: 'Hjärtverkstaden, 10 000 mynt, 10 av varje hjälpmedel och ett guldbåthus i dammen' },
 };
 // butikens ordning: erbjudandet överst, sedan det bästa köpet, sedan paketen och mynten sist (K24)
 export const ORDER = ['dammkung', 'hjartverk', 'mynt3', 'mynt2', 'mynt1'];
