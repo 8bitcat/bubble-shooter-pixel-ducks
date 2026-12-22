@@ -256,7 +256,7 @@ export function makePlay(G, n) {
   // lägg hjälpmedlet k i slungan utan knappen (meta.js: gratisbomben och rutan före banan) → true om det ligger där
   S.arm = (k) => {
     if (ball || S.over || (save.boost[k] || 0) <= 0) return false;
-    if (k === 'sikte') { if (sikte > 0) return false; save.boost.sikte--; sikte = 5; S.used.sikte++; sfx('stjarna', 1); persist(); return true; }
+    if (k === 'sikte') { if (sikte > 0) return false; save.boost.sikte--; sikte = 5; S.used.sikte++; sfx('stjarna', 1); persist(); G.st8?.('hjalpmedel_sikte'); return true; }
     if (special === k) return true;
     special = k; sfx('klick'); G.st8?.('hjalpmedel_' + k);
     return true;

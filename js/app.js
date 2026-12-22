@@ -9,7 +9,7 @@ import { makeHome, homeBusy } from './home.js';
 import { makeDialogs } from './dialogs.js';
 import { makeGuide } from './guide.js';
 import { fx } from './fx.js';
-import { starsFor, VIK, ANTAL } from './levels.js';
+import { starsFor, VIK, ANTAL, PER_VIK } from './levels.js';
 import { t } from './i18n.js';
 import { STATS_APP, VERSION } from './conf.js';
 import { startShop } from './store.js';
@@ -109,7 +109,9 @@ const G = {
     persist();
     sfx('vinst'); fx.confetti(V.W, V.H);
     if (n === 1) G.st8Once('forsta_vinst');
-    st8('bana_klar', { plats: 'bana' + n });
+    // p3: stjärnorna och dragen kvar följer med, och första gången en ny vik nås
+    st8('bana_klar', { plats: 'bana' + n, stjarnor: stars, kvar: S.left });
+    if (n % PER_VIK === 0 && n < ANTAL) G.st8Once('vik_' + (n / PER_VIK + 1));
     if (n <= 10) G.st8Once('bana_' + n + '_klar');
     G.dlg.show('win', { n, stars, fj, mynt, bonus, forst, left: S.left, jakt });
     G.afterWin = { n, stars };

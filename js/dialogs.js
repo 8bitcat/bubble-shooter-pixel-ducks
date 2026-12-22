@@ -135,7 +135,7 @@ export function makeDialogs(G) {
       if (raddaForst) { K2.push([30, (by) => raddaKnapp(by, true)]); K2.push([20, (by) => myntKnapp(by, true)]); }
       else { K2.push([ok ? 24 : 30, (by) => myntKnapp(by, false)]); if (visKop) K2.push([24, (by) => raddaKnapp(by, false)]); }
     }
-    K2.push([22, (by) => button(ctx, x + 12, by, bw, 22, t('Ge upp (−1 hjärta)'), () => close(() => { const fore = hearts(); G.loseHeart(); G.dlg.show('lost', { n: S.n, fore }); }), { stil: 'tra' })]);
+    K2.push([22, (by) => button(ctx, x + 12, by, bw, 22, t('Ge upp (−1 hjärta)'), () => close(() => { G.st8('gav_upp', { plats: 'bana' + S.n }); const fore = hearts(); G.loseHeart(); G.dlg.show('lost', { n: S.n, fore }); }), { stil: 'tra' })]);
     const h = 53 + tipsH + K2.reduce((s, [kh]) => s + kh + 6, 0) + 4, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Slut på drag!'));
     // s9: banans mål (ankor, fjäderbubblor eller taket) ur play.js
@@ -202,6 +202,7 @@ export function makeDialogs(G) {
     const w = Math.min(176, V.W - 16), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3, x = (V.W - w) / 2;
     const info = t('Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut.', owns('hjartverk') ? 10 : 20), infoH = paraH(info, w - 16), iy = tom ? 46 : 34;
     const h = 15 + iy + infoH + 6 + (gava ? 30 : 0) + 30 + (visKop ? VERK_H + 2 : 0) + 20 + 8, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    if (visKop && D.hvRuta !== D.t0) { D.hvRuta = D.t0; G.st8('erbjudande_visat', { plats: 'hjartan_hjartverk' }); }   // p3
     const p = panel(ctx, x, y, w, h, tom ? t('Inga hjärtan kvar') : t('Hjärtan'), () => close());
     for (let i = 0; i < mx; i++) { ctx.globalAlpha = i < hn ? 1 : 0.3; ctx.drawImage(icon('heart'), Math.round(x + w / 2 - mx * 7 + i * 14), p.y + 2); }
     ctx.globalAlpha = 1;
@@ -211,7 +212,7 @@ export function makeDialogs(G) {
     let by = p.y + iy + 6 + infoH;
     if (gava) { button(ctx, x + 12, by, w - 24, 24, t('Hämta dagens gåva'), () => close(() => G.dlg.show('gift')), { stil: 'gron', ikon: 'gift', pulse: true }); by += 30; }
     const ok = save.coins >= HJARTAN_MYNT;
-    button(ctx, x + 12, by, w - 24, 24, t('Fyll på · {0}', HJARTAN_MYNT), () => { if (hn >= mx) return; if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjartan' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= HJARTAN_MYNT; refillHearts(); sfx('stjarna', 2); close(); }, { stil: 'gul', ikon: 'coin', disabled: hn >= mx });
+    button(ctx, x + 12, by, w - 24, 24, t('Fyll på · {0}', HJARTAN_MYNT), () => { if (hn >= mx) return; if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjartan' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= HJARTAN_MYNT; G.st8('mynt_hjartan'); refillHearts(); sfx('stjarna', 2); close(); }, { stil: 'gul', ikon: 'coin', disabled: hn >= mx });
     by += 30;
     if (visKop) { verk(ctx, p.x, by, p.w, 'hjartan', () => D.bought('hjartverk')); by += VERK_H + 2; }
     button(ctx, x + 12, by, w - 24, 20, t('Vänta'), () => close(), { stil: 'tra' });
@@ -226,7 +227,7 @@ export function makeDialogs(G) {
     para(ctx, t(BOOSTTEXT[k]), p.x, p.y + 16, p.w, { align: 'center', color: K.ink });
     text(ctx, t('Gratis: i dagens gåva vid dammen.'), x + w / 2, p.y + 46, { align: 'center', color: K.brun2 });
     const pris = BOOST_MYNT[k], ok = save.coins >= pris;
-    button(ctx, x + 12, y + h - (ok ? 60 : 66), w - 24, ok ? 24 : 30, t('Köp 1 · {0}', pris), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjalpmedel' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= pris; save.boost[k] = (save.boost[k] || 0) + 1; persist(); sfx('mynt'); close(); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
+    button(ctx, x + 12, y + h - (ok ? 60 : 66), w - 24, ok ? 24 : 30, t('Köp 1 · {0}', pris), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjalpmedel' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= pris; G.st8('mynt_hjalpmedel', { plats: k }); save.boost[k] = (save.boost[k] || 0) + 1; persist(); sfx('mynt'); close(); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
     button(ctx, x + 12, y + h - 30, w - 24, 20, t('Stäng'), () => close(), { stil: 'tra' });
   };
   // ---------- butiken (K24): erbjudandet, det bästa köpet, paketen, mynten; allt syns utan rullning ----------
@@ -475,7 +476,7 @@ export function makeDialogs(G) {
 
   // ---------- kön ----------
   Object.assign(D, {
-    show(name, arg) { if (D.open === name && name !== 'tip') return; if (name === 'lose' && (G.sceneName !== 'play' || G.scene?.S !== arg || !arg.over)) return; if (D.open) { if (!D.queue.some((q) => q[0] === name)) D.queue.push([name, arg]); return; } D.open = name; D.arg = arg; D.t = 0; D.closing = 0; if (name === 'shop') S8('butik', arg || 'start'); },
+    show(name, arg) { if (D.open === name && name !== 'tip') return; if (name === 'lose' && (G.sceneName !== 'play' || G.scene?.S !== arg || !arg.over)) return; if (D.open) { if (!D.queue.some((q) => q[0] === name)) D.queue.push([name, arg]); return; } D.open = name; D.arg = arg; D.t = 0; D.t0 = (D.t0 || 0) + 1; D.closing = 0; if (name === 'shop') S8('butik', arg || 'start'); },
     swap(name, arg) { D.open = name; D.arg = arg; D.t = 0; },
     back: () => close(),
     autoOpen() { if (giftReady() && save.guide.klar && save.wins > 0) D.show('gift'); },   // högst en ruta av sig själv per start (K9)

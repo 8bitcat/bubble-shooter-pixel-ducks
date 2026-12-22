@@ -88,6 +88,7 @@ export function makeHome(G) {
     if (!build(it.id)) return;
     anim = { it, t: 0, done: false }; sfx('bygg');
     G.st8('bygge', { plats: it.id }); if (save.built.length === 1) G.st8Once('forsta_bygge');
+    if (!nextItem()) G.st8Once('dammen_klar_' + (save.strand | 0));   // p3: en strand helt byggd
     G.guide.event('bygg');
   }
   // en sak på stranden: bilden (18×16) på dammens plats (sx, sy), en rad text under och en tryckyta på 26×30
@@ -194,7 +195,7 @@ export function makeHome(G) {
       if (hn < maxHearts()) text(ctx, t('+1 om {0}', fmtTid(nextHeartIn())), Math.max(2, 6 + Math.round(hw / 2) + 4 - Math.round(tw(t('+1 om {0}', '19:58')) / 2)), y + 18, { color: K.cream, outline: K.ink });
       G.targets.coins = [V.W - 66, y - 4, 64, 24];
       const ruta = !!G.dlg.open, mynt = visat('coins', dt, ruta), fj = visat('feathers', dt, ruta);
-      counter(ctx, V.W - 66, y, 'coin', mynt, () => { G.st8('butik_oppnad', { plats: 'mynt' }); G.dlg.show('shop', 'mynt'); }, { plus: true, minW: 60, bump: VISA.coins.bump > 0 ? -1 : 0 });
+      counter(ctx, V.W - 66, y, 'coin', mynt, () => G.dlg.show('shop', 'mynt'), { plus: true, minW: 60, bump: VISA.coins.bump > 0 ? -1 : 0 });
       counter(ctx, V.W / 2 - 22, y, 'feather', fj, () => G.dlg.show('dammen'), { minW: 44, bump: VISA.feathers.bump > 0 ? -1 : 0 });
       G.targets.feathers = [V.W / 2 - 22, y - 4, 48, 24];
       // nästa sak att bygga (K10, K11): stapel, vad som fattas och knappen
@@ -250,7 +251,7 @@ export function makeHome(G) {
       iconButton(ctx, xs[0], iy, 'map', fit(t('Banor'), lw), () => G.dlg.show('banor'));
       iconButton(ctx, xs[1], iy, 'gift', fit(t('Gåva'), lw), () => G.dlg.show('gift'), { dot: giftReady() });
       iconButton(ctx, xs[2], iy, 'book', fit(t('Ankbok'), lw), () => { G.st8('ankbok_oppnad'); G.dlg.show('ankbok', {}); }, { dot: bokNagonRedo() });
-      iconButton(ctx, xs[3], iy, 'shop', fit(t('Butik'), lw), () => { G.st8('butik_oppnad', { plats: 'start' }); G.dlg.show('shop'); }, { dot: offerLeft() > 0 });
+      iconButton(ctx, xs[3], iy, 'shop', fit(t('Butik'), lw), () => G.dlg.show('shop'), { dot: offerLeft() > 0 });
       iconButton(ctx, xs[4], iy, 'gear', fit(t('Meny'), lw), () => G.dlg.show('meny'));
       G.targets.ankbok = [xs[2] - 4, iy - 2, 32, 37];
       G.targets.gava = [xs[1] - 4, iy - 2, 32, 37];
