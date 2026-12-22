@@ -18,7 +18,7 @@ import { startUpdate } from './update.js';
 import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
-import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas, ritaJakt } from './meta.js';
+import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas, ritaJakt, bankVinst } from './meta.js';
 import { arVinter } from './vinter.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
@@ -103,6 +103,7 @@ const G = {
       if (n >= save.lvl && n <= ANTAL) save.lvl = Math.min(ANTAL, n + 1);
     }
     save.serie = (save.serie || 0) + 1;   // s3
+    bankVinst();   // p9: 30 mynt i Ankbanken per vinst (högst 3 000)
     save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed - (jakt ? 1 : 0);
     if (!save.firstWinAt) save.firstWinAt = Date.now();
     persist();

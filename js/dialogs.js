@@ -415,7 +415,7 @@ export function makeDialogs(G) {
   R.meny = (ctx) => {
     const rows = [toggle(t('Ljud'), LJUD.ljud, () => setLjud('ljud', !LJUD.ljud)), toggle(t('Musik'), LJUD.musik, () => setLjud('musik', !LJUD.musik))];
     if (G.notes.available()) rows.push(toggle(t('Påminnelser'), G.notes.on(), () => G.notes.set(!G.notes.on())));
-    if (save.lvl >= 6) rows.push(toggle(fit(t('Hjälpmedel före banan'), Math.min(170, V.W - 16) - 30 - tw(': ' + t(save.foreAv ? 'Av' : 'På'), { bold: true }), { bold: true }), !save.foreAv, () => { save.foreAv = !save.foreAv; persist(); }));   // s7
+    if (save.lvl >= 6) rows.push(toggle(fit(t('Välj hjälpmedel'), Math.min(170, V.W - 16) - 22 - tw(': ' + t(save.foreAv ? 'Av' : 'På'), { bold: true }), { bold: true }), !save.foreAv, () => { save.foreAv = !save.foreAv; persist(); }));   // s7
     rows.push([t('Språk'), () => G.dlg.swap('lang')], [t('Guide'), () => close(() => G.guide.replay())], [t('Fler spel från 8bitcat'), () => G.dlg.swap('more')]);
     if (APP_STORE_ID) rows.push([t('Betygsätt spelet'), () => { S8('betyg', 'knapp'); window.open(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`, '_blank'); }]);
     rows.push([t('Integritet'), () => window.open(WEB + 'privacy.html', '_blank')]);
@@ -479,7 +479,7 @@ export function makeDialogs(G) {
       const a = k === 'ankpaket' ? { title: t('Tack!'), text: t('Regnbågar, bomber och mynt är dina, och en gyllene ankunge simmar i dammen.'), ikon: 'duck', knapp: t('Till dammen'), go: () => G.goto('home') }
         : k === 'hjartverk' ? { title: t(P.namn), text: t('Nu har du 8 hjärtan och de fylls på dubbelt så fort.'), ikon: 'heart' }
           : k === 'dammkung' ? { title: t(P.namn), text: t('Allt är ditt: hjärtverkstaden, mynten, hjälpmedlen och guldbåthuset i dammen.'), ikon: 'star' }
-            : k === 'raddning' ? null : { title: t('Tack!'), text: t('{0} mynt har lagts till.', P.coins), ikon: 'coin' };
+            : k === 'raddning' ? null : k === 'ankbank' ? { title: t(P.namn), text: t('{0} mynt har lagts till.', save.bankSist), ikon: 'coin' } : { title: t('Tack!'), text: t('{0} mynt har lagts till.', P.coins), ikon: 'coin' };
       if (a) D.show('reward', a);
     },
     // Nedtoningen har en egen styrka (D.dimA): den ligger kvar medan en ruta tonas ut och tonas ut först när ingen ny

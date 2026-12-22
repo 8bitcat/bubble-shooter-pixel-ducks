@@ -1,7 +1,9 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit, reddot } from './ui.js';
-import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammFarg } from './pond.js';
+import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammFarg, vy, strandItems } from './pond.js';
+import { inWater } from './strand.js';
+import { vinterOppen } from './vinter.js';
 import { dammVal } from './dammval.js';
 import { save, persist, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
@@ -12,7 +14,7 @@ import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
-import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild, bokNagonRedo, jaktOppen } from './meta.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild, bokNagonRedo, jaktOppen, bankSyns, bankBild, BANK_MIN, BANK_MAX } from './meta.js';
 
 // Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
 // räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
@@ -96,10 +98,48 @@ export function makeHome(G) {
     if (o.full) { reddot(ctx, x + 15, y - 2); if (Math.random() < 0.03) fx.glitter(x + 9, y + 4, 2); }
     hits.add(x - 4, y - 4, 26, 30, f);
   }
+  // Kistan och Ankbanken står på marken ovanför vattnet. Stränderna (s5) har byggen överallt, så platsen räknas ut per
+  // strand: närmast önskat läge (kistan till vänster, banken till höger) där inget bygge (byggt eller inte), inget vatten,
+  // ingen snöflinga (s8) och ingen pil finns. Sparas per strand, vinter och dammens höjd.
+  const PLATS = new Map();
+  function platser(L) {
+    const s = vy(), vi = vinterOppen(), key = `${s}:${vi ? 1 : 0}:${L.px}:${L.py}`;
+    if (PLATS.has(key)) return PLATS.get(key);
+    const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+    const g = c.getContext('2d'); for (const it of strandItems(s)) g.drawImage(itemLayer(it.id).img, 0, 0);
+    const a = g.getImageData(0, 0, PW, PH).data, fyllt = (x, y) => x < 0 || y < 0 || x >= PW || y >= PH ? false : a[(y * PW + x) * 4 + 3] > 0;
+    const hinder = [];
+    if (vi) { const vy0 = Math.max(V.safeT + 26, L.py - 28) - L.py, vx0 = Math.round(V.W / 2 - 12) - L.px; hinder.push([vx0 - 6, vy0 - 4, 36, 34]); }
+    // överst får inget gå in under räknarna (på iPhone SE ligger de över dammens överkant)
+    const xMin = Math.max(2, 4 - L.px), xMax = Math.min(PW - 20, V.W - L.px - 24), yMin = Math.max(2, V.safeT + 32 - L.py);
+    // poäng: bygget som skyms (antal bildpunkter) väger tungt, avståndet till önskat läge lätt; vatten, snöflingan och
+    // den andra saken är förbjudna
+    const poang = (x, y, px0, py0) => {
+      if (hinder.some(([hx, hy, hw, hh]) => x - 4 < hx + hw && x + 22 > hx && y - 4 < hy + hh && y + 26 > hy)) return 1e9;
+      for (const [xx, yy] of [[x, y + 14], [x + 18, y + 14], [x + 9, y + 15], [x + 9, y + 24], [x, y + 24], [x + 18, y + 24]]) if (inWater(xx, yy)) return 1e9;
+      let n = 0; for (let yy = y - 1; yy <= y + 24; yy++) for (let xx = x - 1; xx <= x + 19; xx++) if (fyllt(xx, yy)) n++;
+      return n * 40 + (x - px0) ** 2 + 2 * (y - py0) ** 2;
+    };
+    const hitta = (px0, py0) => {
+      let bast = [px0, Math.max(py0, yMin)], bp = 1e9;
+      for (let y = yMin; y <= 46; y += 2) for (let x = xMin; x <= xMax; x += 2) { const q = poang(x, y, px0, py0); if (q < bp) { bp = q; bast = [x, y]; } }
+      return bast;
+    };
+    const kista = hitta(58, 22); hinder.push([kista[0] - 4, kista[1] - 4, 26, 30]);
+    const bank = hitta(124, 22);
+    const r = { kista, bank }; PLATS.set(key, r); return r;
+  }
   function strand(ctx, L) {
     if (!save.guide.klar) return;
-    sak(ctx, L, 58, 22, kistaBild(0), `${kistaVisat()}/${KISTA_MAL}`, () => G.dlg.show('kista', {}), { full: kistaFull() });
-    G.targets.kista = [L.px + 54, L.py + 18, 26, 30];
+    const pl = platser(L), [kx, ky] = pl.kista;
+    sak(ctx, L, kx, ky, kistaBild(0), `${kistaVisat()}/${KISTA_MAL}`, () => G.dlg.show('kista', {}), { full: kistaFull() });
+    G.targets.kista = [L.px + kx - 4, L.py + ky - 4, 26, 30];
+    // p9: Ankbanken till höger på samma strandremsa, med mynten i den; myntet i springan och en prick när den kan öppnas
+    if (bankSyns()) {
+      const [bx, by] = pl.bank;
+      sak(ctx, L, bx, by, bankBild(save.bank >= BANK_MIN ? 1 : 0), String(save.bank || 0), () => G.dlg.show('bank'), { full: save.bank >= BANK_MAX });
+      G.targets.bank = [L.px + bx - 4, L.py + by - 4, 26, 30];
+    }
   }
   return {
     draw(ctx, dt) {

@@ -188,3 +188,29 @@ export const kistaIkon = () => bild('kista:ikon', 12, 12, (P) => {
   P.rect(5, 3, 2, 3, GU[1]); P.px(5, 3, GU[0]);
   P.kontur();
 });
+
+// ---------- p9 Ankbanken: varje vinst lägger 30 mynt i en sparbössa vid dammen (högst 3 000) ----------
+// Bössan öppnas med ett köp (kop.js 'ankbank', $2.99) som ger alla mynten i den och tömmer den. Den går att öppna
+// från 1 200 mynt, så att köpet alltid ger minst lika mycket som Myntpungen till samma pris.
+export const BANK_VINST = 30, BANK_MAX = 3000, BANK_MIN = 1200;
+export function bankVinst() {
+  const fore = save.bank || 0; save.bank = Math.min(BANK_MAX, fore + BANK_VINST);
+  return save.bank - fore;
+}
+export const bankSyns = () => save.guide.klar && (save.bank > 0 || save.bankSist > 0);
+// bössan: en rosa ankformad sparbössa i lergods med myntspringa på ryggen; ett mynt i springan när den kan öppnas
+const RO = PAL.rosa;
+export const bankBild = (redo = 0) => bild('bank:' + redo, 18, 16, (P) => {
+  P.skugga(9, 14, 8, 1, 0.3);
+  P.ellips(8, 10, 6, 4, RO[1]); P.rect(3, 12, 11, 1, RO[2]); P.rect(4, 13, 9, 1, RO[3]);
+  P.rect(4, 7, 4, 1, RO[0]); P.px(3, 8, RO[0]);
+  P.rect(2, 8, 2, 2, RO[1]); P.px(1, 8, RO[2]);   // stjärten
+  P.ellips(13, 5, 3, 3, RO[1]); P.rect(12, 3, 2, 1, RO[0]); P.px(11, 4, RO[0]);
+  P.rect(16, 5, 2, 2, 0xf08a28); P.px(17, 6, 0xc86a1a);   // näbben
+  P.px(14, 4, PAL.kontur);
+  P.rect(5, 9, 4, 1, RO[2]); P.rect(6, 10, 3, 1, RO[3]);   // vingen
+  P.rect(6, 6, 4, 1, RO[3]);   // springan
+  if (redo) { P.rect(7, 3, 2, 3, GU[1]); P.px(7, 3, GU[0]); P.px(8, 5, GU[2]); }
+  P.rect(5, 14, 2, 1, RO[3]); P.rect(10, 14, 2, 1, RO[3]);   // fötterna
+  P.kontur();
+});

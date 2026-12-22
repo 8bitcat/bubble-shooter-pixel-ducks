@@ -51,9 +51,24 @@
   till meta.js); vinstseriens gåvor står redan valda som «Gratis». Mynten visas med vad valet drar. Räcker de inte
   öppnas butiken och rutan kommer tillbaka efter. «Spela» betalar och startar banan med `G.play(n, {direkt, arm,
   gratis, jakt})`, och valet läggs i slungan av `armera()` (gåvan först, sedan bomb/regnbåge en i taget, sikte direkt).
-  Valt alternativ: «Visa inte igen» i rutan, och Meny → «Hjälpmedel före banan: På/Av» (från bana 6) slår på den igen;
+  Valt alternativ: «Visa inte igen» i rutan, och Meny → «Välj hjälpmedel: På/Av» (från bana 6) slår på den igen;
   menyraderna krymper till 24 när de inte får plats. ✕ över en bana («Försök igen», «Börja om») går till dammen.
   «Nästa bana» visar nu rutorna efter rundan (kistan, ny anka …) före rutan för nästa bana.
   Provat i 390×844 och 375×667 med CDP-tryck: 650 mynt, serie 3 → bomben «Gratis» och vald, regnbåge + sikte →
   650 −600, Spela → 50 mynt, i banan bomben i slungan och sikte 5 kvar; 100 mynt + regnbåge → butiken → rutan igen;
   «Visa inte igen» → nästa start direkt; menyraden slår på igen; Börja om → rutan → ✕ → dammen. Inga konsolfel.
+- **p9** – Ankbanken (bara koden). meta.js `bankVinst()`: varje vinst (G.win i app.js) lägger 30 mynt i `save.bank`,
+  högst 3 000. Bössan (en rosa ankformad sparbössa, `bankBild()`, med ett mynt i springan från 1 200) står på stranden
+  med summan under, från första vinsten efter guiden. Rutan «Ankbanken» (metarutor.js): summan mot 3 000, vad banken
+  gör, «Kan öppnas vid 1 200 mynt» / «Ankbanken kan öppnas.» / «Ankbanken är full!» och «Öppna · {pris}». Knappen är
+  grå under 1 200 och när priset inte kommit från App Store (canBuy() && !pris); på webben «Köp finns i appen».
+  Köpet: kop.js `ankbank` ($2.99, inte i butikens ORDER), `coins` läser save.bank, grantProduct sparar summan i
+  `save.bankSist` och tömmer banken; tackrutan «{0} mynt har lagts till.» med den summan. Restore rör den inte (inte
+  once). Kistan och banken placeras nu per strand (home.js `platser()`): närmast önskat läge där inget bygge, inget
+  vatten, ingen snöflinga och inga räknare finns – stränderna från s5 har byggen överallt i övre kanten.
+  Rättat i s7: rutan före banan är 186 bred (Regnbåge får plats) och menyraden heter «Välj hjälpmedel: På/Av».
+  tools/shot.mjs: `--scen rutor` sätter foreAv (G.play annars öppnar rutan före banan) och fotar fore, kista, ankbok,
+  jakt och bank. Provat med testkop i 390×844: 0 → vinst → 30 i banken och bössan syns; 30: knappen grå; 1 500 →
+  Öppna → +1 500 mynt, banken 0, tackrutan; 2 990 + vinst → 3 000. Alla fem stränderna fullbyggda i 390×844 och 375×667.
+  `shot.mjs --scen rutor` och `--scen start` i 390×844, 430×932 och 375×667: inga konsolfel. («saknar mål spela» i
+  start-scenen i 430×932 finns också på master utan mina ändringar.)
