@@ -1,7 +1,8 @@
 // Guiden (grundregel 1c, K14, K15): spelaren gör för att komma framåt. Fem steg från första skottet till nästa bana:
 //   1 sikta (dra med fingret) · 2 släpp och skjut · 3 Till dammen · 4 Bygg bryggan · 5 Spela nästa bana
 // Steg som pekar på en knapp tonar ner resten av skärmen, låter knappen lysa och har en hand; ett fel tryck skakar
-// målet. Handen sitter under målet och «Hoppa över» under bubblan, långt från målet. Guiden går att spela om från Meny/Paus.
+// och blinkar målet, handen stöter mot det och texten blinkar. Handen sitter under målet och «Hoppa över» under
+// bubblan, långt från målet. Guiden går att spela om från Meny/Paus.
 // Efter guiden: engångstips första gången något nytt dyker upp (Byt, studs, hjälpmedlen, hindren, fallande bubblor).
 import { V, K, hits, button, para, paraH, text, tw } from './ui.js';
 import { hand } from './gfx.js';
@@ -19,7 +20,10 @@ const STEG = [
 ];
 export function makeGuide(G) {
   // wait: sekunder kvar innan steget visas (a2); vantat: spelaren tryckte under väntan, visa steget direkt
-  let shakeT = 0, tip = null, wait = 0, vantat = false, lay = null;
+  let shakeT = 0, missT = 0, tip = null, wait = 0, vantat = false, lay = null;
+  // m4: ett fel tryck syns – målet skakar och blinkar, handen stöter två gånger mot målet och bubblans text blinkar en gång
+  const FEL = 0.6;
+  const fel = () => { shakeT = 0.35; missT = FEL; G.st8?.('guide_fel_tryck'); };
   // vinstrutan: fjädrarna landar 1,4 + 0,35 + 0,6 s och sista myntet 2,5 s efter att rutan öppnats (R.win)
   const VINST_KLAR = 2.5, BYGGE_KLART = 1.4;
   const bubbla = (ctx, x, y, w, h) => {
@@ -66,7 +70,7 @@ export function makeGuide(G) {
       // m1: första gången något faller (play.js säger till). Står ett annat tips kvar väntar det till nästa gång.
       if (e === 'fall' && !s && G.sceneName === 'play') tipOnce('fall', { text: t('Allt som inte hänger i taket faller – ankungar också!'), autoSkott: 2 });
     },
-    miss() { if (steg()?.mal) { shakeT = 0.35; G.st8?.('guide_fel_tryck'); } },
+    miss() { if (steg()?.mal) fel(); },
     replay() { save.guide = { steg: 0, klar: false }; persist(); G.goto('play', 1); },
     draw(ctx, dt) {
       lay = null;
@@ -90,6 +94,7 @@ export function makeGuide(G) {
       if (tip) tip.t += dt;
       const m = cur.mal && G.targets[cur.mal];
       const sx = shakeT > 0 ? Math.round(Math.sin(V.t * 60) * 2) : 0; if (shakeT > 0) shakeT -= dt;
+      if (missT > 0) missT = Math.max(0, missT - dt);
       const bob = Math.round(Math.abs(Math.sin(V.t * 5)) * 4);
       const w = Math.min(176, V.W - 12), x = Math.round((V.W - w) / 2), bottom = V.H - V.safeB - 2;
       if (s) {
@@ -100,16 +105,17 @@ export function makeGuide(G) {
         let bubY, h0 = th + 14, skY, textY = 8, rad = 'under';
         if (m) {
           const [mx, my, mw, mh] = m;
-          // tona ner allt utom målet, och spärra tryck utanför (ett fel tryck skakar målet)
+          // tona ner allt utom målet, och spärra tryck utanför (ett fel tryck syns, m4)
           ctx.fillStyle = 'rgba(42,28,30,0.55)';
           ctx.fillRect(0, -50, V.W, my + 50); ctx.fillRect(0, my + mh, V.W, V.H - my - mh + 60); ctx.fillRect(0, my, mx, mh); ctx.fillRect(mx + mw, my, V.W - mx - mw, mh);
-          const f = () => { shakeT = 0.35; };
-          hits.add(0, -50, V.W, my + 50, f, { sound: 'fel' }); hits.add(0, my + mh, V.W, 2000, f, { sound: 'fel' }); hits.add(0, my, mx, mh, f, { sound: 'fel' }); hits.add(mx + mw, my, 999, mh, f, { sound: 'fel' });
-          const a = 0.5 + 0.5 * Math.sin(V.t * 7);
+          hits.add(0, -50, V.W, my + 50, fel, { sound: 'fel' }); hits.add(0, my + mh, V.W, 2000, fel, { sound: 'fel' }); hits.add(0, my, mx, mh, fel, { sound: 'fel' }); hits.add(mx + mw, my, 999, mh, fel, { sound: 'fel' });
+          const blink = missT > 0 && Math.floor((FEL - missT) * 10) % 2 === 0, a = blink ? 1 : 0.5 + 0.5 * Math.sin(V.t * 7);
+          if (blink) { ctx.fillStyle = 'rgba(255,240,160,0.5)'; ctx.fillRect(mx + sx, my, mw, mh); ctx.fillStyle = K.gul; ctx.fillRect(mx - 4 + sx, my - 4, mw + 8, 2); ctx.fillRect(mx - 4 + sx, my + mh + 2, mw + 8, 2); ctx.fillRect(mx - 4 + sx, my - 2, 2, mh + 4); ctx.fillRect(mx + mw + 2 + sx, my - 2, 2, mh + 4); }
           ctx.fillStyle = `rgba(255,240,160,${a})`; ctx.fillRect(mx - 2 + sx, my - 2, mw + 4, 2); ctx.fillRect(mx - 2 + sx, my + mh, mw + 4, 2); ctx.fillRect(mx - 2 + sx, my, 2, mh); ctx.fillRect(mx + mw + sx, my, 2, mh);
-          const hx = Math.round(mx + mw / 2 - 7 + sx), hy = my + mh + 2 + bob;
+          const stot = missT > 0 ? Math.round(Math.abs(Math.sin((1 - missT / FEL) * Math.PI * 2)) * 8) : 0;
+          const hx = Math.round(mx + mw / 2 - 7 + sx), hy = my + mh + 2 + (stot ? -stot + 2 : bob);
           ctx.drawImage(hand(), hx, hy);
-          lay = { mal: [mx, my, mw, mh], hand: [hx, hy, 14, 17] };
+          lay = { mal: [mx, my, mw, mh], hand: [hx, hy, 14, 17], fel: missT };
           bubY = my + mh + 24; skY = bubY + h0 + 4;
           if (skY + 22 > bottom) { h0 = th + 38; skY = bubY + h0 - 28; rad = 'inne'; }
           if (bubY + h0 > bottom) { h0 = th + 40; bubY = Math.max(V.safeT + 4, my - 8 - h0); skY = bubY + 6; textY = 32; rad = 'inne'; }
@@ -124,7 +130,8 @@ export function makeGuide(G) {
           bubY = Math.round(V.H * 0.34); skY = bubY + h0 + 6; lay = {};
         }
         bubbla(ctx, x, bubY, w, h0);
-        para(ctx, cur.text, x + 8, bubY + textY, w - 16, { color: K.ink, align: 'center' });
+        const textFel = missT > FEL - 0.32 && missT < FEL - 0.08;
+        para(ctx, cur.text, x + 8, bubY + textY, w - 16, { color: textFel ? K.rod2 : K.ink, align: 'center' });
         const nr = `${(cur.i || 0) + 1}/${STEG.length}`;
         if (rad === 'under') { ctx.fillStyle = K.ink; ctx.fillRect(x + 2, skY + 5, tw(nr) + 8, 13); text(ctx, nr, x + 6, skY + 8, { color: K.cream }); }
         else text(ctx, nr, x + 8, skY + 8, { color: K.papper4 });
