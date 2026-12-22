@@ -11,7 +11,7 @@ import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
-import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2 } from './meta.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild } from './meta.js';
 
 // Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
 // räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
@@ -178,6 +178,13 @@ export function makeHome(G) {
       const sw = vanster ? 116 : 140, sx = Math.round(V.W / 2 - sw / 2);
       button(ctx, sx, py, sw, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub: fit(dagHar ? t('Bana {0} · Dagens bana', n) : t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn)), sw - 6) });
       if (dagHar) x2(ctx, sx - 5, py - 7);
+      // s3: vinstserien som små ankor på knappens överkant, och bomben (3 i rad) och regnbågen (5 i rad) som väntar
+      if (save.serie > 0) {
+        let px0 = sx + sw - 4 - 5 * 8;
+        for (let i = 0; i < 5; i++) ctx.drawImage(pipBild(i < save.serie ? 1 : 0), px0 + i * 8, py - 4);
+        if (save.serie >= 5) { px0 -= 13; ctx.drawImage(icon('regn'), px0, py - 7); }
+        if (save.serie >= 3) { px0 -= 13; ctx.drawImage(icon('bomb'), px0, py - 7); }
+      }
       G.targets.spela = [sx, py, sw, 32];
       if (vanster) {
         const fx0 = Math.round((sx - 24) / 2);

@@ -126,5 +126,21 @@
   "cs": "Úroveň dne {0} dává dvojnásobek peří.",
   "tr": "Günün bölümü {0} iki kat tüy verir.",
   "id": "Level harian {0} memberi bulu ganda."
+ },
+ "Gratis från vinstserien!": {
+  "en": "Free from your win streak!",
+  "de": "Gratis für deine Siegesserie!",
+  "fr": "Offert par ta série !",
+  "es": "¡Gratis por tu racha!",
+  "it": "Gratis per la tua serie!",
+  "pt": "Grátis pela sequência!",
+  "nl": "Gratis door je winreeks!",
+  "da": "Gratis for din sejrsrække!",
+  "nb": "Gratis for vinnerrekka!",
+  "fi": "Ilmainen voittoputkesta!",
+  "pl": "Gratis za serię wygranych!",
+  "cs": "Zdarma za sérii výher!",
+  "tr": "Galibiyet serisinden bedava!",
+  "id": "Gratis dari rentetan menang!"
  }
 }

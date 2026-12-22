@@ -18,7 +18,7 @@ import { startUpdate } from './update.js';
 import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
-import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen } from './meta.js';
+import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera } from './meta.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
 const canvas = document.getElementById('game');
@@ -61,16 +61,22 @@ const G = {
   goto(name, arg) {
     G.fade = 0.22; G.targets = {}; fx.clear();
     G.sceneName = name;
+    if (name !== 'play') G.arm = [];
     G.scene = name === 'play' ? makePlay(G, arg) : makeHome(G);
     window.__dk.scene = name;
     G.guide.scene(name, arg);
   },
   // starta en bana: kräver ett hjärta (hjärtat dras först om banan förloras)
-  play(n = save.lvl) {
+  play(n = save.lvl, o = {}) {
     n = Math.min(n, ANTAL);
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
     st8('bana_start', { plats: 'bana' + n });
     if (dagensOppen()?.n === n) st8('dagens_bana_start', { plats: 'bana' + n });
+    // s3: vinstserien ger gratis hjälpmedel i slungan (läggs i save.boost och sedan i slungan av armera() i meta.js)
+    const gratis = o.direkt ? [] : serieGava();
+    for (const k of gratis) save.boost[k] = (save.boost[k] || 0) + 1;
+    if (gratis.length) { persist(); st8('vinstserie_gava', { plats: 'serie' + save.serie }); }
+    G.arm = [...(o.arm || []), ...gratis]; G.armGratis = gratis.slice();
     G.goto('play', n);
   },
   win(S) {
@@ -81,6 +87,7 @@ const G = {
     kistaStjarnor(stars - (save.stars[n] || 0));   // s1: bara nya stjärnor fyller kistan
     save.stars[n] = Math.max(save.stars[n] || 0, stars);
     if (n >= save.lvl) save.lvl = Math.min(ANTAL, n + 1);
+    save.serie = (save.serie || 0) + 1;   // s3
     save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed;
     if (!save.firstWinAt) save.firstWinAt = Date.now();
     persist();
@@ -93,7 +100,7 @@ const G = {
   },
   lose(S) { st8('bana_forlust', { plats: 'bana' + S.n }); G.dlg.show('lose', S); },
   // banan förlorad (eller lämnad): ett hjärta dras
-  loseHeart() { useHeart(); save.losses++; persist(); },
+  loseHeart() { useHeart(); save.losses++; save.serie = 0; persist(); },   // s3: en förlust bryter vinstserien
   // efter resultatrutan: en sak i taget – notisfrågan, startpaketet eller betygsfrågan (K9, K23, K26)
   afterRound() {
     // nya ankor flaxar in i dammen först (a10), sedan kommer rutorna
@@ -123,6 +130,7 @@ function frame(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, V.W, V.H); ctx.clip();
   hits.begin();
   G.scene?.draw(ctx, dt);
+  armera(G);   // s3/s7: hjälpmedel som ska ligga i slungan när banan börjar
   G.dlg.draw(ctx, dt);
   G.guide.draw(ctx, dt);
   fx.draw(ctx, dt);

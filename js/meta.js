@@ -4,6 +4,9 @@ import { save, persist, dayNo } from './save.js';
 import { PAL, bild, hash, css } from './px.js';
 import { icon } from './gfx.js';
 import { text, tw } from './font.js';
+import { hits } from './ui.js';
+import { fx } from './fx.js';
+import { t } from './i18n.js';
 import { ANTAL } from './levels.js';
 
 // ---------- s1 Stjärnkistan: varje ny stjärna läggs i kistan, vid 20 öppnas den (ca var 8:e bana) ----------
@@ -37,6 +40,34 @@ export function dagens() {
 export const dagensOppen = () => { const d = dagens(); return d && !d.klar ? d : null; };
 // vinst på bana n → true om det var dagens bana (första gången i dag): fjädrarna dubblas
 export function dagensVinst(n) { const d = dagensOppen(); if (!d || d.n !== n) return false; d.klar = true; return true; }
+
+// ---------- s3 Vinstserien: 3 vinster i rad → nästa bana börjar med en gratis bomb i slungan, 5 i rad → även en regnbåge ----------
+// Serien (save.serie) räknas upp i G.win och nollas i G.loseHeart (förlorad, lämnad eller omstartad bana).
+export const serieGava = () => ((save.serie || 0) >= 5 ? ['bomb', 'regn'] : (save.serie || 0) >= 3 ? ['bomb'] : []);
+
+// ---------- hjälpmedel som läggs i slungan när banan börjar (s3 gratisbomben, s7 rutan före banan) ----------
+// G.arm = ['bomb', 'regn', 'sikte'] (de finns redan i save.boost). play.js har inget anrop för det, så de läggs i genom
+// samma tryckyta som knapparna nertill (G.targets.boost_<k>) när banans början är klar och slungan är ledig. Bomb och
+// regnbåge en i taget (play.js byter annars bort den första utan att ge tillbaka den), sikte direkt.
+// Bättre i play.js: ett anrop S.arm(k) som gör samma sak som boost(k) utan endIntro() – se slutrapporten.
+export function armera(G) {
+  if (G.sceneName !== 'play' || !G.arm?.length || G.dlg.open) return;
+  const sc = G.scene, inf = sc?.info?.(); if (!inf || inf.intro || inf.ball || sc.S.over) return;
+  const i = G.arm.findIndex((k) => (k === 'sikte' ? !inf.sikte : !inf.special)); if (i < 0) return;
+  const k = G.arm[i];
+  if ((save.boost[k] || 0) <= 0) { G.arm.splice(i, 1); return; }
+  const r = G.targets['boost_' + k]; if (!r) return;
+  const a = hits.list().find((h) => h.f && Math.abs(h.x - r[0]) <= 1 && Math.abs(h.y - r[1]) <= 1 && h.w === r[2] && h.h === r[3]); if (!a) return;
+  G.arm.splice(i, 1); a.f();
+  if (G.armGratis?.includes(k)) { G.armGratis.splice(G.armGratis.indexOf(k), 1); const [x, y] = inf.shooter; fx.rise(t('Gratis från vinstserien!'), x, y - 34, '#f6d050', 1.6); fx.glitter(x, y - 4, 6); }
+}
+// serien som små ankor (8×7) på Spela-knappen: gula för varje vinst i rad (högst 5), mörka för resten
+export const pipBild = (on) => bild('pip:' + on, 8, 7, (P) => {
+  const c = on ? [GU[0], GU[1], GU[2]] : [PAL.gras[3], PAL.gras[3], PAL.gras[4]];
+  P.rect(4, 1, 2, 1, c[0]); P.rect(4, 2, 2, 1, c[1]); P.px(6, 2, on ? 0xf08a28 : PAL.gras[4]);
+  P.rect(1, 3, 5, 1, c[1]); P.px(1, 3, c[0]); P.rect(2, 4, 4, 1, c[2]);
+  P.kontur();
+});
 
 // en belöning { coins, bomb, regn, sikte } läggs till
 export function ge(g) {

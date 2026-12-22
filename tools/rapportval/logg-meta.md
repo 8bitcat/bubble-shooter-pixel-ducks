@@ -17,3 +17,10 @@
   Dagens gåva säger «Dagens bana 7 ger dubbla fjädrar.» och notisen «Dagens bana ger dubbla fjädrar i dag» planeras bara
   när dagens bana finns (guiden klar, bana ≥ 3). Provat i 390×844 med CDP-tryck: knappen till vänster startar bana 7,
   vinst ger fj 10 (5×2, bonus), samma bana igen 5 utan bonus; skärmbilder av Spela, gåvan, kartan. Inga konsolfel.
+- **s3** – Vinstserien. `save.serie` räknas upp i G.win och nollas i G.loseHeart (Ge upp, Lämna banan, Börja om). Vid
+  3 i rad får nästa bana en gratis bomb, vid 5 i rad även en regnbåge (`serieGava()`): G.play lägger dem i save.boost och i
+  `G.arm`, och meta.js `armera(G)` (anropas i app.js frame efter scenen) lägger dem i slungan när banans början är klar,
+  genom samma tryckyta som knappen nertill (play.js har inget anrop; se slutrapporten för ett S.arm(k)). Bomb och regnbåge
+  en i taget. «Gratis från vinstserien!» stiger över slungan. Spela-knappen visar serien som fem små ankor på överkanten
+  (gula = vinster i rad) och bomben/regnbågen som väntar. Provat: serie 2 → vinst → 3; bana med bomben i slungan
+  (special=bomb, bomb-antalet oförändrat 1→2→1); serie 5: bomb, skott, sedan regnbåge; loseHeart → 0. Inga konsolfel.
