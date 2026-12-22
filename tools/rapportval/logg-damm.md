@@ -30,3 +30,11 @@
   och ligger högre upp än sakens fot) ritas först och saken läggs ovanpå (`itemLayer`), så att ankorna simmar under bryggan
   och bakom båten i stället för över. Ankor framför sakerna ritas sist som förut. Under ett bygge göms saken även där
   (`drawDucks(..., { dolj })`). Ny export `duckPos(i, t)`. Provat: dammen med 12 byggen och 14 ankor fotad i fyra lägen.
+- **a10** – home.js: dammen minns vilka ankungar den har visat (`save.dammSett` = antal per ras, sparas i ankor.save). Finns
+  fler när dammen öppnas (vinst, Ankpaketets guldunge) flaxar de nya in från närmaste kant i en båge, 0,3 s isär, och landar
+  på sin plats med plask (fx.burst + sfx 'plask'). En ny spelare (wins ≤ 1, inget minne) ser sina första ankungar komma; en
+  spelare som uppdaterat ser ingen gammal flock flyga in. pond.js: `duckList(nya)` (platserna i ordning, de nya får de första
+  platserna av sin ras så att de syns och står kvar) och `drawDucks(..., { nya, hoppa })`. Export `homeBusy()`: sant tills de
+  har landat. **Kvar för app.js (inte min del):** afterRound() öppnar notisfrågan/Ankpaketet direkt när dammen öppnas och
+  täcker ankorna – den måste vänta på homeBusy(). Provat: vinst bana 12 med 3 räddade → Till dammen, filmat (två flaxar in
+  från höger, plask); homeBusy() sant i ~2 s och sedan falskt; dammSett {gul: 11}; shot.mjs --scen start utan konsolfel.

@@ -167,12 +167,23 @@ function ritaAnka(ctx, ox, oy, p, ras) {
   if (p.dir) ctx.drawImage(im, Math.round(ox + p.x - 6), Math.round(oy + p.y - 1 + p.bob));
   else { ctx.save(); ctx.translate(Math.round(ox + p.x + 7), Math.round(oy + p.y - 1 + p.bob)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
 }
+// ankungarna som syns (högst 14), i ordning, en per plats. nya = { ras: antal } markerar de första av varje ras som nya
+// (alla av samma ras ser likadana ut, så de nya får platser som syns och står kvar där när de har landat – a10).
+// Guldungen från Ankpaketet räknas inte i save.ducks, bara i save.raser.
+const ORDNING = RASER;
+export function duckList(nya = {}) {
+  const sum = Object.values(save.raser).reduce((a, b) => a + (b || 0), 0);
+  const n = Math.min(14, Math.max(sum, save.ducks + (save.raser.guld || 0))), kvar = { ...nya }, out = [];
+  for (const r of ORDNING) for (let i = 0; i < (save.raser[r] || 0) && out.length < n; i++) { const ny = kvar[r] > 0; if (ny) kvar[r]--; out.push({ ras: r, ny }); }
+  while (out.length < n) out.push({ ras: 'gul', ny: false });
+  return out;
+}
+// o.dolj = bygget som växer fram (ritas inte ovanpå), o.nya = som i duckList, o.hoppa = platser som inte ritas (de flyger in)
 export function drawDucks(ctx, ox, oy, t, o = {}) {
-  const n = Math.min(14, save.ducks);
-  const raser = []; for (const r of RASER) for (let i = 0; i < (save.raser[r] || 0) && raser.length < 14; i++) raser.push(r);
+  const lista = duckList(o.nya), n = lista.length;
   const fasta = I_VATTNET.filter((id) => save.built.includes(id) && id !== o.dolj).map(itemLayer);
   const bakom = (p) => fasta.filter((lg) => p.x + 6 >= lg.x0 && p.x - 6 <= lg.x1 && p.y + 8 >= lg.y0 && p.y - 1 <= lg.y1 && p.y + 7 < lg.y1);
-  const ankor = []; for (let i = 0; i < n; i++) { const p = duckPos(i, t); ankor.push({ p, ras: raser[i] || 'gul', bak: bakom(p) }); }
+  const ankor = []; for (let i = 0; i < n; i++) { if (o.hoppa?.has(i)) continue; const p = duckPos(i, t); ankor.push({ p, ras: lista[i].ras, bak: bakom(p) }); }
   const over = new Set();
   for (const a of ankor) if (a.bak.length) { ritaAnka(ctx, ox, oy, a.p, a.ras); a.bak.forEach((lg) => over.add(lg)); }
   for (const lg of over) ctx.drawImage(lg.img, ox, oy);

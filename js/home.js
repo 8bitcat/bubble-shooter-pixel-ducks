@@ -1,13 +1,13 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit } from './ui.js';
-import { pondImage, drawDucks, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH } from './pond.js';
-import { save, hearts, maxHearts, nextHeartIn } from './save.js';
+import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH } from './pond.js';
+import { save, persist, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
 import { css, PAL } from './px.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
-import { icon } from './gfx.js';
+import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
@@ -53,10 +53,25 @@ function vaxBild(lg, dy) {
   }
   g.putImageData(im, 0, 0); return vaxC;
 }
+// a10: dammen minns vilka ankungar den har visat (save.dammSett = antal per ras). Finns det fler nu (vinst, Ankpaketet)
+// flaxar de nya in från kanten och landar med ett plask. homeBusy() är sant tills de har landat, så att rutor som öppnas
+// av sig själva (Ankpaketet, notisfrågan, betyget) kan vänta.
+let busyTill = 0;
+export const homeBusy = () => V.t < busyTill;
+function nyaAnkor() {
+  // utan minne: en ny spelare (första vinsten) ser sina första ankungar komma; en spelare som uppdaterat ser inget
+  const nu = { ...save.raser }, sett = save.dammSett || (save.wins <= 1 ? {} : null);
+  save.dammSett = nu; persist();
+  if (!sett) return null;
+  const nya = {}; let k = 0;
+  for (const r of Object.keys(nu)) { const d = (nu[r] || 0) - (sett[r] || 0); if (d > 0) { nya[r] = d; k += d; } }
+  return k ? nya : null;
+}
 export const counterBusy = () => Object.values(VISA).some((r) => r.v != null && r.v < r.sett);
 export const fmtTid = (ms) => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 export function makeHome(G) {
-  let anim = null;
+  let anim = null, ankomst = null;
+  { const nya = nyaAnkor(); if (nya) { const k = duckList(nya).filter((d) => d.ny).length; if (k) { ankomst = { nya, t: 0, landat: new Set() }; busyTill = V.t + 0.35 + (k - 1) * 0.3 + 1.1 + 0.3; } } }
   const lay = () => {
     const kort = V.H < 380;
     let py = V.safeT + (kort ? 6 : 24); const px = Math.round((V.W - PW) / 2);
@@ -83,7 +98,26 @@ export function makeHome(G) {
         const c1 = 2.2, e = 1 + (c1 + 1) * (k - 1) ** 3 + c1 * (k - 1) ** 2;   // easeOutBack: lite över, sedan på plats
         ctx.drawImage(vaxBild(lg, Math.round((1 - e) * Math.min(bh, 28))), L.px + lg.x0, L.py + lg.y0 - 3);
       }
-      drawDucks(ctx, L.px, L.py, V.t, { dolj: vaxer ? anim.it.id : null });
+      const hoppa = new Set(), flyg = [];
+      if (ankomst) {
+        ankomst.t += dt;
+        const nya = duckList(ankomst.nya).map((d, i) => ({ ...d, i })).filter((d) => d.ny);
+        nya.forEach((d, j) => {
+          const k = (ankomst.t - 0.35 - j * 0.3) / 1.1, p = duckPos(d.i, V.t), tx = L.px + p.x, ty = L.py + p.y;
+          if (k >= 1) { if (!ankomst.landat.has(d.i)) { ankomst.landat.add(d.i); fx.burst(tx, ty + 6, PAL.vatten[0], 8, 34); fx.burst(tx, ty + 6, 0xfff8ec, 3, 20); sfx('plask'); } return; }
+          hoppa.add(d.i); if (k >= 0) flyg.push({ d, k, tx, ty });
+        });
+        if (ankomst.landat.size >= nya.length) ankomst = null;
+      }
+      drawDucks(ctx, L.px, L.py, V.t, { dolj: vaxer ? anim.it.id : null, nya: ankomst?.nya, hoppa });
+      // de nya flaxar in från närmaste kant i en båge och landar på sin plats (a10)
+      for (const { d, k, tx, ty } of flyg) {
+        const fran = tx < V.W / 2 ? -16 : V.W + 16, fy = ty - 70, e = 1 - (1 - k) * (1 - k);
+        const x = fran + (tx - fran) * e, y = fy + (ty - fy) * e - Math.sin(k * Math.PI) * 16;
+        const im = duckling(Math.floor(V.t * 12) % 2 ? 1 : 2, 0, d.ras);
+        if (tx > fran) ctx.drawImage(im, Math.round(x - 6), Math.round(y - 1));
+        else { ctx.save(); ctx.translate(Math.round(x + 7), Math.round(y - 1)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+      }
       if (anim) {
         anim.t += dt; const it = anim.it, x = L.px + it.x, y = L.py + it.y;
         if (anim.t < 0.6 && Math.random() < 0.5) fx.burst(x + (Math.random() - 0.5) * 20, y, PAL.jord[0], 2, 30);
