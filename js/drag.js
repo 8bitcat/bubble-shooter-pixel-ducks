@@ -240,6 +240,16 @@ export const DRAG = {
   238: 53,
   239: 120,
   240: 40,
+  1001: 11,
+  1002: 12,
+  1003: 13,
+  1004: 15,
+  1005: 16,
+  1006: 17,
+  1007: 18,
+  1008: 19,
+  1009: 22,
+  1010: 21,
 };
 // banor med ett annat mål än ankungarna (s9): [mål, drag]. Bara banor som spelaren inte har klarat spelas med målet.
 export const MAL = {

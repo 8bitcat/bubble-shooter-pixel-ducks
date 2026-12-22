@@ -1,11 +1,11 @@
 // Bangeneratorns provspelare: spelar varje bana (girigt, fem frön) och sätter dragen per bana efter en
 // svårighetskurva. Skriver js/drag.js: DRAG (ankmålet) och MAL (banor med ett annat mål, s9: [mål, drag]).
 // Kör: node tools/banor.mjs [--fran 1 --till 240] [--alla] [--koll]
-//   Utan --alla räknas bara banor utan drag om (de som redan finns ändras inte, så att spelarnas banor står still).
+//   Utan --fran/--till räknas också vinterbanorna 1001–1010 (levels.js vinterLevel). Utan --alla räknas bara banor utan drag om (de som redan finns ändras inte, så att spelarnas banor står still).
 //   MAL räknas alltid om från bangeneratorns förslag (levels.js malBlock): ett mål per block om fem banor, och bara
 //   där provspelaren klarar det i alla fem försöken med en median på högst 50 drag.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-import { level, ANTAL, PER_VIK, malBlock, malKvar } from '../js/levels.js';
+import { level, ANTAL, PER_VIK, malBlock, malKvar, vinterLevel, VINTER_N0 } from '../js/levels.js';
 import { trace, resolve, virvla, clone, colorsLeft, count, BW, shooterY, each, cx, cy } from '../js/grid.js';
 import { rng } from '../js/px.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,6 +64,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const L = level(n, { utanMal: true });
     let s = `${n}\tvik ${L.vik + 1}\tankor ${L.ducks}\tfärger ${L.colors}`;
     if (alla || !out[n]) { const runs = prova(L, n); out[n] = Math.max(6, Math.ceil(runs[2] * marginal(n))); s += `\tbot ${runs.join(',')}`; }
+    rad.push(s + `\tdrag ${out[n]}`);
+  }
+  // vinterdammen (s8): vinterbana i = 1–10 har numret 1000 + i och marginalen för samma plats i Isviken
+  if (!arg('fran') && !arg('till')) for (let i = 1; i <= 10; i++) {
+    const n = VINTER_N0 + i, L = vinterLevel(i);
+    let s = `vinter ${i} (${n})\tankor ${L.ducks}\tfärger ${L.colors}`;
+    if (alla || !out[n]) { const runs = prova(L, n); out[n] = Math.max(6, Math.ceil(runs[2] * marginal(41 + 4 + (i - 1) * 3))); s += `\tbot ${runs.join(',')}`; }
     rad.push(s + `\tdrag ${out[n]}`);
   }
   // målen: ett per block om fem banor. Bangeneratorns förslag först (målet på sin bana), sedan samma mål på blockets

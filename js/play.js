@@ -5,6 +5,7 @@ import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
 import { css, PAL, hash, Pix } from './px.js';
 import { trace, resolve, virvla, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
 import { level, VIK, malKvar, TAK_RADER } from './levels.js';
+import { vinterBana, banaTitel } from './vinter.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
@@ -53,8 +54,9 @@ export const takIkon = () => lagra('ikon:tak', () => {
 const cellBild = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c, v.is) : bubble('b', v.c, v.is)) : v.k === 'virvel' ? virvelBild(Math.floor(V.t * 8)) : bubble(v.k, 0, 0));
 
 export function makePlay(G, n) {
-  // en bana som spelaren redan har klarat spelas alltid som förut, med ankmålet (s9)
-  const L = level(n, { utanMal: !!save.stars[n] }), g = clone(L.grid);
+  // s8: vinterbanorna 1001–1010. En bana som spelaren redan har klarat spelas alltid som förut, med ankmålet (s9)
+  const L = n > 1000 ? vinterBana(n) : level(n, { utanMal: !!save.stars[n] }), g = clone(L.grid);
+  L.mal ||= 'ankor';
   const S = { n, L, g, left: L.drag, total: L.ducks, freed: 0, shots: 0, over: false, scroll: 0, scrollV: 0, extra: 0, used: { bomb: 0, regn: 0, sikte: 0 }, mal: L.mal };
   // målet: ankungarna (räknas när de landat), fjäderbubblorna (när fjädern flugit upp till räknaren) eller taket
   const fjStart = count(g, (v) => v.fj), klart = () => (L.mal === 'ankor' ? S.freed >= S.total : malKvar(L, g) === 0);
@@ -461,8 +463,8 @@ export function makePlay(G, n) {
     const y = V.safeT + 3;
     ctx.fillStyle = 'rgba(42,28,30,0.0)';
     iconButton(ctx, 6, y, 'pause', t('Paus'), () => G.dlg.show('pause', S));
-    const vik = fit(t(VIK[L.vik].namn), V.W - 126);
-    text(ctx, t('Bana {0}', n), 36, y + 3, { bold: true, color: K.cream, outline: K.ink });
+    const vik = fit(L.vikText || t(VIK[L.vik].namn), V.W - 126);
+    text(ctx, banaTitel(n), 36, y + 3, { bold: true, color: K.cream, outline: K.ink });
     text(ctx, vik, 36, y + 15, { color: K.cream, outline: K.ink });
     // ankor kvar
     if (bump > 0) bump -= dt;

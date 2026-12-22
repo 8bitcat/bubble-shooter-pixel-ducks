@@ -2,7 +2,7 @@
 //   node tools/rapportval/las-in.mjs
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const ROT = path.resolve(import.meta.dirname, '../..');
-const BORT = ['{0} är byggd!', 'Hjärtverkstaden · {0}', 'Ge upp'];
+const BORT = ['{0} är byggd!', 'Hjärtverkstaden · {0}', 'Ge upp', 'Dammen är klar! Fler saker kommer snart.', 'Vinterbana {0}'];
 const nya = {};
 for (const f of fs.readdirSync(path.join(ROT, 'tools/rapportval')).filter((f) => /^strangar-.*\.json$/.test(f)))
   for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROT, 'tools/rapportval', f), 'utf8')))) nya[k] = v;

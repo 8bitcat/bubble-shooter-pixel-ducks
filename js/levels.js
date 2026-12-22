@@ -53,7 +53,33 @@ export function level(n, o = {}) {
   n = Math.max(1, Math.min(ANTAL, n | 0));
   const vik = vikOf(n);
   if (HAND[n]) { const g = fromHand(HAND[n]); return { n, vik, grid: g, colors: n === 1 ? 3 : 4, ducks: countDucks(g), drag: DRAG[n] || HAND[n].drag, first: HAND[n].first, mal: 'ankor', malAntal: countDucks(g) }; }
-  const rnd = rng(n * 7919 + 13), k = (n - 1) % PER_VIK;
+  const k = (n - 1) % PER_VIK, { g, ncol, palette } = generera(n, vik, k, rng(n * 7919 + 13));
+  // målet läggs på efteråt med ett eget frö, så att banan i övrigt är exakt densamma som med ankmålet
+  const mal = o.mal !== undefined ? o.mal : o.utanMal ? null : (MAL[n] ? MAL[n][0] : null);
+  const L = { n, vik, grid: g, colors: ncol, ducks: countDucks(g), drag: DRAG[n] || fallbackDrag(g), palette, mal: 'ankor', malAntal: countDucks(g) };
+  if (!mal || mal === 'ankor') return L;
+  L.mal = mal; L.drag = (o.mal === undefined && MAL[n]?.[1]) || fallbackDrag(g);
+  if (mal === 'tak') L.malAntal = TAK_RADER;
+  else if (mal === 'fjader') {
+    // fem fjäderbubblor utspridda över banan: en vanlig bubbla med en fjäder i (spricker som sin färg)
+    const rf = rng(n * 6151 + 29), b = []; each(g, (v, r, c) => { if (v.k === 'b') b.push([r, c]); });
+    const lag = Math.max(1, ...b.map(([r]) => r));
+    for (let i = 0; i < FJADRAR && b.length; i++) {
+      const band = b.filter(([r]) => Math.floor(r / (lag + 1) * FJADRAR) === i), fran = band.length ? band : b;
+      const [r, c] = fran[Math.floor(rf() * fran.length)]; get(g, r, c).fj = 1; b.splice(b.findIndex(([x, y]) => x === r && y === c), 1);
+    }
+    L.malAntal = FJADRAR;
+  }
+  return L;
+}
+// hur mycket som är kvar av målet i rutnätet g: tak = bubblor i de översta raderna, fjader = fjäderbubblor
+export const malKvar = (L, g) => {
+  if (L.mal === 'tak') { let n = 0; for (let r = 0; r < TAK_RADER; r++) for (const v of g.rows[r] || []) if (v) n++; return n; }
+  if (L.mal === 'fjader') { let n = 0; each(g, (v) => { if (v.fj) n++; }); return n; }
+  return countDucks(g);
+};
+// bangeneratorn: bana n i vik vik, k = platsen i viken (0–39), rnd = banans frö. Formen, färgerna, ankungarna och hindren.
+function generera(n, vik, k, rnd) {
   const ncol = [k < 14 ? 4 : 5, 5, 5, 5, k < 16 ? 5 : 6, 6][vik];
   const nrow = Math.min(16, 7 + Math.floor(k / 5) + vik + (k % 10 === 9 ? 1 : 0));
   const shape = ['full', 'tri', 'zig', 'pelare', 'hal', 'diamant', 'full', 'vag'][Math.floor(rnd() * 8)];
@@ -94,30 +120,18 @@ export function level(n, o = {}) {
   // vik 6: virvlar som vrider sina grannar ett steg efter varje skott (grid.js virvla)
   if (vik >= 5) { const nv = 1 + Math.floor(k / 16); for (let i = 0; i < nv; i++) { const p = pick((r, c) => r >= 2 && r <= nrow - 3 && c > 0 && c < cols(r) - 1); if (p) set(g, p[0], p[1], { k: 'virvel' }); } }
   dropLoose(g);
-  // målet läggs på efteråt med ett eget frö, så att banan i övrigt är exakt densamma som med ankmålet
-  const mal = o.mal !== undefined ? o.mal : o.utanMal ? null : (MAL[n] ? MAL[n][0] : null);
-  const L = { n, vik, grid: g, colors: ncol, ducks: countDucks(g), drag: DRAG[n] || fallbackDrag(g), palette, mal: 'ankor', malAntal: countDucks(g) };
-  if (!mal || mal === 'ankor') return L;
-  L.mal = mal; L.drag = (o.mal === undefined && MAL[n]?.[1]) || fallbackDrag(g);
-  if (mal === 'tak') L.malAntal = TAK_RADER;
-  else if (mal === 'fjader') {
-    // fem fjäderbubblor utspridda över banan: en vanlig bubbla med en fjäder i (spricker som sin färg)
-    const rf = rng(n * 6151 + 29), b = []; each(g, (v, r, c) => { if (v.k === 'b') b.push([r, c]); });
-    const lag = Math.max(1, ...b.map(([r]) => r));
-    for (let i = 0; i < FJADRAR && b.length; i++) {
-      const band = b.filter(([r]) => Math.floor(r / (lag + 1) * FJADRAR) === i), fran = band.length ? band : b;
-      const [r, c] = fran[Math.floor(rf() * fran.length)]; get(g, r, c).fj = 1; b.splice(b.findIndex(([x, y]) => x === r && y === c), 1);
-    }
-    L.malAntal = FJADRAR;
-  }
-  return L;
+  return { g, ncol, palette };
 }
-// hur mycket som är kvar av målet i rutnätet g: tak = bubblor i de översta raderna, fjader = fjäderbubblor
-export const malKvar = (L, g) => {
-  if (L.mal === 'tak') { let n = 0; for (let r = 0; r < TAK_RADER; r++) for (const v of g.rows[r] || []) if (v) n++; return n; }
-  if (L.mal === 'fjader') { let n = 0; each(g, (v) => { if (v.fj) n++; }); return n; }
-  return countDucks(g);
-};
+// Vinterdammen (s8): tio vinterbanor (i = 1–10) ur bangeneratorn med Isvikens inställningar och ett eget frö, i stigande
+// svårighet (platsen i viken 4 → 31). Dragen räknar provspelaren (tools/banor.mjs) och skriver i DRAG[1000 + i].
+export const VINTER_N0 = 1000;
+// fröna valdes så att provspelarens median stiger från 7 till 16 drag, som Isvikens banor (tools/banor.mjs)
+const VINTER_FRO = [19, 9, 11, 6, 20, 2, 11, 19, 5, 3];
+export function vinterLevel(i, fro = VINTER_FRO[i - 1]) {
+  i = Math.max(1, Math.min(10, i | 0));
+  const n = VINTER_N0 + i, k = 4 + (i - 1) * 3, { g, ncol, palette } = generera(n, 1, k, rng(20261220 + i * 7919 + fro * 104729));
+  return { n, vik: 1, grid: g, colors: ncol, ducks: countDucks(g), drag: DRAG[n] || fallbackDrag(g), palette, mal: 'ankor', malAntal: countDucks(g) };
+}
 const countDucks = (g) => { let d = 0; each(g, (v) => { if (v.k === 'duck') d++; }); return d; };
 function fallbackDrag(g) { let n = 0; each(g, () => n++); return Math.ceil(n * 0.3 + countDucks(g) * 2 + 4); }
 // sådant som inte sitter ihop med taket tas bort (formerna kan lämna öar)

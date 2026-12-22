@@ -1,7 +1,8 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit } from './ui.js';
-import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH } from './pond.js';
+import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammFarg } from './pond.js';
+import { dammVal } from './dammval.js';
 import { save, persist, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
 import { css, PAL } from './px.js';
@@ -89,7 +90,7 @@ export function makeHome(G) {
   return {
     draw(ctx, dt) {
       const L = lay();
-      ctx.fillStyle = css(PAL.gras[1]); ctx.fillRect(0, 0, V.W, V.H);
+      ctx.fillStyle = css(dammFarg()); ctx.fillRect(0, 0, V.W, V.H);
       // dammen; ett nytt bygge växer upp ur marken på 0,3 s (från 0,15 s, när dammolnet tätnat) med en liten studs (a6)
       const vaxer = anim && anim.t < 0.6;
       ctx.drawImage(pondImage(vaxer ? save.built.filter((b) => b !== anim.it.id) : save.built), L.px, L.py);
@@ -129,6 +130,7 @@ export function makeHome(G) {
         }
         if (anim.t > 1.4) anim = null;
       }
+      dammVal(ctx, G, L);   // s5: pilarna mellan stränderna och strandens namn
       // HUD
       const y = V.safeT + 4, hn = hearts();
       const hw = counter(ctx, 6, y, 'heart', `${hn}/${maxHearts()}`, () => G.dlg.show('hearts'));
@@ -155,7 +157,7 @@ export function makeHome(G) {
         const ok = save.feathers >= it.kost;
         button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
         G.targets.bygg = [bx, inner.y - 1, bw, 26];
-      } else text(ctx, t('Dammen är klar! Fler saker kommer snart.'), inner.x + 2, inner.y + 6, { color: K.ink });
+      } else text(ctx, fit(nastaStrandBana() ? t('Ny strand vid bana {0}', nastaStrandBana()) : t('Hela dammen är byggd!'), inner.w - 4), inner.x + 2, inner.y + 6, { color: K.ink });
       // Spela
       const n = save.lvl, py = cy + 48;
       button(ctx, V.W / 2 - 70, py, 140, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub: t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn)) });
