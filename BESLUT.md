@@ -4,6 +4,22 @@ Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning
 
 ## 2026-12-22
 
+- **Rapportvalet, våg 1 (33 delar, fyra agenter i egna worktrees, loggar i tools/rapportval/logg-*.md):**
+  - u1 guidens hand under målet, «Hoppa över» under bubblan · u2 tipsen väntar tills rutor är stängda och ligger över slangbellan
+  - u3 «Redo att bygga!» på egen rad · u4 nya feta m/M/w/W och ä/ü-prickar · u5 butiken med 42 px rader och ikoner
+  - u6 skala 1 bildpunkt = 2 pt på alla telefoner (430 pt får 215 bildpunkter) · u7 «+3 drag gratis» en gång per dag, «Ge upp (−1 hjärta)»
+  - u8 kartan sex per rad (52 pt), viknamn, större stjärnor · u9 «71 h kvar» på egen rad, Dammens namn på två rader
+  - u10 riktigt hjärta, «+1 om 19:58» · m1 engångstips för fallande bubblor · m2 «Inga hjärtan kvar» med tid och gåvan
+  - m3 «Börja om (−1 hjärta)» i pausen · m4 fel tryck i guiden blinkar · p2 «Rädda banan» huvudknapp från bana 8 utan mynt
+  - p4 guld och sällsynta ankor först i dammen, med glitter · p5 Hjärtverkstaden egen rad, smal prisknapp
+  - p6 första slut på drag (bana 3–7) bjuder dammvaktaren på 5 drag · p7 Hjärtverkstaden i «Banan förlorad» efter 3 förluster
+  - a2 guiden väntar 2,5 s på belöningen · a3 glaset spricker, ankungen hoppar ut · a4 nedtoningen ligger kvar mellan rutor
+  - a5 räknarna räknas upp och studsar · a6 bygget växer fram, «{0} – klart!» · a7 bubblan glider in, grannarna gungar
+  - a8 Byt hoppar i båge, nästa bubbla rullar in · a9 bomben med blixt, ring, sot · a10 nya ankor flaxar in, rutorna väntar
+  - a11 klumpen sprids och spricker vid gräset · a12 blixt och frön · a13 ankorna under byggena · a14 hjärtat brister
+  - a15 banan börjar med glidning och «Rädda {0} ankungar» (inte bana 1 med guiden)
+  - Rekommenderat val: allt släpps som 1.0 bygge 3 till TestFlight (versionen granskas, ingen självuppdatering). Butiksbilderna
+    görs om till nästa version (skalan ändrad), inte nu, eftersom versionen i granskning inte kan ändras.
 - **Apprapporten efter 1.0** (tornet, `/rapport/bubble-shooter-pixel-ducks/`): fem flikar och 49 förslag (u1–u10, m1–m4,
   a1–a15, s1–s10, p1–p10). Två fel från rapporten är rättade direkt (dfc5132) och byggs som 1.0 bygge 2 till TestFlight,
   eftersom de stoppar spelet: knapparna tog inte fingertryck längre än en bildruta (a1), och «Köp mynt» från
