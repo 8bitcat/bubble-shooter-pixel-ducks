@@ -49,11 +49,23 @@ const G = {
   '°': '010 101 010', '$': '00100 01111 10100 01110 00101 11110 00100', '€': '00111 01000 11110 01000 11110 01000 00111',
   '£': '00110 01001 01000 11110 01000 01000 11111', '₺': '01000 01100 11000 01100 11001 01010 01100', '[': '11 10 10 10 10 10 11', ']': '11 01 01 01 01 01 11',
 };
-const GLYF = {};
-for (const [ch, s] of Object.entries(G)) {
-  const rows = s.split(' ').map((r) => (r === '0' ? '' : r));
-  GLYF[ch] = { rows, w: Math.max(1, ...rows.map((r) => r.length)) };
-}
+// Fetstil görs genom att varje punkt blir en punkt bredare. I m, M, w och W är luckorna en punkt, så de fylls igen
+// («Da■■kungen»). De fyra har därför egna feta tecken, 8 punkter breda med en punkts luft, som ritas utan breddning.
+const GB = {
+  M: '11000011 11100111 11011011 11011011 11000011 11000011 11000011',
+  W: '11000011 11000011 11000011 11011011 11011011 11011011 01100110',
+  m: '0 0 11110110 11011011 11011011 11011011 11011011',
+  w: '0 0 11000011 11000011 11011011 11011011 01100110',
+};
+const glyf = (src) => {
+  const out = {};
+  for (const [ch, s] of Object.entries(src)) {
+    const rows = s.split(' ').map((r) => (r === '0' ? '' : r));
+    out[ch] = { rows, w: Math.max(1, ...rows.map((r) => r.length)) };
+  }
+  return out;
+};
+const GLYF = glyf(G), GLYFB = glyf(GB);
 // accenter (kombinerande tecken): punkter relativt grundbokstavens mitt (cx) och topp (top) eller baslinje (bas)
 const OVER = {
   '\u0301': [[1, -2], [0, -1]], '\u0300': [[-1, -2], [0, -1]], '\u0302': [[-1, -1], [0, -2], [1, -1]],
@@ -78,7 +90,9 @@ function sysW(ch) { try { mctx ||= document.createElement('canvas').getContext('
 const base = (ch, marks) => (marks.length && ch === 'i' ? 'ı' : marks.length && ch === 'j' ? 'ȷ' : ch);
 function adv(ch, marks, bold) {
   if (ch === ' ' || ch === '\u00a0') return SPACE;
-  const g = GLYF[base(ch, marks)] || GLYF[ch.toUpperCase?.() === ch ? ch : ch];
+  const gb = bold && GLYFB[base(ch, marks)];
+  if (gb) return gb.w + 1;
+  const g = GLYF[base(ch, marks)];
   return (g ? g.w : sysW(ch)) + 1 + (bold ? 1 : 0);
 }
 export function tw(s, o = {}) {
@@ -100,16 +114,19 @@ function render(s, color, o) {
     let pen = pad + ox;
     for (const [ch, marks] of kluster(s)) {
       if (ch === ' ' || ch === '\u00a0') { pen += SPACE; continue; }
-      const b = base(ch, marks), gl = GLYF[b];
+      const b = base(ch, marks), egen = o.bold && GLYFB[b], gl = egen || GLYF[b], bred = o.bold && !egen ? 1 : 0;
       if (!gl) { g.font = sysFont; g.textBaseline = 'alphabetic'; g.fillText(ch, pen, pad + oy + 3 + 7); pen += sysW(ch) + 1 + (o.bold ? 1 : 0); continue; }
       let top = 9;
-      gl.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '1') { top = Math.min(top, y); g.fillRect(pen + x, pad + oy + 3 + y, 1 + (o.bold ? 1 : 0), 1); } });
+      gl.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '1') { top = Math.min(top, y); g.fillRect(pen + x, pad + oy + 3 + y, 1 + bred, 1); } });
       const cx = (gl.w - 1) >> 1;
+      // fet: accenten följer den breddade bokstaven (punkterna isär, mitten 2 bred) och lyfts en rad över gemenerna,
+      // annars smälter prickarna ihop med bokstavens topp («Hamta», «ZurOck»)
+      const lyft = bred && top >= 2 ? 1 : 0;
       for (const m of marks) {
-        for (const [dx, dy] of OVER[m] || []) g.fillRect(pen + cx + dx, pad + oy + 3 + top + dy, 1 + (o.bold ? 1 : 0), 1);
+        for (const [dx, dy] of OVER[m] || []) g.fillRect(pen + cx + dx + (bred && dx > 0 ? 1 : 0), pad + oy + 3 + top + dy - lyft, bred && !dx ? 2 : 1, 1);
         for (const [dx, dy] of UNDER[m] || []) g.fillRect(pen + cx + dx, pad + oy + 3 + 6 + dy, 1, 1);
       }
-      pen += gl.w + 1 + (o.bold ? 1 : 0);
+      pen += gl.w + 1 + bred;
     }
   };
   if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) stamp(o.outline, dx, dy);
