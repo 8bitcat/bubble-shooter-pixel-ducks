@@ -46,7 +46,7 @@ if (scen === 'alla' || scen === 'rutor') {
   for (const r of ['gift', 'shop', 'banor', 'dammen', 'meny', 'hearts', 'lang', 'more']) { await S(`window.__dk.G.dlg.show('${r}')`); await page.waitForTimeout(400); await snap('11-' + r); await S('window.__dk.G.dlg.open=null'); }
   await S('window.__dk.G.play(41)'); await page.waitForTimeout(700); await snap('12-bana41-tips');
   await S('window.__dk.G.dlg.open=null; window.__dk.G.play(150)'); await page.waitForTimeout(700); await S('window.__dk.G.dlg.open=null'); await page.waitForTimeout(200); await snap('13-bana150');
-  await S('window.__dk.G.play(12)'); await page.waitForTimeout(500); await S('window.__dk.G.scene.S.left=0; window.__dk.G.lose(window.__dk.G.scene.S)'); await page.waitForTimeout(500); await snap('14-slut-pa-drag');
+  await S('window.__dk.G.play(12)'); await page.waitForTimeout(1500); await S('window.__dk.G.scene.S.left=0; window.__dk.G.scene.S.over=true; window.__dk.G.lose(window.__dk.G.scene.S)'); await page.waitForTimeout(500); await snap('14-slut-pa-drag');
   await S('window.__dk.G.dlg.open=null; window.__dk.G.dlg.show("pause", window.__dk.G.scene.S)'); await page.waitForTimeout(400); await snap('15-paus');
 }
 console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].join('\n') : '✓ inga fel i konsolen');

@@ -6,7 +6,7 @@ const ROT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(
 const JS = path.join(ROT, 'js');
 const filer = fs.readdirSync(JS).filter((f) => f.endsWith('.js'));
 const nycklar = new Map();   // nyckel → { plural: [one, other] | null, fil }
-const add = (k, fil, plural = null) => { if (!k || /^\s*$/.test(k)) return; if (!nycklar.has(k) || plural) nycklar.set(k, { plural, fil }); };
+const add = (k, fil, plural = null) => { if (!k || /^\s*$/.test(k) || /^\{\d\}$/.test(k)) return; if (!nycklar.has(k) || plural) nycklar.set(k, { plural, fil }); };
 const str = `'((?:[^'\\\\]|\\\\.)*)'`;
 for (const f of filer) {
   const src = fs.readFileSync(path.join(JS, f), 'utf8');

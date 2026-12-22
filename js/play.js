@@ -369,7 +369,7 @@ export function makePlay(G, n) {
     const y = V.safeT + 3;
     ctx.fillStyle = 'rgba(42,28,30,0.0)';
     iconButton(ctx, 6, y, 'pause', t('Paus'), () => G.dlg.show('pause', S));
-    const vik = fit(t(VIK[L.vik].namn), V.W - 86 - 40 - 36);
+    const vik = fit(t(VIK[L.vik].namn), V.W - 126);
     text(ctx, t('Bana {0}', n), 36, y + 3, { bold: true, color: K.cream, outline: K.ink });
     text(ctx, vik, 36, y + 15, { color: K.cream, outline: K.ink });
     // ankor kvar

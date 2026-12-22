@@ -1,5 +1,8 @@
 [
  {
+  "k": "{0} – klart!"
+ },
+ {
   "k": "{0} ankungar kvar",
   "one": "{0} ankunge kvar",
   "other": "{0} ankungar kvar"
@@ -13,16 +16,30 @@
   "k": "{0} h kvar"
  },
  {
+  "k": "{0} hjärtan",
+  "one": "{0} hjärta",
+  "other": "{0} hjärtan"
+ },
+ {
   "k": "{0} kvar"
  },
  {
   "k": "{0} mynt har lagts till."
  },
  {
-  "k": "{0} är byggd!"
+  "k": "+1 om {0}"
+ },
+ {
+  "k": "+3 drag · gratis"
  },
  {
   "k": "+5 drag · {0}"
+ },
+ {
+  "k": "+5 drag · gratis"
+ },
+ {
+  "k": "+5 drag och en regnbåge"
  },
  {
   "k": "+5 drag och en regnbågsbubbla"
@@ -40,10 +57,19 @@
   "k": "7 000 mynt och 5 av varje hjälpmedel"
  },
  {
+  "k": "8 hjärtan, dubbelt så snabbt"
+ },
+ {
+  "k": "Alla fulla om {0}"
+ },
+ {
   "k": "Alla hjärtan är fulla!"
  },
  {
   "k": "Allt i ett"
+ },
+ {
+  "k": "Allt som inte hänger i taket faller – ankungar också!"
  },
  {
   "k": "Allt är ditt: hjärtverkstaden, mynten, hjälpmedlen och guldbåthuset i dammen."
@@ -121,6 +147,9 @@
   "k": "Bäst värde"
  },
  {
+  "k": "Börja om (−1 hjärta)"
+ },
+ {
   "k": "Dagens bana ger dubbla fjädrar i dag"
  },
  {
@@ -139,6 +168,9 @@
   "k": "Dammkungen"
  },
  {
+  "k": "Den här gången bjuder dammvaktaren på 5 drag."
+ },
+ {
   "k": "Din serie på {0} dagar går ut i kväll. Hämta dagens gåva vid dammen!"
  },
  {
@@ -149,6 +181,12 @@
  },
  {
   "k": "Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut."
+ },
+ {
+  "k": "Du har {0} mynt"
+ },
+ {
+  "k": "en gång per dag"
  },
  {
   "k": "Fjädrarna bygger dammen. Tryck på Bygg för att lägga ut bryggan."
@@ -178,7 +216,7 @@
   "k": "Försök igen"
  },
  {
-  "k": "Ge upp"
+  "k": "Ge upp (−1 hjärta)"
  },
  {
   "k": "Gratis: i dagens gåva vid dammen."
@@ -208,9 +246,6 @@
   "k": "Hjärtverkstaden"
  },
  {
-  "k": "Hjärtverkstaden · {0}"
- },
- {
   "k": "Hjärtverkstaden, 10 000 mynt, 10 av varje hjälpmedel och ett guldbåthus i dammen"
  },
  {
@@ -218,6 +253,12 @@
  },
  {
   "k": "Hämta"
+ },
+ {
+  "k": "Hämta dagens gåva"
+ },
+ {
+  "k": "Inga hjärtan kvar"
  },
  {
   "k": "Inte nu"
@@ -347,6 +388,11 @@
  },
  {
   "k": "Roddbåten"
+ },
+ {
+  "k": "Rädda {0} ankungar",
+  "one": "Rädda {0} ankunge",
+  "other": "Rädda {0} ankungar"
  },
  {
   "k": "Rädda banan"
