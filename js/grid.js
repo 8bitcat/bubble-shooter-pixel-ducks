@@ -1,6 +1,6 @@
 // Bubbeltaket: ett hexrutnät där varannan rad är förskjuten en halv bubbla åt höger och har en plats mindre.
 // Ren logik utan ritning, så att samma kod används av spelet och av bangeneratorns provspelare (tools/banor.mjs).
-//   cell = { k: 'b' bubbla | 'duck' ankunge | 'sten' | 'mask' maskros | 'aska' åskbubbla, c: färg 0–5,
+//   cell = { k: 'b' bubbla | 'duck' ankunge | 'sten' | 'mask' maskros | 'aska' åskbubbla | 'virvel', c: färg 0–5,
 //            is: 1 = frusen, fj: 1 = fjäderbubbla (spricker som en vanlig bubbla i sin färg, räknas för banmålet) }
 export const COLS = 10, D = 16, R = 8, RH = 14, BW = COLS * D;
 export const cols = (r) => (r & 1 ? COLS - 1 : COLS);
@@ -115,6 +115,7 @@ export function resolve(g, r, c, shot) {
     for (const [na, nb] of neighbors(a, b)) {
       const v = get(g, na, nb); if (!v) continue;
       if (v.k === 'duck') take(na, nb, out.popped);
+      else if (v.k === 'virvel') take(na, nb, out.popped);   // virveln stillnar när något spricker bredvid den (vik 6)
       else if (v.k === 'mask') {
         out.chain++; const i0 = out.popped.length; take(na, nb, out.popped);
         for (const [ma, mb] of neighbors(na, nb)) { const w = get(g, ma, mb); if (w && w.k !== 'aska' && w.k !== 'mask') { take(ma, mb, out.popped); queue.push([ma, mb]); } }
@@ -131,6 +132,32 @@ export function resolve(g, r, c, shot) {
   (g.rows[0] || []).forEach((v, k) => { if (v) { held.add(key(0, k)); st.push([0, k]); } });
   while (st.length) { const [a, b] = st.pop(); for (const [na, nb] of neighbors(a, b)) if (get(g, na, nb) && !held.has(key(na, nb))) { held.add(key(na, nb)); st.push([na, nb]); } }
   each(g, (v, a, b) => { if (!held.has(key(a, b))) take(a, b, out.fell); });
+  return out;
+}
+// ---------- virvlarna (vik 6) ----------
+// efter varje skott vrider varje virvel sina grannar ett steg medsols (vänster → uppe vänster → uppe höger → höger →
+// nere höger → nere vänster). Taket (rad 0), kanterna och andra virvlar står still. Det som inte längre hänger i
+// taket faller. → { moved: [{ r, c, fr, fc, vr, vc }] (från fr,fc till r,c runt virveln vr,vc), fell, freed }
+export function virvla(g) {
+  const out = { moved: [], fell: [], freed: [] }, vs = [];
+  each(g, (v, r, c) => { if (v.k === 'virvel') vs.push([r, c]); });
+  if (!vs.length) return out;
+  const fran = new Map(); each(g, (v, r, c) => fran.set(v, [r, c]));
+  const runt = new Map();
+  for (const [r, c] of vs) {
+    const o = r & 1;
+    const ring = [[r, c - 1], [r - 1, c - 1 + o], [r - 1, c + o], [r, c + 1], [r + 1, c + o], [r + 1, c - 1 + o]]
+      .filter(([a, b]) => a > 0 && valid(a, b) && get(g, a, b)?.k !== 'virvel');
+    if (ring.length < 2) continue;
+    const vals = ring.map(([a, b]) => get(g, a, b));
+    if (!vals.some(Boolean)) continue;
+    ring.forEach(([a, b], i) => { const v = vals[(i + ring.length - 1) % ring.length]; if (v || g.rows[a]) set(g, a, b, v); if (v) runt.set(v, [r, c]); });
+  }
+  each(g, (v, r, c) => { const f = fran.get(v); if (f && (f[0] !== r || f[1] !== c)) { const [vr, vc] = runt.get(v); out.moved.push({ r, c, fr: f[0], fc: f[1], vr, vc }); } });
+  const key = (a, b) => a * 64 + b, held = new Set(), st = [];
+  (g.rows[0] || []).forEach((v, k) => { if (v) { held.add(key(0, k)); st.push([0, k]); } });
+  while (st.length) { const [a, b] = st.pop(); for (const [na, nb] of neighbors(a, b)) if (get(g, na, nb) && !held.has(key(na, nb))) { held.add(key(na, nb)); st.push([na, nb]); } }
+  each(g, (v, a, b) => { if (!held.has(key(a, b))) { g.rows[a][b] = null; (v.k === 'duck' ? out.freed : out.fell).push({ r: a, c: b, v }); } });
   return out;
 }
 // bubblorna med samma färg som sitter ihop med (r, c)

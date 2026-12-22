@@ -1,19 +1,19 @@
 // Bangeneratorns provspelare: spelar varje bana (girigt, fem frön) och sätter dragen per bana efter en
 // svårighetskurva. Skriver js/drag.js: DRAG (ankmålet) och MAL (banor med ett annat mål, s9: [mål, drag]).
-// Kör: node tools/banor.mjs [--fran 1 --till 200] [--alla] [--koll]
+// Kör: node tools/banor.mjs [--fran 1 --till 240] [--alla] [--koll]
 //   Utan --alla räknas bara banor utan drag om (de som redan finns ändras inte, så att spelarnas banor står still).
 //   MAL räknas alltid om från bangeneratorns förslag (levels.js malBlock): ett mål per block om fem banor, och bara
 //   där provspelaren klarar det i alla fem försöken med en median på högst 50 drag.
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { level, ANTAL, PER_VIK, malBlock, malKvar } from '../js/levels.js';
-import { trace, resolve, clone, colorsLeft, count, BW, shooterY, each, cx, cy } from '../js/grid.js';
+import { trace, resolve, virvla, clone, colorsLeft, count, BW, shooterY, each, cx, cy } from '../js/grid.js';
 import { rng } from '../js/px.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const fran = +arg('fran', 1), till = +arg('till', ANTAL);
 
-// ett skott: bollen fastnar och det som spricker spricker
-const skott = (g, cell, col) => resolve(g, cell[0], cell[1], { k: 'b', c: col, typ: 'b' });
+// ett skott: bollen fastnar, det som spricker spricker och virvlarna vrider sig (vik 6)
+const skott = (g, cell, col) => { const res = resolve(g, cell[0], cell[1], { k: 'b', c: col, typ: 'b' }), v = virvla(g); res.freed.push(...v.freed); res.fell.push(...v.fell); return res; };
 export function spela(L, seed, max = 160) {
   const g = clone(L.grid), rnd = rng(seed), mal = L.mal || 'ankor';
   const pal = () => { const c = colorsLeft(g); return c.length ? c : (L.palette || [0, 1, 2, 3]); };

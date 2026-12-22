@@ -3,7 +3,7 @@
 import { V, K, hits, iconButton, text, tw, counter, plank, fit } from './ui.js';
 import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
 import { css, PAL, hash, Pix } from './px.js';
-import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
+import { trace, resolve, virvla, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
 import { level, VIK, malKvar, TAK_RADER } from './levels.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
@@ -11,7 +11,7 @@ import { fx } from './fx.js';
 import { t, tn } from './i18n.js';
 
 const DEG = Math.PI / 180, SPEED = 470;
-// ---------- fjäderbubblan och målens ikoner (s9), ritade här i Drömgården-stilen ----------
+// ---------- de nya bubblorna och målens ikoner (s9, s10), ritade här i Drömgården-stilen ----------
 const BILD = new Map(), CREAM = 0xfff8ec;
 const lagra = (key, f) => { let c = BILD.get(key); if (!c) { c = f(); BILD.set(key, c); } return c; };
 const klot = (P, ramp, rad = 6.6) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = x - 7.5, dy = y - 7.5; if (Math.hypot(dx, dy) > rad) continue; const s = (dx * 0.55 + dy * 0.8) / rad; P.px(x, y, ramp[s < -0.5 ? 0 : s < 0.15 ? 1 : s < 0.62 ? 2 : 3]); } };
@@ -31,6 +31,15 @@ export const fjBubbla = (c, is = 0) => lagra(`fjb:${c}:${is}`, () => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 16; const x = cv.getContext('2d');
   x.drawImage(bubble('b', c, is), 0, 0); x.drawImage(fjader16(), 0, 0); return cv;
 });
+// virveln (vik 6): en vattenbubbla med två gräddvita spiralarmar som snurrar medsols, åt samma håll som den vrider grannarna
+export const virvelBild = (f = 0) => lagra('virvel:' + (f & 3), () => {
+  const P = Pix(16, 16), V0 = PAL.vatten; klot(P, [V0[1], V0[2], V0[3], V0[4]]);
+  for (let arm = 0; arm < 2; arm++) for (let t = 0; t <= 1; t += 0.02) {
+    const a = (f & 3) * Math.PI / 4 + arm * Math.PI + t * 2.2 * Math.PI, r = 0.7 + t * 5.2;
+    P.px(Math.round(7.5 + Math.cos(a) * r - 0.5), Math.round(7.5 + Math.sin(a) * r - 0.5), t < 0.55 ? CREAM : V0[0]);
+  }
+  P.px(7, 7, V0[4]); P.px(8, 8, V0[4]); P.kontur(); P.px(4, 3, CREAM); P.px(3, 4, CREAM); return P.canvas();
+});
 // takets ikon (målet «rensa de översta raderna»): en bjälke med fem små bubblor under
 export const takIkon = () => lagra('ikon:tak', () => {
   const P = Pix(12, 12), T = PAL.tra; P.rect(0, 0, 12, 3, T[1]); P.rect(0, 0, 12, 1, T[0]); P.rect(0, 2, 12, 1, T[3]);
@@ -41,7 +50,7 @@ export const takIkon = () => lagra('ikon:tak', () => {
   P.kontur(); return P.canvas();
 });
 // bilden för en cell i taket
-const cellBild = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c, v.is) : bubble('b', v.c, v.is)) : bubble(v.k, 0, 0));
+const cellBild = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c, v.is) : bubble('b', v.c, v.is)) : v.k === 'virvel' ? virvelBild(Math.floor(V.t * 8)) : bubble(v.k, 0, 0));
 
 export function makePlay(G, n) {
   // en bana som spelaren redan har klarat spelas alltid som förut, med ankmålet (s9)
@@ -114,7 +123,7 @@ export function makePlay(G, n) {
     if (b.k === 'bomb') { sfx('bomb'); shake = 0.35; flashT = 0.033; }   // blixten: två bildrutor i 60 Hz
     const ly = lay();
     const at = (p) => toScreen(ly, cx(p.r, p.c), cy(p.r));
-    const vis = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c) : bubble('b', v.c, 0)) : bubble(v.k, 0, 0));
+    const vis = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c) : bubble('b', v.c, 0)) : v.k === 'virvel' ? virvelBild(0) : bubble(v.k, 0, 0));
     if (!res.popped.length && !res.freed.length && b.k === 'b') sfx('fast');
     if (b.k !== 'bomb' && get(g, r, c)) {
       const [ex, ey] = b.tr.end || [cx(r, c), cy(r)];
@@ -146,14 +155,14 @@ export function makePlay(G, n) {
         for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.15 + 0.7 * hash(q.r, j, 8)); seeds.push({ x0, y0, x1: x0 + Math.cos(a) * 26, y1: y0 + Math.sin(a) * 22, t: -del[q.i] - 0.03 * j, h: hash(q.c, j, 9) }); }
       }
     }
-    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : p.v.k === 'bomb' ? PAL.gul[1] : p.v.k === 'mask' ? 0xf0e4cc : p.v.k === 'aska' ? PAL.skiffer[1] : PAL.sten[1], i, n: boom ? 9 : 6, sp: boom ? 85 : 55, fj: p.v.fj }); });
+    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : p.v.k === 'bomb' ? PAL.gul[1] : p.v.k === 'mask' ? 0xf0e4cc : p.v.k === 'aska' ? PAL.skiffer[1] : p.v.k === 'virvel' ? PAL.vatten[1] : PAL.sten[1], i, n: boom ? 9 : 6, sp: boom ? 85 : 55, fj: p.v.fj }); });
     if (boom) {   // ring som växer, sot och gnistor
       const [x, y] = at({ r, c });
       fx.ring(x, y, 4, 34, 0.3, 0xfff8ec, 2); fx.ring(x, y, 2, 20, 0.22, PAL.gul[0], 1);
       fx.soot(x, y, 14); fx.burst(x, y, PAL.gul[1], 6, 90); fx.burst(x, y, PAL.rod[1], 4, 70);
     }
     // det som lossnar sprids åt sidorna med olika fart och spricker mot gräset (a11)
-    const fc = (v) => (v.k === 'b' ? RAMP[v.c][1] : v.k === 'mask' ? 0xf0e4cc : v.k === 'aska' ? PAL.skiffer[1] : PAL.sten[1]);
+    const fc = (v) => (v.k === 'b' ? RAMP[v.c][1] : v.k === 'mask' ? 0xf0e4cc : v.k === 'aska' ? PAL.skiffer[1] : v.k === 'virvel' ? PAL.vatten[1] : PAL.sten[1]);
     const mx = res.fell.reduce((a, p) => a + cx(p.r, p.c), 0) / (res.fell.length || 1);
     let topY = Infinity;
     res.fell.forEach((p, i) => { const [x, y] = at(p); topY = Math.min(topY, y); falls.push({ x, y, im: vis(p.v), c: fc(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 110 + (cx(p.r, p.c) - mx) * 1.2, vy: -25 - hash(p.r, p.c, 2) * 55, t: -0.06 - i * 0.008, i, fj: p.v.fj }); });
@@ -169,6 +178,19 @@ export function makePlay(G, n) {
       S.freed++;
       G.guide?.event('anka');
     });
+    // virvlarna (vik 6): när allt har spruckit vrider de sina grannar ett steg medsols, i en båge runt virveln
+    const vr = virvla(g);
+    if (vr.moved.length) {
+      const dv = Math.max(0.12, ...del.map((d) => d + 0.05));
+      for (const m of vr.moved) {
+        const tx = cx(m.r, m.c), ty0 = cy(m.r), ox = cx(m.fr, m.fc) - tx, oy = cy(m.fr) - ty0;
+        const runt = Math.hypot(cx(m.vr, m.vc) - tx, cy(m.vr) - ty0) < D + 1 && Math.hypot(cx(m.vr, m.vc) - cx(m.fr, m.fc), cy(m.vr) - cy(m.fr)) < D + 1;
+        nud.set(m.r * 64 + m.c, { t: -dv, dur: 0.26, glide: 1, ox, oy, arc: runt ? [cx(m.vr, m.vc) - tx, cy(m.vr) - ty0] : null });
+      }
+      later(dv, () => sfx('studs'));
+      vr.fell.forEach((p, i) => { const [x, y] = at(p); falls.push({ x, y, im: vis(p.v), c: fc(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 90, vy: -20 - hash(p.r, p.c, 2) * 40, t: -dv - 0.28 - i * 0.008, i, fj: p.v.fj }); });
+      vr.freed.forEach((p, i) => { glass.push({ r: p.r, c: p.c, t: -dv - 0.3 - i * 0.06 }); S.freed++; G.guide?.event('anka'); });
+    }
     const big = res.popped.length + res.fell.length;
     const ty = res.fell.length ? Math.max(ly.top + 10, Math.round(topY) - 18) : V.H * 0.4;   // «Plums!» ovanför klumpen
     const tw0 = res.bolts.length || res.seeds.length ? Math.max(0.2, Math.max(...del) + 0.1) : 0.2;   // efter blixten och fröna
@@ -205,13 +227,14 @@ export function makePlay(G, n) {
   function fjaderFlyger(x, y) {
     fx.fly({ ikon: 'feather', from: [x, y], to: () => [V.W - 80, V.safeT + 11], dur: 0.55, arc: 18, onArrive: () => { fjTog++; bump = 0.25; sfx('fjader'); } });
   }
-  // första gången ett nytt mål dyker upp: en ruta som säger vad det går ut på (bild = canvas 16×16)
+  // första gången ett nytt mål eller virveln dyker upp: en ruta som säger vad det går ut på (bild = canvas 16×16)
   if (save.guide.klar) {
     const TIPS = {
       mal_tak: ['Nytt mål: taket', 'Spräck bubblorna i de 3 översta raderna. Allt som hänger under faller då också.', takIkon],
       mal_fjader: ['Nytt mål: fjädrar', 'Spräck bubblorna med en fjäder i. De spricker som vanliga bubblor i sin färg.', () => fjBubbla(1)],
+      hinder_virvel: ['Virvlar', 'Virveln vrider bubblorna runt sig ett steg efter varje skott. Spräck något bredvid den så försvinner den.', () => virvelBild(0)],
     };
-    const nya = [L.mal !== 'ankor' && 'mal_' + L.mal].filter((id) => id && !save.tips[id]);
+    const nya = [L.mal !== 'ankor' && 'mal_' + L.mal, count(g, (v) => v.k === 'virvel') && 'hinder_virvel'].filter((id) => id && !save.tips[id]);
     for (const id of nya) { save.tips[id] = 1; const [ti, tx, im] = TIPS[id]; later(0, () => G.dlg.show('tip', { title: t(ti), text: t(tx), bild: im() })); }
     if (nya.length) persist();
   }
@@ -267,7 +290,12 @@ export function makePlay(G, n) {
     each(g, (v, r, c) => {
       let [x, y] = toScreen(ly, cx(r, c), cy(r)); if (y < -10 || y > V.H) return;
       const nd = nud.get(r * 64 + c);
-      if (nd?.glide) { const k = Math.max(0, nd.t / nd.dur); x += nd.ox * (1 - k); y += nd.oy * (1 - k); }
+      if (nd?.arc) {   // virveln: bågen runt virvelns mitt (arc = mitten sett från målet)
+        const k = ease(Math.max(0, nd.t / nd.dur)), [mx0, my0] = nd.arc, a0 = Math.atan2(nd.oy - my0, nd.ox - mx0), a1 = Math.atan2(-my0, -mx0);
+        let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+        const rr = Math.hypot(nd.ox - mx0, nd.oy - my0) * (1 - k) + Math.hypot(mx0, my0) * k;
+        x += mx0 + Math.cos(a0 + da * k) * rr; y += my0 + Math.sin(a0 + da * k) * rr;
+      } else if (nd?.glide) { const k = Math.max(0, nd.t / nd.dur); x += nd.ox * (1 - k); y += nd.oy * (1 - k); }
       else if (nd && nd.t > 0) { const a = Math.sin((nd.t / nd.dur) * Math.PI); x += Math.round(nd.dx * a); y += Math.round(nd.dy * a); }
       const im = cellBild(v);
       const wave = intro && v.k === 'duck' && Math.floor(intro.t * 6 + c) % 2, X = Math.round(x - 8), Y = Math.round(y - 8 + (v.k === 'duck' ? wob(r, c) : 0));

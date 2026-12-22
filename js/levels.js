@@ -1,4 +1,4 @@
-// Banorna: 200 st i fem vikar runt dammen Vassvik. Varje vik tillför ett nytt hinder.
+// Banorna: 240 st i sex vikar runt dammen Vassvik. Varje vik tillför ett nytt hinder.
 // Bana n byggs av ett frö (samma bana för alla, varje gång). Dragen per bana kommer från provspelaren
 // (tools/banor.mjs, som spelar varje bana och sparar resultatet i js/drag.js) och ger svårighetskurvan.
 // Banmålen (s9): de flesta banor går ut på att rädda ankungarna. Från vik 2 har ungefär var 5:e bana ett annat mål,
@@ -8,14 +8,15 @@ import { makeGrid, cols, neighbors, get, each, set } from './grid.js';
 import { rng, PAL } from './px.js';
 import { DRAG, MAL } from './drag.js';
 
-export const PER_VIK = 40, VIKAR = 5, ANTAL = PER_VIK * VIKAR;
-// vikarnas namn, hinder och färg på kartan (namnen översätts i i18n)
+export const PER_VIK = 40, VIKAR = 6, ANTAL = PER_VIK * VIKAR;
+// vikarnas namn, hinder och färg på kartan (namnen översätts i i18n). Vik 6 öppnas efter bana 200 (s10).
 export const VIK = [
   { namn: 'Vassviken', nytt: null, farg: PAL.gras[1] },
   { namn: 'Isviken', nytt: 'is', farg: PAL.vatten[0] },
   { namn: 'Stenviken', nytt: 'sten', farg: PAL.sten[1] },
   { namn: 'Maskrosviken', nytt: 'mask', farg: PAL.gul[1] },
   { namn: 'Åskviken', nytt: 'aska', farg: PAL.skiffer[1] },
+  { namn: 'Virvelviken', nytt: 'virvel', farg: PAL.lila[1] },
 ];
 // målen: hur många som ska klaras (tak = de översta raderna, fjader = fjäderbubblor)
 export const TAK_RADER = 3, FJADRAR = 5;
@@ -53,7 +54,7 @@ export function level(n, o = {}) {
   const vik = vikOf(n);
   if (HAND[n]) { const g = fromHand(HAND[n]); return { n, vik, grid: g, colors: n === 1 ? 3 : 4, ducks: countDucks(g), drag: DRAG[n] || HAND[n].drag, first: HAND[n].first, mal: 'ankor', malAntal: countDucks(g) }; }
   const rnd = rng(n * 7919 + 13), k = (n - 1) % PER_VIK;
-  const ncol = [k < 14 ? 4 : 5, 5, 5, 5, k < 16 ? 5 : 6][vik];
+  const ncol = [k < 14 ? 4 : 5, 5, 5, 5, k < 16 ? 5 : 6, 6][vik];
   const nrow = Math.min(16, 7 + Math.floor(k / 5) + vik + (k % 10 === 9 ? 1 : 0));
   const shape = ['full', 'tri', 'zig', 'pelare', 'hal', 'diamant', 'full', 'vag'][Math.floor(rnd() * 8)];
   const palette = [0, 1, 2, 3, 4, 5].sort(() => rnd() - 0.5).slice(0, ncol);
@@ -90,6 +91,8 @@ export function level(n, o = {}) {
   if (vik >= 2) { const ns = (vik === 2 ? 1 : 2) + Math.floor(k / 9); for (let i = 0; i < ns; i++) { const p = pick((r) => r >= 1); if (p) set(g, p[0], p[1], { k: 'sten' }); } }
   if (vik >= 3) { const nm = 1 + Math.floor(k / 14); for (let i = 0; i < nm; i++) { const p = pick((r) => r >= 2); if (p) set(g, p[0], p[1], { k: 'mask' }); } }
   if (vik >= 4) { const na = 1 + Math.floor(k / 18); for (let i = 0; i < na; i++) { const p = pick((r) => r >= 2); if (p) set(g, p[0], p[1], { k: 'aska' }); } }
+  // vik 6: virvlar som vrider sina grannar ett steg efter varje skott (grid.js virvla)
+  if (vik >= 5) { const nv = 1 + Math.floor(k / 16); for (let i = 0; i < nv; i++) { const p = pick((r, c) => r >= 2 && r <= nrow - 3 && c > 0 && c < cols(r) - 1); if (p) set(g, p[0], p[1], { k: 'virvel' }); } }
   dropLoose(g);
   // målet läggs på efteråt med ett eget frö, så att banan i övrigt är exakt densamma som med ankmålet
   const mal = o.mal !== undefined ? o.mal : o.utanMal ? null : (MAL[n] ? MAL[n][0] : null);

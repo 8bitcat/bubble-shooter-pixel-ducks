@@ -53,7 +53,7 @@ function resize() {
 setInterval(() => { const [a, b] = safe(); if (a + '/' + b !== lastSafe) resize(); }, 500);
 
 const st8 = (h, f) => { try { window.stats8?.h(h, f); } catch { /* ingen statistik */ } };
-const RAS = ['gul', 'grasand', 'mandarin', 'ejder', 'gul'];
+const RAS = ['gul', 'grasand', 'mandarin', 'ejder', 'gul', 'gul'];   // en per vik (vik 6: gul, s10)
 const G = {
   scene: null, sceneName: '', fade: 0, targets: {}, st8,
   st8Once(h) { if (save.sent[h]) return; save.sent[h] = 1; persist(); st8(h); },
@@ -162,6 +162,8 @@ try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); }
 G.notes = startNotes(G);
 startShop((k) => { if (k) G.dlg.bought(k); });
 hearts();
+// s10: den som redan klarat bana 200 (förut sista banan, lvl stannade på 200) får vik 6 öppen
+if (save.lvl < ANTAL && save.stars[save.lvl]) { save.lvl++; persist(); }
 duckling(0); void VIK; void nextItem;
 // första starten går rakt in i bana 1 med guiden (ingen meny, ingen fråga)
 if (!save.guide.klar && !save.stars[1]) G.goto('play', 1); else { G.goto('home'); G.dlg.autoOpen(); }
