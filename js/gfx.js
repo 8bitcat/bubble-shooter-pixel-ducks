@@ -1,6 +1,7 @@
 // Bilderna i Drömgården-stilen, ritade i kod (inga bildfiler): bubblorna, ankungarna, hindren, slungan, dammvaktaren,
 // ikonerna och handen. Allt i bildpunkter med ljus uppifrån vänster, 3–5 toner per material och sel-out-kontur.
 import { PAL, Pix, bild, mix, mul, hash } from './px.js';
+import { vinterNu } from './sasong.js';
 
 // ---------- färgerna på bubblorna (sex varma färger) och deras mönster för färgblinda ----------
 export const RAMP = [
@@ -114,7 +115,14 @@ function ankunge(P, ox, oy, f = 0, simmar = 0, ras = 'gul') {
   else { P.px(ox + 4, oy + 6, r[2]); P.px(ox + 5, oy + 7, r[2]); P.px(ox + 6, oy + 7, r[2]); }
   if (!simmar && f !== 0) { P.px(ox + 5, oy + 10, 0xf08a28); P.px(ox + 7, oy + 10, 0xf08a28); }
 }
-export const duckling = (f = 0, simmar = 0, ras = 'gul') => bild(`ank:${f}:${simmar}:${ras}`, 13, 12, (P) => { ankunge(P, 0, 0, f, simmar, ras); P.kontur(); });
+// vintern (s8): en randig halsduk runt halsen med en flik som hänger bakåt
+function halsduk(P, ox, oy, simmar) {
+  const H = [PAL.rod[1], PAL.rod[2], PAL.vitt[0]];
+  for (let x = 5; x <= 9; x++) P.px(ox + x, oy + 5 + (x > 8 ? 1 : 0), x % 3 === 1 ? H[2] : H[0]);
+  for (let x = 5; x <= 8; x++) P.px(ox + x, oy + 6, H[1]);
+  P.px(ox + 4, oy + 6, H[0]); P.px(ox + 4, oy + 7, H[1]); if (!simmar) { P.px(ox + 3, oy + 8, H[0]); P.px(ox + 3, oy + 7, H[2]); }
+}
+export const duckling = (f = 0, simmar = 0, ras = 'gul') => { const v = vinterNu(); return bild(`ank:${f}:${simmar}:${ras}${v ? ':v' : ''}`, 13, 12, (P) => { ankunge(P, 0, 0, f, simmar, ras); if (v) halsduk(P, 0, 0, simmar); P.kontur(); }); };
 
 // ---------- slungan (en ihålig gren) och dammvaktaren ----------
 export const sling = () => bild('sling', 24, 30, (P) => {
@@ -177,9 +185,14 @@ const ICON = {
   globe: (P) => { form(P, (x, y) => Math.hypot(x - 5.5, y - 5.5) <= 5, PAL.vatten); P.rect(3, 3, 3, 2, PAL.gras[1]); P.rect(6, 6, 3, 3, PAL.gras[1]); P.px(4, 5, PAL.gras[2]); },
   more: (P) => { form(P, (x, y) => (x <= 4 || x >= 7) && (y <= 4 || y >= 7) && x >= 1 && x <= 10 && y >= 1 && y <= 10, PAL.vatten); },
   book: (P) => { form(P, (x, y) => x >= 1 && x <= 10 && y >= 1 && y <= 10, PAL.rod); P.rect(2, 2, 1, 8, PAL.rod[3]); P.rect(4, 3, 5, 3, PAL.papper[0]); P.rect(9, 1, 1, 10, PAL.papper[1]); },
-  // s5: pilarna mellan stränderna
+  // s5/s8: pilarna mellan stränderna och snöflingan på vinterknappen
   vanster: (P) => { form(P, (x, y) => x >= 2 && x <= 8 && Math.abs(y - 5.5) <= x - 1.5, PAL.papper, -0.2, 0.8); },
   hoger: (P) => { form(P, (x, y) => x >= 3 && x <= 9 && Math.abs(y - 5.5) <= 9.5 - x, PAL.papper, 0.2, 0.8); },
+  sno: (P) => {
+    for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; for (let k = -5; k <= 5; k++) P.px(Math.round(5.5 + Math.cos(a) * k), Math.round(5.5 + Math.sin(a) * k), Math.abs(k) > 3 ? PAL.bla[0] : 0xfff8ec); }
+    for (const [x, y] of [[2, 3], [9, 3], [2, 8], [9, 8], [5, 1], [6, 10]]) P.px(x, y, PAL.bla[0]);
+    P.rect(5, 5, 2, 2, PAL.bla[1]);
+  },
   arrow: (P) => { form(P, (x, y) => (y <= 5 && x >= 4 && x <= 7) || (y > 5 && Math.abs(x - 5.5) <= 11 - y), PAL.gul); },
 };
 export const icon = (n) => bild('ikon:' + n, 12, 12, (P) => { (ICON[n] || ICON.star0)(P); P.kontur(); });

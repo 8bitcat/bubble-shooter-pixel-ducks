@@ -42,7 +42,7 @@ export function makeGuide(G) {
   function skip() { save.guide.klar = true; save.guide.steg = STEG.length; persist(); G.st8Once('guide_hoppad'); tip = null; }
   const tipOnce = (id, o) => { if (save.tips[id] || tip) return false; tip = { id, ...o, t: 0 }; return true; };
   const obstacleTip = (n) => {
-    const L = level(n); const has = (k) => { let f = false; for (const row of L.grid.rows) for (const v of row) if (v && (v.k === k || (k === 'is' && v.is))) f = true; return f; };
+    const L = G.scene?.S?.L || level(n); const has = (k) => { let f = false; for (const row of L.grid.rows) for (const v of row) if (v && (v.k === k || (k === 'is' && v.is))) f = true; return f; };
     const TIPS = { is: ['Is', 'Frusna bubblor tinar första gången de spricker. Spräck dem en gång till!', 'b'], sten: ['Stenar', 'Stenar spricker inte, men faller när det de hänger i försvinner.', 'sten'], mask: ['Maskrosor', 'När bubblor spricker bredvid en maskros blåser den bort allt runt omkring.', 'mask'], aska: ['Åska', 'Spräck bubblor bredvid åskbubblan så tar blixten hela raden.', 'aska'] };
     for (const k of ['is', 'sten', 'mask', 'aska']) if (has(k) && !save.tips['hinder_' + k]) { save.tips['hinder_' + k] = 1; persist(); const [ti, tx, b] = TIPS[k]; G.dlg.show('tip', { title: t(ti), text: t(tx), bubbla: b, is: k === 'is' }); return; }
   };

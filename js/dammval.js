@@ -1,12 +1,15 @@
 // Dammens skärm (s5): pilarna mellan stränderna och skylten med strandens namn. Ritas av home.js ovanpå dammen
 // (dammVal(ctx, G, L) med lay() från home.js). Syns först när mer än en strand är öppen (från bana 41).
+// Under vintern (s8) ritas också snöflingan till vinterbanorna (vinter.js).
 // Pilarna sitter mitt på dammens sidor (där inga byggen står), skylten nertill i mitten; ett tryck på skylten öppnar
 // rutan Dammen med strandens byggen. En röd prick på pilen när en ny strand har öppnats som spelaren inte har sett.
 import { V, K, hits, button, text, tw, plank } from './ui.js';
 import { PH, oppnaStrander, vy, setVy, nyStrand, strandNamn } from './pond.js';
 import { t } from './i18n.js';
+import { vinterKnapp } from './vinter.js';
 
 export function dammVal(ctx, G, L) {
+  vinterKnapp(ctx, G, L);   // s8: snöflingan till vinterbanorna under säsongen
   const open = oppnaStrander();
   if (open.length < 2) return;
   const i = Math.max(0, open.indexOf(vy())), byt = (d) => { setVy(open[(i + d + open.length) % open.length]); G.st8?.('strand_bytt', { plats: 'strand' + vy() }); };

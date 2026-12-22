@@ -18,6 +18,7 @@ import { startUpdate } from './update.js';
 import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
+import { arVinter } from './vinter.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
 const canvas = document.getElementById('game');
@@ -66,7 +67,7 @@ const G = {
   },
   // starta en bana: kräver ett hjärta (hjärtat dras först om banan förloras)
   play(n = save.lvl) {
-    n = Math.min(n, ANTAL);
+    n = arVinter(n) ? n : Math.min(n, ANTAL);   // s8: vinterbanorna 1001–1010
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
     st8('bana_start', { plats: 'bana' + n });
     G.goto('play', n);
@@ -77,7 +78,7 @@ const G = {
     const bonus = save.bonusDay !== today; if (bonus) { fj *= 2; save.bonusDay = today; }
     const mynt = 10 + stars * 5;
     save.stars[n] = Math.max(save.stars[n] || 0, stars);
-    if (n >= save.lvl) save.lvl = Math.min(ANTAL, n + 1);
+    if (n >= save.lvl && n <= ANTAL) save.lvl = Math.min(ANTAL, n + 1);
     save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed;
     if (!save.firstWinAt) save.firstWinAt = Date.now();
     persist();

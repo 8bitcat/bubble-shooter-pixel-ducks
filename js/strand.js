@@ -380,7 +380,7 @@ export const STRANDER_NYA = [
 ];
 
 // Snögubben: vinterns belöning (s8), står i Vassviken när alla tio vinterbanor är klara. Köps aldrig.
-export const SNOGUBBE = { id: 'snogubbe', namn: 'Snögubben', x: 104, y: 36, skugga: [0, 1, 8, 2], rita(P, x, y) {
+export const SNOGUBBE = { id: 'snogubbe', namn: 'Snögubben', x: 161, y: 154, skugga: [0, 1, 8, 2], rita(P, x, y) {
   P.ellips(x, y - 5, 7, 5, W[1]); P.ellips(x - 1, y - 6, 6, 4, W[0]);
   P.ellips(x, y - 14, 5, 4, W[1]); P.ellips(x - 1, y - 15, 4, 3, W[0]);
   P.ellips(x, y - 21, 4, 3, W[1]); P.ellips(x - 1, y - 22, 3, 2, W[0]);

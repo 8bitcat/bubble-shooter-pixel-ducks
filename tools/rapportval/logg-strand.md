@@ -16,3 +16,17 @@
   (sommar och vinter), alla 60 ikoner, startskärmen i 375×667, 390×844 och 430×932, pilarna och skylten med riktiga
   pekhändelser (CDP touchStart/touchEnd 100 ms) → save.strand byts och rutan öppnas, Bygg i Vassviken (klar) bygger
   Islyktorna och byter till Isviken med animationen, ny spelare (bana 30) ser ingen skillnad, de och es, inga konsolfel.
+- **s8** – Vinterdammen. Ny fil `js/sasong.js`: `vinterNu()` sant 20 dec–15 jan, `?vinter=1` tvingar fram och `?vinter=0`
+  stänger av. pond.js: snö på marken (lite gräs sticker upp), is i strandkanten och snö ovanpå byggena på alla stränder;
+  skärmens färg blir snövit. gfx.js: ankungarna bär randig röd halsduk (även i banan och när de flaxar in), ikonen
+  `sno`. Ny fil `js/vinter.js`: tio vinterbanor med numren 1001–1010; de tas ur bangeneratorn (`levels.vinterLevel(i)` om
+  den finns, annars Isvikens banor 53, 66, 45, 49, 74, 64, 59, 79, 47, 65 med nya färger ur fröet 20261220 + i, så formen och
+  dragen – 10 → 23 – stämmer med provspelaren). Snöflingeknappen «3/10» under fjäderräknaren (syns under säsongen från bana
+  11) öppnar rutan Vinterdammen: tio banor i två rader med stjärnor och lås, belöningen och «Spela vinterbana N».
+  Banans HUD visar «Vinter 3 / av 10», vinstrutan «Vinterbana 3 klar!» och «Nästa vinterbana». Stjärnorna sparas i
+  save.stars[1001…1010]; save.lvl rörs inte. När alla tio är klara byggs Snögubben i Vassviken (för alltid, även efter
+  säsongen), dammen byter till Vassviken och rutan «Snögubben» visas. Provat: 375×667, 390×844 och 430×932 med riktiga
+  pekhändelser (snöflingan → rutan → Spela vinterbana 3 → banan 1003), vinst på 1001 (Nästa vinterbana) och 1010
+  (save.lvl kvar 60, stjärnan sparad, snögubben byggd, rutan köad efter notisfrågan), isens tips kommer på första
+  vinterbanan för den som inte sett det, alla tio banor laddas (4–6 ankungar, 61–114 bubblor), ?vinter=0 ser ut som förut,
+  inga konsolfel.

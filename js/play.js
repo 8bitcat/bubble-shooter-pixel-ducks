@@ -5,6 +5,7 @@ import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
 import { css, PAL, hash } from './px.js';
 import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
 import { level, VIK } from './levels.js';
+import { vinterBana, banaTitel } from './vinter.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
@@ -12,7 +13,7 @@ import { t, tn } from './i18n.js';
 
 const DEG = Math.PI / 180, SPEED = 470;
 export function makePlay(G, n) {
-  const L = level(n), g = clone(L.grid);
+  const L = n > 1000 ? vinterBana(n) : level(n), g = clone(L.grid);   // s8: vinterbanorna 1001–1010
   const S = { n, L, g, left: L.drag, total: L.ducks, freed: 0, shots: 0, over: false, scroll: 0, scrollV: 0, extra: 0, used: { bomb: 0, regn: 0, sikte: 0 } };
   const first = (L.first || []).slice();
   const pal = () => { const c = colorsLeft(g); return c.length ? c : (L.palette || [0, 1, 2, 3].slice(0, L.colors)); };
@@ -369,8 +370,8 @@ export function makePlay(G, n) {
     const y = V.safeT + 3;
     ctx.fillStyle = 'rgba(42,28,30,0.0)';
     iconButton(ctx, 6, y, 'pause', t('Paus'), () => G.dlg.show('pause', S));
-    const vik = fit(t(VIK[L.vik].namn), V.W - 126);
-    text(ctx, t('Bana {0}', n), 36, y + 3, { bold: true, color: K.cream, outline: K.ink });
+    const vik = fit(L.vikText || t(VIK[L.vik].namn), V.W - 126);
+    text(ctx, banaTitel(n), 36, y + 3, { bold: true, color: K.cream, outline: K.ink });
     text(ctx, vik, 36, y + 15, { color: K.cream, outline: K.ink });
     // ankor kvar
     if (bump > 0) bump -= dt;

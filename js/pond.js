@@ -127,6 +127,7 @@ export const STRANDER = [{ vik: 0, mark, items: ITEMS }, ...STRANDER_NYA];
 STRANDER_NYA.flatMap((s) => s.items).forEach((it, k) => { it.kost = Math.round((28 + k * 1.3) / 5) * 5; });
 STRANDER.forEach((st, s) => st.items.forEach((it) => { it.s = s; it.vatten ??= false; }));
 SNOGUBBE.s = 0; SNOGUBBE.extra = true;
+export const SNOGUBBE_ID = SNOGUBBE.id;
 const ALLA = new Map([...STRANDER.flatMap((st) => st.items), SNOGUBBE].map((it) => [it.id, it]));
 export const itemById = (id) => ALLA.get(id) || null;
 // en strand öppnas när dess vik öppnas (första banan i viken går att spela)
@@ -167,7 +168,7 @@ function snoa(P) {
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x;
     if (inWater(x, y)) { if (djup(x, y) > 0.86) P.d[i] = hash(x >> 1, y, 62) < 0.55 ? W[0] : V[0]; continue; }
-    if (hash(x >> 1, y >> 1, 63) < 0.07) continue;
+    if (hash(x >> 1, y >> 1, 63) < 0.04) continue;
     const h = hash(x >> 2, y >> 2, 61); P.d[i] = h < 0.2 ? W[1] : hash(x, y, 64) < 0.03 ? W[2] : W[0];
   }
 }

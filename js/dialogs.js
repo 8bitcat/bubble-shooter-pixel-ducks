@@ -6,6 +6,7 @@ import { save, persist, hearts, maxHearts, nextHeartIn, fullHeartsAt, refillHear
 import { PRODUCTS, ORDER, owns } from './kop.js';
 import { buy, restore, priceText, canBuy, offerLeft } from './store.js';
 import { nextItem, itemIcon, strandItems, dammTitel } from './pond.js';
+import { vinstTitel, vinterRuta, nastaVinterbana } from './vinter.js';
 import { VIK, PER_VIK, VIKAR, ANTAL } from './levels.js';
 import { GAVOR, giftReady, claimGift, streakNext } from './gift.js';
 import { LJUD, setLjud, sfx } from './sfx.js';
@@ -70,7 +71,7 @@ export function makeDialogs(G) {
   // ---------- vinst ----------
   R.win = (ctx, a) => {
     const w = Math.min(176, V.W - 16), h = 214, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2 - 10);
-    const p = panel(ctx, x, y, w, h, t('Bana {0} klar!', a.n));
+    const p = panel(ctx, x, y, w, h, vinstTitel(a.n));
     // stjärnorna tänds en i taget
     for (let i = 0; i < 3; i++) {
       const on = i < a.stars && D.t > 0.35 + i * 0.35;
@@ -102,7 +103,8 @@ export function makeDialogs(G) {
       text(ctx, `${Math.min(have, it.kost)}/${it.kost}`, x + 58, gy + 23, { color: K.brun2 });
       if (have >= it.kost) text(ctx, fit(t('Redo att bygga!'), w - 66, { bold: true }), x + 58, gy + 35, { bold: true, color: K.gron2 });
     }
-    button(ctx, x + 12, by, w - 24, 28, a.n >= ANTAL ? t('Dammen') : t('Nästa bana'), () => close(() => { if (a.n >= ANTAL) G.goto('home'); else G.play(save.lvl); G.afterRound(); }), { stil: 'gron' });
+    const nv = nastaVinterbana(a.n);   // s8: efter en vinterbana kommer nästa vinterbana
+    button(ctx, x + 12, by, w - 24, 28, nv ? t('Nästa vinterbana') : a.n >= ANTAL ? t('Dammen') : t('Nästa bana'), () => close(() => { if (nv) G.play(nv); else if (a.n >= ANTAL) G.goto('home'); else G.play(save.lvl); G.afterRound(); }), { stil: 'gron' });
     button(ctx, x + 12, by + 32, w - 24, 22, t('Till dammen'), () => close(() => { G.goto('home'); G.afterRound(); }), { stil: 'tra', ikon: 'duck' });
     G.targets.dammen = [x + 12, by + 32, w - 24, 22];
   };
@@ -356,6 +358,8 @@ export function makeDialogs(G) {
     });
     para(ctx, foot, p.x, p.y + 16 + 4 * ch, p.w, { color: K.brun2 });
   };
+  // ---------- vinterdammen (s8): tio vinterbanor och snögubben, ritas i vinter.js ----------
+  R.vinter = (ctx) => vinterRuta(ctx, G, close);
   // ---------- banorna (kartan): vikarna som flikar, 40 banor per vik ----------
   // sex banor per rad (26 px = 52 pt), flikarna med vikarnas namn och stjärnor som går att se (u8)
   R.banor = (ctx) => {
