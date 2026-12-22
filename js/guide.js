@@ -18,7 +18,10 @@ const STEG = [
   { id: 'spela', text: 'Fler ankungar sitter fast. Tryck på Spela!', mal: 'spela' },
 ];
 export function makeGuide(G) {
-  let shakeT = 0, tip = null, wait = 0, lay = null;
+  // wait: sekunder kvar innan steget visas (a2); vantat: spelaren tryckte under väntan, visa steget direkt
+  let shakeT = 0, tip = null, wait = 0, vantat = false, lay = null;
+  // vinstrutan: fjädrarna landar 1,4 + 0,35 + 0,6 s och sista myntet 2,5 s efter att rutan öppnats (R.win)
+  const VINST_KLAR = 2.5, BYGGE_KLART = 1.4;
   const bubbla = (ctx, x, y, w, h) => {
     ctx.fillStyle = K.ink; ctx.fillRect(x + 1, y, w - 2, h); ctx.fillRect(x, y + 1, w, h - 2);
     ctx.fillStyle = K.cream; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
@@ -28,7 +31,7 @@ export function makeGuide(G) {
   const st8 = (i) => G.st8Once?.('guide_steg_' + (i + 1));
   function next() {
     st8(save.guide.steg);
-    save.guide.steg++;
+    save.guide.steg++; vantat = false;
     if (save.guide.steg >= STEG.length) { save.guide.klar = true; G.st8Once('intro_klar'); }
     persist();
   }
@@ -58,19 +61,26 @@ export function makeGuide(G) {
       const s = steg();
       if (s?.id === 'sikta' && e === 'sikta') next();
       else if (s?.id === 'skjut' && e === 'skott') next();
-      else if (s?.id === 'bygg' && e === 'bygg') next();
+      else if (s?.id === 'bygg' && e === 'bygg') { next(); wait = BYGGE_KLART; }
       if (tip) { if (tip.id === 'byt' && e === 'byt') tip = null; else if (tip.id === 'hjalp' && e === 'skott') tip = null; else if (e === 'skott' && tip.autoSkott && --tip.autoSkott <= 0) tip = null; }
     },
     miss() { if (steg()?.mal) { shakeT = 0.35; G.st8?.('guide_fel_tryck'); } },
     replay() { save.guide = { steg: 0, klar: false }; persist(); G.goto('play', 1); },
     draw(ctx, dt) {
       lay = null;
-      if (wait > 0) { wait -= dt; return; }
       const s = steg();
+      if (!s) wait = 0;
       if (s && s.id === 'bygg') { const it = ITEMS[0]; if (!save.built.includes(it.id) && save.feathers < it.kost) { save.feathers = it.kost; persist(); } }   // guiden bjuder på det som behövs
       if (s && s.id === 'dammen' && G.dlg.open !== 'win') return;
       if (s && (s.id === 'sikta' || s.id === 'skjut') && G.sceneName !== 'play') return;
       if (s && s.id !== 'dammen' && G.dlg.open) return;
+      // a2: steget väntar tills belöningen har landat (vinsten) eller bygget är klart, så att det syns i full färg.
+      // Under tiden går inga tryck fram till knapparna; ett tryck visar steget direkt.
+      if (s && (wait > 0 || (s.id === 'dammen' && G.dlg.t < VINST_KLAR)) && !vantat) {
+        if (wait > 0) wait -= dt;
+        hits.add(0, -50, V.W, V.H + 100, () => { vantat = true; wait = 0; }, { sound: false });
+        return;
+      }
       const cur = s ? { text: t(s.text), mal: s.mal, i: save.guide.steg } : tip;
       if (!cur) return;
       if (tip) tip.t += dt;
