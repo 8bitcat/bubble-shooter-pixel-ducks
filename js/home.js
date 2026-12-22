@@ -12,9 +12,32 @@ import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
 
+// Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
+// räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
+// Minskar talet (köp för mynt, bygge) visas det direkt. counterLand() låter en ruta flytta fram värdet exakt när ett
+// flygande mynt landar (t.ex. dialogs.js R.gift: onArrive: () => counterLand('coins', 10)).
+const VISA = { coins: { v: null, sett: 0, vanta: 0, hand: 0, bump: 0, tick: 0 }, feathers: { v: null, sett: 0, vanta: 0, hand: 0, bump: 0, tick: 0 } };
+export function counterLand(kind, n) {
+  const r = VISA[kind]; if (!r || r.v == null) return;
+  r.v = Math.min(save[kind], r.v + Math.max(1, Math.round(n))); r.bump = 0.12; r.hand = 1.2; r.sett = save[kind];
+}
+function visat(kind, dt, ruta) {
+  const r = VISA[kind], real = save[kind];
+  if (r.v == null || real < r.v) { r.v = real; r.sett = real; r.vanta = 0; return r.v; }
+  if (real !== r.sett) { r.sett = real; r.vanta = Math.max(r.vanta, 0.75); }
+  if (r.bump > 0) r.bump -= dt;
+  if (r.hand > 0) { r.hand -= dt; return r.v; }
+  if (r.vanta > 0) { r.vanta -= dt; return r.v; }
+  if (r.v < real && !ruta) {
+    r.tick -= dt;
+    if (r.tick <= 0) { r.tick = 0.05; r.v = Math.min(real, r.v + Math.max(1, Math.ceil((real - r.v) / 6))); r.bump = 0.05; }
+  }
+  return r.v;
+}
+export const counterBusy = () => Object.values(VISA).some((r) => r.v != null && r.v < r.sett);
 export const fmtTid = (ms) => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 export function makeHome(G) {
-  let anim = null, bumpF = 0;
+  let anim = null;
   const lay = () => {
     const kort = V.H < 380;
     let py = V.safeT + (kort ? 6 : 24); const px = Math.round((V.W - PW) / 2);
@@ -49,9 +72,9 @@ export function makeHome(G) {
       // «+1 om 19:58»: säger vad timern räknar mot (u10)
       if (hn < maxHearts()) text(ctx, t('+1 om {0}', fmtTid(nextHeartIn())), Math.max(2, 6 + Math.round(hw / 2) + 4 - Math.round(tw(t('+1 om {0}', '19:58')) / 2)), y + 18, { color: K.cream, outline: K.ink });
       G.targets.coins = [V.W - 66, y - 4, 64, 24];
-      counter(ctx, V.W - 66, y, 'coin', save.coins, () => { G.st8('butik_oppnad', { plats: 'mynt' }); G.dlg.show('shop', 'mynt'); }, { plus: true, minW: 60 });
-      if (bumpF > 0) bumpF -= dt;
-      counter(ctx, V.W / 2 - 22, y, 'feather', save.feathers, () => G.dlg.show('dammen'), { minW: 44, bump: bumpF > 0 ? -1 : 0 });
+      const ruta = !!G.dlg.open, mynt = visat('coins', dt, ruta), fj = visat('feathers', dt, ruta);
+      counter(ctx, V.W - 66, y, 'coin', mynt, () => { G.st8('butik_oppnad', { plats: 'mynt' }); G.dlg.show('shop', 'mynt'); }, { plus: true, minW: 60, bump: VISA.coins.bump > 0 ? -1 : 0 });
+      counter(ctx, V.W / 2 - 22, y, 'feather', fj, () => G.dlg.show('dammen'), { minW: 44, bump: VISA.feathers.bump > 0 ? -1 : 0 });
       G.targets.feathers = [V.W / 2 - 22, y - 4, 48, 24];
       // nästa sak att bygga (K10, K11): stapel, vad som fattas och knappen
       const it = nextItem(), cy = L.cardY;
@@ -63,9 +86,9 @@ export function makeHome(G) {
         const bw = Math.max(44, tw(t('Bygg'), { bold: true }) + 12), bx = cx + cw - bw - 8;
         // bara namnet (bilden och stapeln visar att det är nästa sak), kortat så att knappen får plats
         text(ctx, fit(t(it.namn), bx - 4 - tx, { bold: true }), tx, inner.y - 1, { bold: true, color: K.ink });
-        bar(ctx, tx, inner.y + 11, 62, save.feathers / it.kost, 8, K.gul);
+        bar(ctx, tx, inner.y + 11, 62, fj / it.kost, 8, K.gul);
         ctx.drawImage(icon('feather'), tx + 63, inner.y + 9);
-        text(ctx, `${Math.min(save.feathers, it.kost)}/${it.kost}`, tx, inner.y + 21, { color: K.brun2 });
+        text(ctx, `${Math.min(fj, it.kost)}/${it.kost}`, tx, inner.y + 21, { color: K.brun2 });
         const ok = save.feathers >= it.kost;
         button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
         G.targets.bygg = [bx, inner.y - 1, bw, 26];

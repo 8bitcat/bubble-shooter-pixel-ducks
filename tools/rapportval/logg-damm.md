@@ -14,3 +14,9 @@
   för stenen; gäller överallt där hjärtikonen visas. home.js: timern under hjärträknaren skrivs «+1 om 19:58» (ny nyckel
   '+1 om {0}'), på fast plats så att den inte hoppar när siffrorna ändras. Provat: ikonen i 10× förstoring, startskärmen
   i 390×844 och 430×932 utan konsolfel.
+- **a5** – home.js: mynt- och fjäderräknarna visar ett eget «visat värde». Ökar talet (gåvan, köp, vinst) väntar räknaren
+  0,75 s och tills ingen ruta är öppen, och räknas sedan upp (6–8 steg à 50 ms) med en studs på 1 bildpunkt (ui.js counter:
+  bump flyttar nu ikonen också). Minskning visas direkt. Byggkortets stapel följer fjäderräknaren. Export `counterLand(kind, n)`
+  för exakta landningar och `counterBusy()`. Den gamla fjäderstudsen som aldrig startades är borttagen. Provat: filmat
+  dagens gåva (1250 → 1259 → 1281 → 1300 medan mynten landar) och vinst → Till dammen (44 → 64 fjädrar, 1250 → 1275 mynt),
+  inga konsolfel.
