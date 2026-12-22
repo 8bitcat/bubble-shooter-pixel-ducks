@@ -72,13 +72,15 @@ async function signering(ut) {
   // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Owlstone Blocks bygge 1, 13 dec).
   // 1.0 bygge 2: GAME_CENTER (com.apple.developer.game-center i App.entitlements, Game Center-pluginen). Gratis förmåga.
   const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
-  for (const typ of ['IN_APP_PURCHASE'])   // Bubble Ducks: inga pushnotiser och inget Game Center {
+  // Bubble Ducks: inga pushnotiser och inget Game Center
+  for (const typ of ['IN_APP_PURCHASE']) {
     if (har.has(typ)) continue;
     await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
     console.log(`förmåga påslagen på App ID: ${typ}`);
   }
   // nycklarna som profilen måste tillåta (paketera.sh stoppar annars, Apple svarar ITMS-90163)
-  const KRAV = [];   // App.entitlements är tom (bara lokala notiser)
+  // App.entitlements är tom (bara lokala notiser)
+  const KRAV = [];
   const profiler = await alla(`/v1/bundleIds/${bid.id}/profiles?limit=50`);
   let prof = null;
   for (const p of profiler) {
