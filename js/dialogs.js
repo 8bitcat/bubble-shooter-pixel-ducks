@@ -117,14 +117,19 @@ export function makeDialogs(G) {
     for (const [kh, rita] of K2) { rita(by); by += kh + 6; }
     if (visKop && !D.arg.visad) { D.arg.visad = 1; G.st8('erbjudande_visat', { plats: raddaForst ? 'radda_banan_forst' : 'radda_banan' }); }
   };
+  // Hjärtverkstaden visas när förlusten känns: högst ett hjärta kvar, minst 3 förluster och inte köpt (p7).
+  // Efter köpet kommer tackrutan och sedan «Banan förlorad» igen, så banan aldrig står still utan ruta.
   R.lost = (ctx, a) => {
-    const n = a.n;
-    const w = Math.min(170, V.W - 16), h = 140, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const n = a.n, hn = hearts(), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3 && hn <= 1;
+    const w = Math.min(176, V.W - 16), h = 140 + (visKop ? VERK_H - 18 : 0), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Banan förlorad'));
     ctx.drawImage(icon('heart'), x + w / 2 - 6, p.y + 2 - Math.round(Math.max(0, 0.5 - D.t) * 20));
-    const hn = hearts();
     text(ctx, t('Hjärtan: {0}/{1}', hn, maxHearts()), x + w / 2, p.y + 18, { align: 'center', color: K.ink });
     if (hn < maxHearts()) text(ctx, t('Nästa hjärta om {0}', fmtTid(nextHeartIn())), x + w / 2, p.y + 30, { align: 'center', color: K.brun2 });
+    if (visKop) {
+      verk(ctx, p.x, y + h - 62 - VERK_H, p.w, 'forlorad', () => { D.bought('hjartverk'); D.queue.push(['lost', a]); });
+      if (!a.visad) { a.visad = 1; G.st8('erbjudande_visat', { plats: 'forlorad_hjartverk' }); }
+    }
     button(ctx, x + 12, y + h - 58, w - 24, 26, t('Försök igen'), () => close(() => G.play(n)), { stil: 'gron' });
     button(ctx, x + 12, y + h - 28, w - 24, 20, t('Till dammen'), () => close(() => G.goto('home')), { stil: 'tra' });
   };
