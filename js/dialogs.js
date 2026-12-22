@@ -145,26 +145,57 @@ export function makeDialogs(G) {
     button(ctx, x + 12, y + h - 30, w - 24, 20, t('Stäng'), () => close(), { stil: 'tra' });
   };
   // ---------- butiken (K24): erbjudandet, det bästa köpet, paketen, mynten; allt syns utan rullning ----------
+  // innehållet i ett köp som ikoner med antal (u5): hjärtan, mynt, hjälpmedlen (samma antal delar ×N) och gyllene ankungen.
+  // kort = utan ordet «hjärtan» när raden inte räcker
+  const innehall = (P, kort) => {
+    const g = [];
+    if (P.hjartan) g.push({ ik: ['heart'], s: kort ? String(P.hjartan) : P === PRODUCTS.hjartverk ? t('8 hjärtan, dubbelt så snabbt') : tn(P.hjartan, '{0} hjärta', '{0} hjärtan') });
+    if (P.coins) g.push({ ik: ['coin'], s: t('{0}', P.coins) });
+    const bo = ['bomb', 'regn', 'sikte'].filter((b) => P[b]);
+    for (const n of [...new Set(bo.map((b) => P[b]))]) g.push({ ik: bo.filter((b) => P[b] === n).map((b) => (b === 'sikte' ? 'aim' : b)), s: '×' + n });
+    if (P.ras) g.push({ ik: ['guld'], s: '' });
+    return g;
+  };
+  const innehallW = (g) => g.reduce((s, x) => s + x.ik.length * 12 + (x.s ? tw(x.s) + 1 : 0) + 5, -5);
+  function ritaInnehall(ctx, g, x, y, maxW) {
+    for (const x0 of g) {
+      for (const ik of x0.ik) { if (ik === 'guld') ctx.drawImage(duckling(0, 0, 'guld'), x, y); else ctx.drawImage(icon(ik), x, y); x += ik === 'guld' ? 13 : 12; }
+      if (x0.s) x += 1 + text(ctx, fit(x0.s, maxW), x, y + 3, { color: K.brun2 });
+      x += 5;
+    }
+  }
   R.shop = (ctx) => {
     const off = offerLeft(), rows = (off ? ['ankpaket'] : []).concat(ORDER.filter((k) => !(PRODUCTS[k].once && owns(k))));
-    const rh = 30, w = Math.min(196, V.W - 8), h = 54 + rows.length * rh + 28, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    // 42 px per rad: namn och pris, etiketten, innehållet. Räcker inte skärmen (iPhone SE) blir raderna 30 px och
+    // etiketten och innehållet delar rad två. Allt syns utan rullning (K24).
+    const fri = V.H - V.safeT - V.safeB - 24, hel = 74 + rows.length * 42 <= fri, rh = hel ? 42 : 30;
+    const w = Math.min(196, V.W - 8), h = 74 + rows.length * rh, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Butik'), () => close());
     ctx.drawImage(icon('coin'), p.x, p.y); text(ctx, String(save.coins), p.x + 14, p.y + 3, { bold: true, color: K.ink });
     if (!canBuy()) text(ctx, t('Köp finns i appen'), x + w - 10, p.y + 3, { align: 'right', color: K.brun2 });
     rows.forEach((k, i) => {
       const P = PRODUCTS[k], ry = p.y + 16 + i * rh;
       ctx.fillStyle = k === 'ankpaket' ? 'rgba(246,208,80,0.35)' : i % 2 ? 'rgba(200,164,104,0.18)' : 'rgba(0,0,0,0)'; ctx.fillRect(p.x - 3, ry - 2, p.w + 6, rh - 2);
-      const ik = k === 'ankpaket' ? 'duck' : k === 'hjartverk' ? 'heart' : k === 'dammkung' ? 'star' : 'coin';
-      ctx.drawImage(icon(ik), p.x, ry + 6);
-      const tx = p.x + 15, room = p.w - 15 - 58;
-      text(ctx, fit(t(P.namn), room, { bold: true }), tx, ry + 1, { bold: true, color: K.ink });
-      // rad två: etiketten (Bäst värde / tid kvar) först, sedan så mycket av beskrivningen som får plats
-      let lx = tx;
+      const pr = priceText(k), lab = pr || (canBuy() ? '…' : P.usd), bw = Math.max(54, Math.min(76, tw(lab, { bold: true }) + 10)), room = p.w - bw - 4;
+      text(ctx, fit(t(P.namn), room, { bold: true }), p.x, ry + 2, { bold: true, color: K.ink });
+      // rad två: etiketten (Bäst värde / tid kvar)
+      let lx = p.x;
       const tag = k === 'ankpaket' ? t('{0} h kvar', Math.ceil(off / 3600e3)) : P.tag ? t(P.tag) : '';
-      if (tag) { const tw0 = Math.min(room, tw(tag) + 6); ctx.fillStyle = K.rod2; ctx.fillRect(lx, ry + 11, tw0, 11); text(ctx, fit(tag, tw0 - 4), lx + tw0 / 2, ry + 13, { align: 'center', color: K.cream }); lx += tw0 + 4; }
-      if (room - (lx - tx) > 24) text(ctx, fit(t(P.text), room - (lx - tx)), lx, ry + 13, { color: K.brun2 });
-      const pr = priceText(k);
-      button(ctx, p.x + p.w - 54, ry, 54, 24, pr || (canBuy() ? '…' : P.usd), async () => { const r = await buy(k, D.arg || 'butik'); if (r === 'ok') close(() => D.bought(k)); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
+      if (tag) { const tw0 = Math.min(room, tw(tag) + 6); ctx.fillStyle = K.rod2; ctx.fillRect(lx, ry + 12, tw0, 11); text(ctx, fit(tag, tw0 - 4), lx + tw0 / 2, ry + 14, { align: 'center', color: K.cream }); lx += tw0 + 4; }
+      // innehållet: under etiketten (hela bredden), eller på rad två när det inte finns någon etikett och det ryms bredvid priset
+      let g = innehall(P), gw = innehallW(g);
+      if (hel) {
+        if (!tag && gw <= room) ritaInnehall(ctx, g, p.x, ry + 12, room);
+        else if (!tag && g.length === 1 && g[0].ik.length === 1 && wrap(g[0].s, room - 14).length === 2) {
+          ctx.drawImage(icon(g[0].ik[0]), p.x, ry + 12);
+          wrap(g[0].s, room - 14).forEach((r, j) => text(ctx, r, p.x + 13, ry + 15 + j * 11, { color: K.brun2 }));
+        } else { if (gw > p.w) { g = innehall(P, true); gw = innehallW(g); } ritaInnehall(ctx, g, p.x, ry + 26, p.w - 4); }
+      } else {
+        const rest = room - (lx - p.x);
+        if (gw > rest) { g = innehall(P, true); gw = innehallW(g); }
+        if (gw <= rest) ritaInnehall(ctx, g, lx, ry + 12, rest); else if (rest > 24) text(ctx, fit(t(P.text), rest), lx, ry + 14, { color: K.brun2 });
+      }
+      button(ctx, p.x + p.w - bw, ry + (hel ? 3 : 0), bw, 24, lab, async () => { const r = await buy(k, D.arg || 'butik'); if (r === 'ok') close(() => D.bought(k)); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
     });
     button(ctx, x + 12, y + h - 30, w - 24, 20, t('Återställ köp'), async () => { const n = await restore(); G.flash = { s: typeof n === 'number' ? t('Köpen är återställda') : t('Köp finns i appen'), life: 2 }; }, { stil: 'tra' });
   };
