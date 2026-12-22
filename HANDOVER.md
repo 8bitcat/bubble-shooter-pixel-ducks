@@ -1,44 +1,54 @@
-# HANDOVER – Bubble Shooter Pixel: Ducks (2026-12-22)
+# HANDOVER – Bubble Shooter Pixel: Ducks (2026-12-22 kväll)
 
 ## Läget nu
-- Spelet är spelbart och klart för 1.0: 200 banor i fem vikar, dammen med tolv byggen, guiden (5 steg, spelaren
-  trycker), köpen, notiserna och 15 språk. Allt ritas i kod i Drömgården-stilen.
-- Appen finns i App Store Connect: **Apple ID 6850623860**, bundle `io.eightbitcat.bubbleducks`, namn
-  «Bubble Shooter Pixel: Ducks», på telefonen «Bubble Ducks».
-- I App Store Connect är det här klart: texter på 15 språk, kategorier, åldersgräns 4+, App Privacy (anonym statistik),
-  EU-status (DSA), granskningsuppgifter, gratis i alla länder utom Kina. De sju köpen är READY_TO_SUBMIT och har
-  granskningsbild.
-- GitHub: `8bitcat/bubble-shooter-pixel-ducks` med Pages (`https://8bitcat.github.io/bubble-shooter-pixel-ducks/`,
-  integritetssidan `privacy.html`). Pusha som 8bitcat med `gh auth token --user 8bitcat` som http-extraheader.
+- **App Store:** version 1.0 med **bygge 1** är inskickad till App Review sedan 22 dec (reviewSubmission `343d1731…`) med alla
+  7 köp. Status WAITING_FOR_REVIEW, släpps efter godkännandet (AFTER_APPROVAL). Apple ID 6850623860, bundle `io.eightbitcat.bubbleducks`.
+- **TestFlight:** byggena 1–4 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. **Bygge 4** (22 dec 15:58) är det senaste.
+- **Bygge 1 har ett knappfel som stoppar spelet:** ett fingertryck som varar längre än en bildruta går inte fram. Det är rättat i
+  bygge 2 och senare (dfc5132). Räkna med avslag på bygge 1.
+- **Apprapporten:** https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks/. 47 av 49 delar är byggda och ligger i
+  bygge 4. En rad per del står i BESLUT.md och en logg per agent i `tools/rapportval/logg-*.md`.
+- **Nytt köp:** `io.eightbitcat.bubbleducks.ankbank` (Ankbanken, $2.99, förbrukningsköp) står som READY_TO_SUBMIT och skickas med nästa inskick.
+- GitHub `8bitcat/bubble-shooter-pixel-ducks` (master pushad), Pages med privacy.html. Pusha som 8bitcat (`gh auth token --user 8bitcat`
+  som http-extraheader).
 
-## Bygget och inskicket
-- Bygge hemma: `tools/bygg_start.cmd bygg:<nr> <nr> 1.0` (byggkön, `jobb.mjs kor`), logg i `bygg-1.0.log`.
-- **1.0 bygge 1** VALID 22 dec 12:14, IN_BETA_TESTING i gruppen «Intern», Carl INSTALLED.
-- **Inskickad till App Review 22 dec** (reviewSubmission `343d1731…`) med alla sju köpen, WAITING_FOR_REVIEW,
-  släpps efter godkännande (AFTER_APPROVAL).
-- **1.0 bygge 2** (dfc5132: knapparna tar riktiga fingertryck, «Köp mynt» leder tillbaka till «Slut på drag!») VALID 22 dec
-  14:10, IN_BETA_TESTING. Bygge 1 i granskningen har knappfelet: vid avslag, koppla bygge 2 (`asc-app.mjs bygge`) och skicka igen.
-- **1.0 bygge 4** (22 dec 15:58) i TestFlight: 47 av 49 rapportdelar (BESLUT.md, tools/rapportval/logg-*.md). Vid avslag på
-  bygge 1: koppla bygge 4 och skicka igen (köpet ankbank följer med). p8/p10 väntar på READY_FOR_SALE.
-- Till nästa version: nya butiksbilder (skalan ändrad, u6) och texter om stränderna, vinterdammen och ankboken.
-- Apprapporten: https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks/ (49 förslag, Carl väljer).
-- Butiksbilder: 15 språk × 6,9" / 6,5" / iPad 13" × 5 bilder. `asc-app.mjs` försöker nu igen vid tillfälligt 401.
+## När tornet väcker dig
+1. **Avslag på 1.0 (bygge 1):** läs svaret via API. Koppla bygge 4 (`node app/tools/asc-app.mjs bygge`, som tar det senaste VALID)
+   och kolla med `asc-app.mjs koll`. Skicka igen med `asc-app.mjs skicka`, så följer köpet ankbank med. Ändra inga priser.
+2. **1.0 godkänd och ute (READY_FOR_SALE), med bygge 1:**
+   - Gör nästa version 1.0.1 med bygge 4 eller nyare (`asc-app.mjs nyversion`).
+   - Ta nya butiksbilder (`node tools/storebilder.mjs`, eftersom skalan ändrades i u6) och ladda upp dem (`asc-app.mjs bilder --om`).
+   - Uppdatera texterna med stränderna, Vinterdammen, Ankboken och Ankbanken, och skicka in med köpet ankbank.
+   - Gör sedan p8 (In-App Event «Rädda ankungarna i vinterdammen», Vinterdammen pågår 20 dec–15 jan) och p10 (PPO-prov på första
+     butiksbilden). Markera dem i tornet: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport bubble-shooter-pixel-ducks --klar p8,p10`.
+3. **1.0 godkänd med bygge 1, och det är bråttom med knappfelet:** självuppdatering är tillåten när versionen är ute. Kör
+   `node tools/slapp.mjs 1.0.1 "<text>"` med koden från master, så får spelarna rättningen utan nytt bygge.
+4. Väntar en version på granskning: bygg ändringar som nästa byggnummer till TestFlight (`tools/bygg_start.cmd bygg:<nr> <nr> 1.0`
+   via byggkön, `jobb.mjs ny --ko bygg`). Koppla inte om bygget och dra inte tillbaka inskicket.
 
-## Medan versionen granskas
-- Ändringar byggs som nytt bygge med samma version och nästa byggnummer (`bygg_start.cmd … 2 1.0`) till TestFlight.
-  Koppla aldrig om bygget i versionen som granskas.
-- Avslag: läs svaret i App Store Connect via API, rätta, nytt bygge, skicka igen.
+## Väntar på
+- **Apple:** granskningen av 1.0, och därefter p8/p10 (står som «väntar» i tornet).
+- Inget i byggkön, inget på grafikkortet och inga bakgrundsskal eller vakter i den här sessionen.
 
 ## Efter 1.0
-- AI-ljud och musik via grafikkortets kö (KO.md) → `audio/` + `audio/lista.json`, släpps med `node tools/slapp.mjs`
-  (självuppdatering). Se BESLUT.md.
+- AI-ljud och musik via grafikkortets kö (KO.md) → `audio/` + `audio/lista.json`, släpps med `node tools/slapp.mjs` (självuppdatering).
+  1.0 har syntade ljud (BESLUT.md).
 
 ## Verktyg
-- `node tools/shot.mjs shots --scen start|rutor` – skärmbilder och konsolfel.
-- `node tools/sprak.mjs [--koll]` – språknycklarna och kontrollen av alla 15 språk (översättarbrief: `tools/OVERSATT.md`).
-- `node tools/storebilder.mjs`, `node tools/iapbild.mjs`, `node tools/ikon.mjs` – butiksbilder, köpbild, appikon.
-- `node tools/banor.mjs` – banorna och dragen (`js/drag.js`).
-- `node tools/slapp.mjs <version> "<text>"` – självuppdatering till appen.
+- `node tools/shot.mjs <mapp> --scen start|rutor [--w 430 --h 932] [--lang de]`: skärmbilder och konsolfel. Startscenen
+  vinner bana 1 med ett skott och missar ibland på 430, och då skrivs «saknar mål». Det är bara provet, inte spelet.
+- `node tools/sprak.mjs [--koll]` kollar språknycklarna (218 nycklar, alla 15 språk kompletta).
+  `node tools/rapportval/las-in.mjs` läser in `strangar-*.json` i js/lang.
+- `node tools/banor.mjs` räknar banorna och dragen (`js/drag.js`). Utan `--alla` räknas bara banor som saknar drag.
+- `node tools/storebilder.mjs`, `tools/iapbild.mjs`, `tools/ikon.mjs` gör butiksbilder, köpbild och ikon.
+  `node tools/slapp.mjs <version> "<text>"` gör en självuppdatering.
+- App Store Connect: `app/tools/asc-app.mjs` (koll, bygge, bilder, skicka, nyversion), `asc-iap.mjs` (lista, allt),
+  `asc-testflight.mjs --bundle io.eightbitcat.bubbleducks`.
+
+## Bevis
+- Byggloggen `bygg-1.0.log` (bygge 1–4 VALID), BESLUT.md (alla val, nyast överst), `tools/rapportval/logg-*.md` (prov per del).
+- Rapporten med bilder och klipp: `D:\GamesProjects\kontrolltorn\app\rapporter\bubble-shooter-pixel-ducks\` (verktygen i `_verktyg\bubble\`).
 
 ## Öppna frågor
-- Inga. Rekommenderade val står i BESLUT.md.
+- Inga. Rekommenderade val står i BESLUT.md. Ett av dem kan Carl vilja ändra: byggena på stränderna kostar 30–90 fjädrar i stället för
+  rapportens «från 300», så att de räcker till ungefär bana 200.
