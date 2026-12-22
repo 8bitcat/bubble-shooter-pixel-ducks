@@ -5,3 +5,7 @@ app/www/
 app/ios/App/App/public/
 shots/
 *.log
+app/ios/App/build/
+app/out/
+bygg-*.log
+__pycache__/

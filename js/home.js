@@ -1,6 +1,6 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
-import { V, K, hits, button, iconButton, counter, bar, text, panel, plank } from './ui.js';
+import { V, K, hits, button, iconButton, counter, bar, text, panel, plank, fit } from './ui.js';
 import { pondImage, drawDucks, nextItem, build, itemIcon, ITEMS, PW, PH } from './pond.js';
 import { save, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
@@ -17,7 +17,10 @@ export function makeHome(G) {
   let anim = null, bumpF = 0;
   const lay = () => {
     const kort = V.H < 380;
-    const py = V.safeT + (kort ? 6 : 24), px = Math.round((V.W - PW) / 2);
+    let py = V.safeT + (kort ? 6 : 24); const px = Math.round((V.W - PW) / 2);
+    // höga skärmar: dammen och knapparna flyttas ner mot mitten i stället för att lämna tomt gräs nertill
+    const extra = V.H - V.safeB - 8 - (py + PH + 4 + 48 + 40 + 37);
+    if (!kort && extra > 0) py += Math.floor(extra / 2);
     return { px, py, cardY: py + PH + (kort ? -14 : 4) };
   };
   function doBuild(it) {
@@ -56,7 +59,7 @@ export function makeHome(G) {
       if (it) {
         ctx.drawImage(itemIcon(it.id), inner.x - 14, inner.y - 13 + 2);
         const tx = inner.x + 38;
-        text(ctx, t('Nästa: {0}', t(it.namn)), tx, inner.y - 1, { bold: true, color: K.ink });
+        text(ctx, fit(t('Nästa: {0}', t(it.namn)), cx + cw - 56 - tx, { bold: true }), tx, inner.y - 1, { bold: true, color: K.ink });
         bar(ctx, tx, inner.y + 11, 62, save.feathers / it.kost, 8, K.gul);
         ctx.drawImage(icon('feather'), tx + 63, inner.y + 9);
         text(ctx, `${Math.min(save.feathers, it.kost)}/${it.kost}`, tx, inner.y + 21, { color: K.brun2 });

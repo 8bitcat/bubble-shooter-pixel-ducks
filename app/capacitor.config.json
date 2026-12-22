@@ -1,0 +1,28 @@
+{
+  "appId": "io.eightbitcat.bubbleducks",
+  "appName": "Bubble Ducks",
+  "webDir": "www",
+  "backgroundColor": "#2a1c1e",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile",
+    "backgroundColor": "#2a1c1e"
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "updateUrl": "",
+      "channelUrl": "",
+      "statsUrl": "",
+      "appReadyTimeout": 15000,
+      "resetWhenUpdate": true,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true
+    },
+    "LocalNotifications": {
+      "iconColor": "#f2b33d"
+    }
+  }
+}

@@ -22,7 +22,7 @@ export function makePlay(G, n) {
   // layouten räknas om varje bildruta (telefonens storlek och säkra yta)
   const lay = () => {
     const bx = Math.round((V.W - BW) / 2), top = V.safeT + 40;
-    const shotY = Math.min(SHOT_Y, V.H - V.safeB - top - 84);
+    const shotY = Math.min(SHOT_Y + 50, V.H - V.safeB - top - 84);   // höga skärmar: lite längre skott i stället för tomt gräs
     return { bx, top, shotY, sx: bx + BW / 2, sy: top + shotY };
   };
   const targetScroll = (ly) => Math.max(0, cy(Math.max(0, lowestRow(g))) + SHOT_GAP - ly.shotY);

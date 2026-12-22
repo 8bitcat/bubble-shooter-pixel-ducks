@@ -67,6 +67,8 @@ const STIL = {
   gra: [PAL.sten[1], PAL.sten[2], PAL.sten[3], '#f0e4cc', '#443e3c'],
 };
 // button(ctx, x, y, w, h, etikett, onTap, { stil, ikon, sub, disabled, dot, sound, onDisabled, pulse })
+// kortar en text med … så att den får plats på bredden w
+export const fit = (s, w, o) => { if (tw(s, o) <= w) return s; while (s.length > 1 && tw(s + '…', o) > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
 export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const [ljus, bas, mork, ink, skugga] = STIL[o.disabled ? 'gra' : o.stil || 'tra'];

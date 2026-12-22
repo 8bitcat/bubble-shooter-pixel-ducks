@@ -1,6 +1,6 @@
 // Rutorna. Allt som öppnas går genom samma kö och visas en i taget (K9); rutorna glider in och tonas ut (K16).
 // Varje ruta har ✕ uppe till höger (K7) eller en tydlig knapp ut.
-import { V, K, hits, panel, button, iconButton, bar, dim, text, tw, para, paraH, wrap } from './ui.js';
+import { V, K, hits, panel, button, iconButton, bar, dim, text, tw, para, paraH, wrap, fit } from './ui.js';
 import { icon, bigStar, duckling, bubble } from './gfx.js';
 import { save, persist, hearts, maxHearts, nextHeartIn, refillHearts, totStars, resetSave } from './save.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
@@ -17,8 +17,6 @@ import { MORE_RESERV } from './more.js';
 
 const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
 const ease = (k) => 1 - (1 - k) * (1 - k);
-// kortar en text med … så att den får plats på bredden w
-const fit = (s, w, o) => { if (tw(s, o) <= w) return s; while (s.length > 1 && tw(s + '…', o) > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
 export function makeDialogs(G) {
   const D = { open: null, arg: null, t: 0, closing: 0, queue: [], scroll: 0 };
   const close = (then) => { if (D.closing) return; D.closing = 0.15; D.after = then; };

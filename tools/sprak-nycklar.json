@@ -1,0 +1,446 @@
+[
+ {
+  "k": "{0} ankungar kvar",
+  "one": "{0} ankunge kvar",
+  "other": "{0} ankungar kvar"
+ },
+ {
+  "k": "{0} dagar i rad",
+  "one": "{0} dag i rad",
+  "other": "{0} dagar i rad"
+ },
+ {
+  "k": "{0} h kvar"
+ },
+ {
+  "k": "{0} kvar"
+ },
+ {
+  "k": "{0} mynt har lagts till."
+ },
+ {
+  "k": "{0} är byggd!"
+ },
+ {
+  "k": "+5 drag · {0}"
+ },
+ {
+  "k": "+5 drag och en regnbågsbubbla"
+ },
+ {
+  "k": "1 200 mynt"
+ },
+ {
+  "k": "3 000 mynt och 2 bomber"
+ },
+ {
+  "k": "3 regnbågsbubblor, 3 bomber, 1 000 mynt och en gyllene ankunge"
+ },
+ {
+  "k": "7 000 mynt och 5 av varje hjälpmedel"
+ },
+ {
+  "k": "Alla hjärtan är fulla!"
+ },
+ {
+  "k": "Allt i ett"
+ },
+ {
+  "k": "Allt är ditt: hjärtverkstaden, mynten, hjälpmedlen och guldbåthuset i dammen."
+ },
+ {
+  "k": "Ankhuset"
+ },
+ {
+  "k": "Ankor"
+ },
+ {
+  "k": "Ankpaketet"
+ },
+ {
+  "k": "Ankungarna saknar dig. En gåva väntar vid dammen."
+ },
+ {
+  "k": "Ankungen är räddad! Tryck på Till dammen."
+ },
+ {
+  "k": "Av"
+ },
+ {
+  "k": "Bana {0}"
+ },
+ {
+  "k": "Bana {0} · {1}"
+ },
+ {
+  "k": "Bana {0} klar!"
+ },
+ {
+  "k": "Banan förlorad"
+ },
+ {
+  "k": "Banor"
+ },
+ {
+  "k": "Betygsätt spelet"
+ },
+ {
+  "k": "Blir samma färg som bubblorna den träffar."
+ },
+ {
+  "k": "Blomrabatten"
+ },
+ {
+  "k": "Bomb"
+ },
+ {
+  "k": "Bra!"
+ },
+ {
+  "k": "Bron"
+ },
+ {
+  "k": "Bryggan"
+ },
+ {
+  "k": "Butik"
+ },
+ {
+  "k": "Bygg"
+ },
+ {
+  "k": "Byt"
+ },
+ {
+  "k": "Båthuset"
+ },
+ {
+  "k": "Bänken"
+ },
+ {
+  "k": "Bäst värde"
+ },
+ {
+  "k": "Dagens bana ger dubbla fjädrar i dag"
+ },
+ {
+  "k": "Dagens bonus: dubbla fjädrar!"
+ },
+ {
+  "k": "Dagens gåva"
+ },
+ {
+  "k": "Dammen"
+ },
+ {
+  "k": "Dammen är klar! Fler saker kommer snart."
+ },
+ {
+  "k": "Dammkungen"
+ },
+ {
+  "k": "Din serie på {0} dagar går ut i kväll. Hämta dagens gåva vid dammen!"
+ },
+ {
+  "k": "Dra med fingret uppåt för att sikta på de röda bubblorna."
+ },
+ {
+  "k": "Drag"
+ },
+ {
+  "k": "Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut."
+ },
+ {
+  "k": "Fjädrarna bygger dammen. Tryck på Bygg för att lägga ut bryggan."
+ },
+ {
+  "k": "Fler ankungar sitter fast. Tryck på Spela!"
+ },
+ {
+  "k": "Fler spel"
+ },
+ {
+  "k": "Fler spel från 8bitcat"
+ },
+ {
+  "k": "Fortsätt"
+ },
+ {
+  "k": "Frusna bubblor tinar första gången de spricker. Spräck dem en gång till!"
+ },
+ {
+  "k": "Fyll på · {0}"
+ },
+ {
+  "k": "Fågeltornet"
+ },
+ {
+  "k": "Försök igen"
+ },
+ {
+  "k": "Ge upp"
+ },
+ {
+  "k": "Gratis: i dagens gåva vid dammen."
+ },
+ {
+  "k": "Guide"
+ },
+ {
+  "k": "Gåva"
+ },
+ {
+  "k": "Hela dammen är byggd!"
+ },
+ {
+  "k": "Hjälpmedel: tryck på Bomb innan du skjuter."
+ },
+ {
+  "k": "Hjärtan"
+ },
+ {
+  "k": "Hjärtan: {0}/{1}"
+ },
+ {
+  "k": "Hjärtana är fulla – ankungarna väntar i {0}"
+ },
+ {
+  "k": "Hjärtverkstaden"
+ },
+ {
+  "k": "Hjärtverkstaden · {0}"
+ },
+ {
+  "k": "Hjärtverkstaden, 10 000 mynt, 10 av varje hjälpmedel och ett guldbåthus i dammen"
+ },
+ {
+  "k": "Hoppa över"
+ },
+ {
+  "k": "Hämta"
+ },
+ {
+  "k": "Inte nu"
+ },
+ {
+  "k": "Integritet"
+ },
+ {
+  "k": "Is"
+ },
+ {
+  "k": "Isviken"
+ },
+ {
+  "k": "Ja, gärna"
+ },
+ {
+  "k": "Klara bana {0} först"
+ },
+ {
+  "k": "Kliv-stenarna"
+ },
+ {
+  "k": "Kom tillbaka i morgon – gåvan växer för varje dag i rad."
+ },
+ {
+  "k": "Köp"
+ },
+ {
+  "k": "Köp · {0}"
+ },
+ {
+  "k": "Köp 1 · {0}"
+ },
+ {
+  "k": "Köp finns i appen"
+ },
+ {
+  "k": "Köp mynt"
+ },
+ {
+  "k": "Köpen är återställda"
+ },
+ {
+  "k": "Ljud"
+ },
+ {
+  "k": "Lyktan"
+ },
+ {
+  "k": "Lämna banan (−1 hjärta)"
+ },
+ {
+  "k": "Maskrosor"
+ },
+ {
+  "k": "Maskrosviken"
+ },
+ {
+  "k": "Max 8 hjärtan och dubbelt så snabb påfyllning, för alltid"
+ },
+ {
+  "k": "Meny"
+ },
+ {
+  "k": "Musik"
+ },
+ {
+  "k": "Myntkista"
+ },
+ {
+  "k": "Myntpung"
+ },
+ {
+  "k": "Myntskatt"
+ },
+ {
+  "k": "Nu har du 8 hjärtan och de fylls på dubbelt så fort."
+ },
+ {
+  "k": "Nya ankungar sitter fast i bubblorna. Kan du rädda dem?"
+ },
+ {
+  "k": "Näckrosorna"
+ },
+ {
+  "k": "När bubblor spricker bredvid en maskros blåser den bort allt runt omkring."
+ },
+ {
+  "k": "Nästa bana"
+ },
+ {
+  "k": "Nästa hjärta om {0}"
+ },
+ {
+  "k": "Nästa: {0}"
+ },
+ {
+  "k": "och en gyllene ankunge till dammen. Bara nu, för nya dammvaktare."
+ },
+ {
+  "k": "Okej"
+ },
+ {
+  "k": "Paus"
+ },
+ {
+  "k": "Plums!"
+ },
+ {
+  "k": "Populärast"
+ },
+ {
+  "k": "På"
+ },
+ {
+  "k": "Påminnelser"
+ },
+ {
+  "k": "Redo att bygga!"
+ },
+ {
+  "k": "Regnbågar, bomber och mynt är dina, och en gyllene ankunge simmar i dammen."
+ },
+ {
+  "k": "Regnbåge"
+ },
+ {
+  "k": "Roddbåten"
+ },
+ {
+  "k": "Rädda banan"
+ },
+ {
+  "k": "Rädda banan · {0}"
+ },
+ {
+  "k": "Saknas {0} fjädrar – spela en bana",
+  "one": "Saknas {0} fjäder – spela en bana",
+  "other": "Saknas {0} fjädrar – spela en bana"
+ },
+ {
+  "k": "Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar."
+ },
+ {
+  "k": "Sikte"
+ },
+ {
+  "k": "Ska jag säga till när hjärtana är fulla och dagens gåva väntar?"
+ },
+ {
+  "k": "Skjut mot kanten – bubblan studsar och når bakom de andra."
+ },
+ {
+  "k": "Slut på drag!"
+ },
+ {
+  "k": "Släpp för att skjuta. Tre i samma färg spricker – och ankungen blir fri!"
+ },
+ {
+  "k": "Spela"
+ },
+ {
+  "k": "Språk"
+ },
+ {
+  "k": "Spräck bubblor bredvid åskbubblan så tar blixten hela raden."
+ },
+ {
+  "k": "Spränger alla bubblor runt där den landar."
+ },
+ {
+  "k": "Startmenyn"
+ },
+ {
+  "k": "Stenar"
+ },
+ {
+  "k": "Stenar spricker inte, men faller när det de hänger i försvinner."
+ },
+ {
+  "k": "Stenviken"
+ },
+ {
+  "k": "Stjärnor"
+ },
+ {
+  "k": "Stäng"
+ },
+ {
+  "k": "Tack!"
+ },
+ {
+  "k": "Till dammen"
+ },
+ {
+  "k": "Tips: skjut mot kanten så studsar bubblan bakom de andra."
+ },
+ {
+  "k": "Toppen!"
+ },
+ {
+  "k": "Tryck på Byt för att byta bubbla."
+ },
+ {
+  "k": "Vassen"
+ },
+ {
+  "k": "Vassviken"
+ },
+ {
+  "k": "Visar hela banan och var bubblan fastnar, i fem skott."
+ },
+ {
+  "k": "Vänta"
+ },
+ {
+  "k": "Åska"
+ },
+ {
+  "k": "Åskviken"
+ },
+ {
+  "k": "Återställ köp"
+ }
+]
