@@ -52,6 +52,8 @@ export const serieGava = () => ((save.serie || 0) >= 5 ? ['bomb', 'regn'] : (sav
 // samma tryckyta som knapparna nertill (G.targets.boost_<k>) när banans början är klar och slungan är ledig. Bomb och
 // regnbåge en i taget (play.js byter annars bort den första utan att ge tillbaka den), sikte direkt.
 // Bättre i play.js: ett anrop S.arm(k) som gör samma sak som boost(k) utan endIntro() – se slutrapporten.
+// s7: priset för ett hjälpmedel i mynt (rutan Köp 1 i spelet och rutan före banan)
+export const BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
 export function armera(G) {
   if (G.sceneName !== 'play' || !G.arm?.length || G.dlg.open) return;
   const sc = G.scene, inf = sc?.info?.(); if (!inf || inf.intro || inf.ball || sc.S.over) return;

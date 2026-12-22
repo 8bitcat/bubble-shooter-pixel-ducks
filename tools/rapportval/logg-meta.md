@@ -45,3 +45,15 @@
   setts) till höger om Spela öppnar rutan med «6 dagar kvar» och Spela. Med sidoknappar är Spela 104 bred.
   Provat i 390×844 och 375×667 med CDP-tryck: knappen → rutan → Spela → bana 49 med guldungen överst (rad 0), vinst →
   guld 1, lvl och stjärnor oförändrade, jakten klar och knappen borta, «Ny anka!» för guldungen. Inga konsolfel.
+- **s7** – Välj hjälpmedel före banan. G.play visar rutan «fore» från bana 6 (efter guiden) i stället för att starta
+  direkt: banans mål («Rädda 3 ankungar», «Drag: 6»), «Börja med:» och tre rutor (bomb, regnbåge, sikte). En ruta
+  spelaren har är gratis (×N), annars kostar den samma mynt som «Köp 1» i spelet (300/400/200, `BOOST_MYNT` flyttad
+  till meta.js); vinstseriens gåvor står redan valda som «Gratis». Mynten visas med vad valet drar. Räcker de inte
+  öppnas butiken och rutan kommer tillbaka efter. «Spela» betalar och startar banan med `G.play(n, {direkt, arm,
+  gratis, jakt})`, och valet läggs i slungan av `armera()` (gåvan först, sedan bomb/regnbåge en i taget, sikte direkt).
+  Valt alternativ: «Visa inte igen» i rutan, och Meny → «Hjälpmedel före banan: På/Av» (från bana 6) slår på den igen;
+  menyraderna krymper till 24 när de inte får plats. ✕ över en bana («Försök igen», «Börja om») går till dammen.
+  «Nästa bana» visar nu rutorna efter rundan (kistan, ny anka …) före rutan för nästa bana.
+  Provat i 390×844 och 375×667 med CDP-tryck: 650 mynt, serie 3 → bomben «Gratis» och vald, regnbåge + sikte →
+  650 −600, Spela → 50 mynt, i banan bomben i slungan och sikte 5 kvar; 100 mynt + regnbåge → butiken → rutan igen;
+  «Visa inte igen» → nästa start direkt; menyraden slår på igen; Börja om → rutan → ✕ → dammen. Inga konsolfel.

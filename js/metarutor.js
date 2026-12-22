@@ -1,13 +1,13 @@
 // Rutorna för metaspelet (meta.js): Stjärnkistan. Läggs in i dialogs.js kö med metaRutor(G, D, R, close).
 import { V, K, panel, button, bar, text, tw, para, paraH, fit } from './ui.js';
 import { icon, duckling } from './gfx.js';
-import { VIK } from './levels.js';
+import { VIK, level } from './levels.js';
 import { hits, reddot } from './ui.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
 import { t } from './i18n.js';
-import { KISTA_MAL, kistaFull, kistaVisat, kistaGava, oppnaKista, kistaBild, SIDOR, bokAntal, bokRedo, bokHamta, bokSett, ankSkugga, jaktOppen, jaktDagar, ritaGuldbubbla } from './meta.js';
+import { KISTA_MAL, kistaFull, kistaVisat, kistaGava, oppnaKista, kistaBild, SIDOR, bokAntal, bokRedo, bokHamta, bokSett, ankSkugga, jaktOppen, jaktDagar, ritaGuldbubbla, BOOST_MYNT } from './meta.js';
 import { tn } from './i18n.js';
 
 // en belöning som ikoner med antal på en rad, centrerad kring mx
@@ -135,5 +135,71 @@ export function metaRutor(G, D, R, close) {
     button(ctx, x + 12, y + h - 56, w - 24, 24, t('Öppna Ankboken'), () => G.dlg.swap('ankbok', { sida: SIDOR.indexOf(s) }), { stil: 'gron', ikon: 'book' });
     button(ctx, x + 12, y + h - 28, w - 24, 20, t('Okej'), () => close(), { stil: 'tra' });
     G.targets.nyrasBok = [x + 12, y + h - 56, w - 24, 24];
+  };
+
+  // ---------- s7 Välj hjälpmedel före banan ----------
+  // Från bana 6: banans mål och tre rutor (bomb, regnbåge, sikte). En ruta spelaren har är gratis, annars kostar den
+  // mynt (samma pris som rutan Köp 1 i spelet). Vinstseriens gåvor står redan valda som «Gratis». Valet läggs i slungan
+  // när banan börjar (G.arm, meta.js armera). «Visa inte igen» stänger av rutan; Meny → «Hjälpmedel före banan» slår på den.
+  const BNAMN = { bomb: 'Bomb', regn: 'Regnbåge', sikte: 'Sikte' }, BIKON = { bomb: 'bomb', regn: 'regn', sikte: 'aim' };
+  R.fore = (ctx) => {
+    const a = D.arg || (D.arg = {});
+    if (!a.val) { a.val = {}; for (const k of a.gratis || []) a.val[k] = 1; }
+    const L = a.L || (a.L = level(a.n));
+    const gratis = (k) => (a.gratis || []).includes(k), har = (k) => (save.boost[k] || 0) > 0;
+    const kostar = (k) => (gratis(k) || har(k) ? 0 : BOOST_MYNT[k]);
+    const summa = () => Object.keys(a.val).filter((k) => a.val[k]).reduce((s, k) => s + kostar(k), 0);
+    const w = Math.min(176, V.W - 12), h = 178, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const tillbaka = () => close(() => { if (G.sceneName === 'play') G.goto('home'); });
+    const p = panel(ctx, x, y, w, h, a.jakt ? t('Veckans ankjakt') : t('Bana {0}', a.n), tillbaka);
+    G.targets.foreX = [Math.round(x + w) - 22, Math.round(y) - 8, 22, 22];
+    const mx = Math.round(x + w / 2);
+    // målet: ankungarna och dragen
+    const mal = tn(L.ducks, 'Rädda {0} ankunge', 'Rädda {0} ankungar', L.ducks), mw = tw(mal, { bold: true }) + 16;
+    ctx.drawImage(duckling(Math.floor(V.t * 3) % 3, 0, a.jakt ? 'guld' : 'gul'), Math.round(mx - mw / 2), p.y);
+    text(ctx, mal, Math.round(mx - mw / 2) + 16, p.y + 3, { bold: true, color: K.ink });
+    text(ctx, `${t('Drag')}: ${L.drag}`, mx, p.y + 16, { align: 'center', color: K.brun2 });
+    text(ctx, t('Börja med:'), mx, p.y + 32, { align: 'center', bold: true, color: K.ink });
+    // tre rutor
+    const gap = 4, bw = Math.floor((p.w - 2 * gap) / 3), bh = 44, ty = p.y + 44;
+    ['bomb', 'regn', 'sikte'].forEach((k, i) => {
+      const tx = p.x + i * (bw + gap), on = !!a.val[k], pris = kostar(k);
+      button(ctx, tx, ty, bw, bh, '', () => {
+        if (gratis(k)) return;
+        if (on) { a.val[k] = 0; sfx('klick'); return; }
+        if (pris && save.coins < summa() + pris) { G.st8('pengar_racker_inte', { plats: 'fore' }); close(() => { G.dlg.show('shop', 'mynt'); G.dlg.queue.push(['fore', a]); }); return; }
+        a.val[k] = 1; sfx('klick');
+      }, { stil: on ? 'gul' : 'papper', sound: false });
+      ctx.drawImage(icon(BIKON[k]), tx + Math.round(bw / 2) - 6, ty + 5);
+      const nm = tw(t(BNAMN[k]), { bold: true }) <= bw - 4; text(ctx, nm ? t(BNAMN[k]) : fit(t(BNAMN[k]), bw - 4), tx + bw / 2, ty + 20, { align: 'center', bold: nm, color: K.ink });
+      if (gratis(k)) text(ctx, t('Gratis'), tx + bw / 2, ty + 31, { align: 'center', bold: true, color: K.gron2 });
+      else if (har(k)) text(ctx, '×' + save.boost[k], tx + bw / 2, ty + 31, { align: 'center', bold: true, color: K.brun2 });
+      else { const s = String(pris), sw = tw(s, { bold: true }) + 14, sx = Math.round(tx + (bw - sw) / 2); ctx.drawImage(icon('coin'), sx, ty + 28); text(ctx, s, sx + 14, ty + 31, { bold: true, color: save.coins >= pris ? K.brun2 : K.rod2 }); }
+      if (on) { ctx.fillStyle = K.gron2; ctx.fillRect(tx + bw - 9, ty + 5, 2, 2); ctx.fillRect(tx + bw - 8, ty + 6, 2, 2); ctx.fillRect(tx + bw - 6, ty + 4, 2, 2); ctx.fillRect(tx + bw - 5, ty + 3, 2, 2); ctx.fillRect(tx + bw - 4, ty + 2, 2, 2); }
+      G.targets['fore_' + k] = [tx, ty, bw, bh];
+    });
+    // mynten spelaren har, och vad valet kostar
+    const kost = summa(), cy0 = ty + bh + 6, cs = String(save.coins), ks = kost ? `  −${kost}` : '', cw = tw(cs + ks, { bold: true }) + 14, cx0 = Math.round(mx - cw / 2);
+    ctx.drawImage(icon('coin'), cx0, cy0 - 3); text(ctx, cs, cx0 + 14, cy0, { bold: true, color: K.ink });
+    if (ks) text(ctx, ks, cx0 + 14 + tw(cs, { bold: true }), cy0, { bold: true, color: K.rod2 });
+    // Spela
+    const valda = ['bomb', 'regn', 'sikte'].filter((k) => a.val[k]);
+    button(ctx, x + 12, y + h - 58, w - 24, 26, t('Spela'), () => {
+      const kopta = valda.filter((k) => kostar(k) > 0), k0 = kopta.reduce((s, k) => s + BOOST_MYNT[k], 0);
+      if (k0 > save.coins) return;
+      save.coins -= k0; for (const k of kopta) save.boost[k] = (save.boost[k] || 0) + 1;
+      if (k0) sfx('mynt');
+      persist();
+      for (const k of valda) if (!gratis(k)) G.st8('hjalpmedel_fore', { plats: k + (kopta.includes(k) ? '_mynt' : '') });
+      close(() => G.play(a.n, { direkt: true, jakt: a.jakt, gratis: a.gratis || [], arm: valda.filter((k) => !gratis(k)) }));
+    }, { stil: 'gron', pulse: true });
+    G.targets.foreSpela = [x + 12, y + h - 58, w - 24, 26];
+    // Visa inte igen
+    const av = !!save.foreAv, lab = fit(t('Visa inte igen'), w - 40), lw = tw(lab) + 14, lx = Math.round(mx - lw / 2), ly = y + h - 24;
+    ctx.fillStyle = K.brun; ctx.fillRect(lx, ly, 9, 9); ctx.fillStyle = K.cream; ctx.fillRect(lx + 1, ly + 1, 7, 7);
+    if (av) { ctx.fillStyle = K.gron2; ctx.fillRect(lx + 2, ly + 4, 2, 2); ctx.fillRect(lx + 3, ly + 5, 2, 2); ctx.fillRect(lx + 5, ly + 3, 2, 2); ctx.fillRect(lx + 6, ly + 2, 1, 2); }
+    text(ctx, lab, lx + 14, ly + 2, { color: K.brun2 });
+    hits.add(lx - 6, ly - 7, lw + 12, 22, () => { save.foreAv = !save.foreAv; persist(); sfx('klick'); });
+    G.targets.foreAv = [lx - 6, ly - 7, lw + 12, 22];
   };
 }

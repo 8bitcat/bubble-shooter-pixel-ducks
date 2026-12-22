@@ -16,9 +16,9 @@ import { APP_STORE_ID, BUNDLE, VERSION, WEB } from './conf.js';
 import { MORE_RESERV } from './more.js';
 import { bild, PAL } from './px.js';
 import { metaRutor } from './metarutor.js';
-import { KISTA_MAL, kistaVisat, kistaFull, kistaIkon, dagensOppen } from './meta.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaIkon, dagensOppen, BOOST_MYNT } from './meta.js';
 
-const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
+const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600;
 const ease = (k) => 1 - (1 - k) * (1 - k);
 // ett namn på högst två rader: delas vid mellanslag, bindestreck eller mellan stavelser (konsonant före vokal,
 // med bindestreck), så jämnt som möjligt. Får inget ställe plats kortas raderna med … (u9)
@@ -105,7 +105,7 @@ export function makeDialogs(G) {
       text(ctx, `${Math.min(have, it.kost)}/${it.kost}`, x + 58, gy + 23, { color: K.brun2 });
       if (have >= it.kost) text(ctx, fit(t('Redo att bygga!'), w - 66, { bold: true }), x + 58, gy + 35, { bold: true, color: K.gron2 });
     }
-    button(ctx, x + 12, by, w - 24, 28, a.n >= ANTAL ? t('Dammen') : t('Nästa bana'), () => close(() => { if (a.n >= ANTAL) G.goto('home'); else G.play(save.lvl); G.afterRound(); }), { stil: 'gron' });
+    button(ctx, x + 12, by, w - 24, 28, a.n >= ANTAL ? t('Dammen') : t('Nästa bana'), () => close(() => { if (a.n >= ANTAL) { G.goto('home'); G.afterRound(); } else { G.afterRound(); G.play(save.lvl); } }), { stil: 'gron' });
     button(ctx, x + 12, by + 32, w - 24, 22, t('Till dammen'), () => close(() => { G.goto('home'); G.afterRound(); }), { stil: 'tra', ikon: 'duck' });
     G.targets.dammen = [x + 12, by + 32, w - 24, 22];
   };
@@ -409,15 +409,17 @@ export function makeDialogs(G) {
   R.meny = (ctx) => {
     const rows = [toggle(t('Ljud'), LJUD.ljud, () => setLjud('ljud', !LJUD.ljud)), toggle(t('Musik'), LJUD.musik, () => setLjud('musik', !LJUD.musik))];
     if (G.notes.available()) rows.push(toggle(t('Påminnelser'), G.notes.on(), () => G.notes.set(!G.notes.on())));
+    if (save.lvl >= 6) rows.push(toggle(fit(t('Hjälpmedel före banan'), Math.min(170, V.W - 16) - 30 - tw(': ' + t(save.foreAv ? 'Av' : 'På'), { bold: true }), { bold: true }), !save.foreAv, () => { save.foreAv = !save.foreAv; persist(); }));   // s7
     rows.push([t('Språk'), () => G.dlg.swap('lang')], [t('Guide'), () => close(() => G.guide.replay())], [t('Fler spel från 8bitcat'), () => G.dlg.swap('more')]);
     if (APP_STORE_ID) rows.push([t('Betygsätt spelet'), () => { S8('betyg', 'knapp'); window.open(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`, '_blank'); }]);
     rows.push([t('Integritet'), () => window.open(WEB + 'privacy.html', '_blank')]);
     list(ctx, t('Meny'), rows, `v${VERSION}`);
   };
   function list(ctx, title, rows, foot) {
-    const rh = 26, w = Math.min(170, V.W - 16), h = 26 + rows.length * rh + (foot ? 10 : 0), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    // raderna krymper till 24 när de inte får plats (iPhone SE med många rader)
+    const rh = Math.max(24, Math.min(26, Math.floor((V.H - V.safeT - V.safeB - 52 - (foot ? 10 : 0)) / rows.length))), w = Math.min(170, V.W - 16), h = 26 + rows.length * rh + (foot ? 10 : 0), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, title, () => close());
-    rows.forEach(([lab, f, stil], i) => button(ctx, p.x, p.y + 2 + i * rh, p.w, 22, lab, f, { stil: stil || 'papper' }));
+    rows.forEach(([lab, f, stil], i) => { button(ctx, p.x, p.y + 2 + i * rh, p.w, 22, lab, f, { stil: stil || 'papper' }); G.targets['rad' + i] = [p.x, p.y + 2 + i * rh, p.w, 22]; });
     if (foot) text(ctx, foot, x + w / 2, y + h - 12, { align: 'center', color: K.papper4 });
   }
   R.lang = (ctx) => {

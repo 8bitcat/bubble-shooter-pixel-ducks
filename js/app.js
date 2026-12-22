@@ -71,15 +71,20 @@ const G = {
     n = Math.min(n, ANTAL);
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
     // s6: veckans ankjakt (o.jakt); «Försök igen» på samma bana behåller jakten
+    // s7: rutan före banan (från bana 6, efter guiden); den startar sedan banan med o.direkt och spelarens val
+    if (!o.direkt && n >= 6 && save.guide.klar && !save.foreAv) {
+      G.dlg.show('fore', { n, jakt: !!(o.jakt || (G.jaktAktiv && save.jakt?.n === n)), gratis: serieGava() });
+      return;
+    }
     if (o.jakt) G.jaktAktiv = true; else if (!(G.jaktAktiv && save.jakt?.n === n)) G.jaktAktiv = false;
     if (G.jaktAktiv) st8('ankjakt_start', { plats: 'v' + save.jakt.v });
     st8('bana_start', { plats: 'bana' + n });
     if (dagensOppen()?.n === n) st8('dagens_bana_start', { plats: 'bana' + n });
     // s3: vinstserien ger gratis hjälpmedel i slungan (läggs i save.boost och sedan i slungan av armera() i meta.js)
-    const gratis = o.direkt ? [] : serieGava();
+    const gratis = o.direkt ? (o.gratis || []) : serieGava();
     for (const k of gratis) save.boost[k] = (save.boost[k] || 0) + 1;
     if (gratis.length) { persist(); st8('vinstserie_gava', { plats: 'serie' + save.serie }); }
-    G.arm = [...(o.arm || []), ...gratis]; G.armGratis = gratis.slice();
+    G.arm = [...gratis, ...(o.arm || [])]; G.armGratis = gratis.slice();
     G.goto('play', n);
   },
   win(S) {
