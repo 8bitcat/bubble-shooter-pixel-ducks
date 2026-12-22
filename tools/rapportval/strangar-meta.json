@@ -587,5 +587,21 @@
   "cs": "Pomůcky před úrovní",
   "tr": "Bölümden önce yardım",
   "id": "Bantuan sebelum level"
+ },
+ "Fjädrarna räcker till {0}. Tryck på Bygg vid dammen.": {
+  "en": "You have enough feathers for {0}. Tap Build at the pond.",
+  "de": "Die Federn reichen für {0}. Tippe am Teich auf Bauen.",
+  "fr": "Tu as assez de plumes pour {0}. Touche Bâtir à la mare.",
+  "es": "Tienes plumas para {0}. Toca Crear en el estanque.",
+  "it": "Hai piume per {0}. Tocca Crea allo stagno.",
+  "pt": "Você tem penas para {0}. Toque em Criar no lago.",
+  "nl": "Je hebt genoeg veren voor {0}. Tik op Bouw bij de vijver.",
+  "da": "Fjerene rækker til {0}. Tryk på Byg ved dammen.",
+  "nb": "Fjærene holder til {0}. Trykk på Bygg ved dammen.",
+  "fi": "Höyheniä riittää: {0}. Napauta Rakenna lammella.",
+  "pl": "Masz dość piór na {0}. Dotknij Buduj przy stawie.",
+  "cs": "Peří stačí na {0}. Klepni na Stavět u rybníka.",
+  "tr": "{0} için tüy yeterli. Göletteki İnşa Et’e dokun.",
+  "id": "Bulu cukup untuk {0}. Ketuk Bangun di kolam."
  }
 }

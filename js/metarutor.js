@@ -2,6 +2,7 @@
 import { V, K, panel, button, bar, text, tw, para, paraH, fit } from './ui.js';
 import { icon, duckling } from './gfx.js';
 import { VIK, level } from './levels.js';
+import { arVinter, vinterBana, banaTitel } from './vinter.js';
 import { hits, reddot } from './ui.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
@@ -145,13 +146,13 @@ export function metaRutor(G, D, R, close) {
   R.fore = (ctx) => {
     const a = D.arg || (D.arg = {});
     if (!a.val) { a.val = {}; for (const k of a.gratis || []) a.val[k] = 1; }
-    const L = a.L || (a.L = level(a.n));
+    const L = a.L || (a.L = arVinter(a.n) ? vinterBana(a.n) : level(a.n));   // s8: vinterbanorna har egen generator
     const gratis = (k) => (a.gratis || []).includes(k), har = (k) => (save.boost[k] || 0) > 0;
     const kostar = (k) => (gratis(k) || har(k) ? 0 : BOOST_MYNT[k]);
     const summa = () => Object.keys(a.val).filter((k) => a.val[k]).reduce((s, k) => s + kostar(k), 0);
     const w = Math.min(176, V.W - 12), h = 178, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const tillbaka = () => close(() => { if (G.sceneName === 'play') G.goto('home'); });
-    const p = panel(ctx, x, y, w, h, a.jakt ? t('Veckans ankjakt') : t('Bana {0}', a.n), tillbaka);
+    const p = panel(ctx, x, y, w, h, a.jakt ? t('Veckans ankjakt') : banaTitel(a.n), tillbaka);
     G.targets.foreX = [Math.round(x + w) - 22, Math.round(y) - 8, 22, 22];
     const mx = Math.round(x + w / 2);
     // målet: ankungarna och dragen

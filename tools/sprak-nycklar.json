@@ -93,6 +93,9 @@
   "k": "Av"
  },
  {
+  "k": "av {0}"
+ },
+ {
   "k": "Bana {0}"
  },
  {
@@ -106,6 +109,9 @@
  },
  {
   "k": "Banor"
+ },
+ {
+  "k": "Belöning"
  },
  {
   "k": "Betygsätt spelet"
@@ -162,9 +168,6 @@
   "k": "Dammen"
  },
  {
-  "k": "Dammen är klar! Fler saker kommer snart."
- },
- {
   "k": "Dammkungen"
  },
  {
@@ -184,6 +187,9 @@
  },
  {
   "k": "Du har {0} mynt"
+ },
+ {
+  "k": "Du klarade alla tio vinterbanor. Snögubben står nu i dammen."
  },
  {
   "k": "en gång per dag"
@@ -279,6 +285,9 @@
   "k": "Klara bana {0} först"
  },
  {
+  "k": "Klara vinterbana {0} först"
+ },
+ {
   "k": "Kliv-stenarna"
  },
  {
@@ -339,6 +348,9 @@
   "k": "Nu har du 8 hjärtan och de fylls på dubbelt så fort."
  },
  {
+  "k": "Ny strand vid bana {0}"
+ },
+ {
   "k": "Nya ankungar sitter fast i bubblorna. Kan du rädda dem?"
  },
  {
@@ -352,6 +364,9 @@
  },
  {
   "k": "Nästa hjärta om {0}"
+ },
+ {
+  "k": "Nästa vinterbana"
  },
  {
   "k": "Nästa: {0}"
@@ -424,7 +439,13 @@
   "k": "Släpp för att skjuta. Tre i samma färg spricker – och ankungen blir fri!"
  },
  {
+  "k": "Snögubben"
+ },
+ {
   "k": "Spela"
+ },
+ {
+  "k": "Spela vinterbana {0}"
  },
  {
   "k": "Språk"
@@ -460,6 +481,9 @@
   "k": "Till dammen"
  },
  {
+  "k": "Tio vinterbanor till mitten av januari. Klara alla så får du en snögubbe i dammen."
+ },
+ {
   "k": "Tips: skjut mot kanten så studsar bubblan bakom de andra."
  },
  {
@@ -473,6 +497,15 @@
  },
  {
   "k": "Vassviken"
+ },
+ {
+  "k": "Vinter {0}"
+ },
+ {
+  "k": "Vinterbana {0} klar!"
+ },
+ {
+  "k": "Vinterdammen"
  },
  {
   "k": "Visar hela banan och var bubblan fastnar, i fem skott."

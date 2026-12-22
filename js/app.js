@@ -19,6 +19,7 @@ import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
 import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas, ritaJakt } from './meta.js';
+import { arVinter } from './vinter.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
 const canvas = document.getElementById('game');
@@ -68,7 +69,7 @@ const G = {
   },
   // starta en bana: kräver ett hjärta (hjärtat dras först om banan förloras)
   play(n = save.lvl, o = {}) {
-    n = Math.min(n, ANTAL);
+    n = arVinter(n) ? n : Math.min(n, ANTAL);   // s8: vinterbanorna 1001–1010
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
     // s6: veckans ankjakt (o.jakt); «Försök igen» på samma bana behåller jakten
     // s7: rutan före banan (från bana 6, efter guiden); den startar sedan banan med o.direkt och spelarens val
@@ -99,7 +100,7 @@ const G = {
     else {
       kistaStjarnor(stars - (save.stars[n] || 0));   // s1: bara nya stjärnor fyller kistan
       save.stars[n] = Math.max(save.stars[n] || 0, stars);
-      if (n >= save.lvl) save.lvl = Math.min(ANTAL, n + 1);
+      if (n >= save.lvl && n <= ANTAL) save.lvl = Math.min(ANTAL, n + 1);
     }
     save.serie = (save.serie || 0) + 1;   // s3
     save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed - (jakt ? 1 : 0);
