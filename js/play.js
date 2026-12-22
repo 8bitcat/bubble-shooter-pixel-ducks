@@ -2,18 +2,62 @@
 // dammremsan nertill dit de räddade ankungarna flaxar. Logiken ligger i grid.js; här är ritning, inmatning och känsla.
 import { V, K, hits, iconButton, text, tw, counter, plank, fit } from './ui.js';
 import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
-import { css, PAL, hash } from './px.js';
+import { css, PAL, hash, Pix } from './px.js';
 import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
-import { level, VIK } from './levels.js';
+import { level, VIK, malKvar, TAK_RADER } from './levels.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
 import { t, tn } from './i18n.js';
 
 const DEG = Math.PI / 180, SPEED = 470;
+// ---------- fjäderbubblan och målens ikoner (s9), ritade här i Drömgården-stilen ----------
+const BILD = new Map(), CREAM = 0xfff8ec;
+const lagra = (key, f) => { let c = BILD.get(key); if (!c) { c = f(); BILD.set(key, c); } return c; };
+const klot = (P, ramp, rad = 6.6) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = x - 7.5, dy = y - 7.5; if (Math.hypot(dx, dy) > rad) continue; const s = (dx * 0.55 + dy * 0.8) / rad; P.px(x, y, ramp[s < -0.5 ? 0 : s < 0.15 ? 1 : s < 0.62 ? 2 : 3]); } };
+// fjädern som ligger snett över fjäderbubblan: gräddvit fana med ljuset från vänster, brun penna och egen kontur
+const fjader16 = () => lagra('fjader16', () => {
+  const P = Pix(16, 16), x0 = 4, y0 = 12, ux = 7, uy = -9, len = Math.hypot(ux, uy);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const ax = x - x0, ay = y - y0, al = (ax * ux + ay * uy) / len, pe = (ax * -uy + ay * ux) / len;
+    if (al < 1.5 || al > len - 0.3) continue;
+    const w = 2.4 * Math.pow(Math.sin(Math.PI * (al - 1.5) / (len - 1.2)), 0.7);
+    if (Math.abs(pe) <= w) P.px(x, y, pe < -0.6 ? PAL.vitt[0] : pe < 0.9 ? PAL.vitt[1] : PAL.vitt[2]);
+  }
+  P.linje(3, 13, 10, 4, PAL.jord[2]); P.px(3, 13, PAL.jord[3]); P.px(6, 8, 0x7ec4d8); P.px(7, 7, 0x7ec4d8);
+  P.kontur(); return P.canvas();
+});
+export const fjBubbla = (c, is = 0) => lagra(`fjb:${c}:${is}`, () => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 16; const x = cv.getContext('2d');
+  x.drawImage(bubble('b', c, is), 0, 0); x.drawImage(fjader16(), 0, 0); return cv;
+});
+// takets ikon (målet «rensa de översta raderna»): en bjälke med fem små bubblor under
+export const takIkon = () => lagra('ikon:tak', () => {
+  const P = Pix(12, 12), T = PAL.tra; P.rect(0, 0, 12, 3, T[1]); P.rect(0, 0, 12, 1, T[0]); P.rect(0, 2, 12, 1, T[3]);
+  for (const [bx, by, c] of [[1.5, 5.5, 0], [5.5, 5.5, 2], [9.5, 5.5, 1], [3.5, 9, 3], [7.5, 9, 4]]) {
+    const ramp = RAMP[c];
+    for (let y = 3; y < 12; y++) for (let x = 0; x < 12; x++) { const dx = x - bx, dy = y - by; if (Math.hypot(dx, dy) > 1.95) continue; P.px(x, y, ramp[dx + dy < -1 ? 0 : dx + dy < 1 ? 1 : 2]); }
+  }
+  P.kontur(); return P.canvas();
+});
+// bilden för en cell i taket
+const cellBild = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c, v.is) : bubble('b', v.c, v.is)) : bubble(v.k, 0, 0));
+
 export function makePlay(G, n) {
-  const L = level(n), g = clone(L.grid);
-  const S = { n, L, g, left: L.drag, total: L.ducks, freed: 0, shots: 0, over: false, scroll: 0, scrollV: 0, extra: 0, used: { bomb: 0, regn: 0, sikte: 0 } };
+  // en bana som spelaren redan har klarat spelas alltid som förut, med ankmålet (s9)
+  const L = level(n, { utanMal: !!save.stars[n] }), g = clone(L.grid);
+  const S = { n, L, g, left: L.drag, total: L.ducks, freed: 0, shots: 0, over: false, scroll: 0, scrollV: 0, extra: 0, used: { bomb: 0, regn: 0, sikte: 0 }, mal: L.mal };
+  // målet: ankungarna (räknas när de landat), fjäderbubblorna (när fjädern flugit upp till räknaren) eller taket
+  const fjStart = count(g, (v) => v.fj), klart = () => (L.mal === 'ankor' ? S.freed >= S.total : malKvar(L, g) === 0);
+  let fjTog = 0;
+  S.malKvar = () => (L.mal === 'ankor' ? S.total - S.freed : malKvar(L, g));
+  // raden i «Slut på drag!»: bild + text om vad som är kvar av målet
+  S.malRad = () => {
+    const k = S.malKvar();
+    if (L.mal === 'fjader') return { bild: fjBubbla(1), text: tn(k, '{0} fjäderbubbla kvar', '{0} fjäderbubblor kvar') };
+    if (L.mal === 'tak') return { bild: takIkon(), text: tn(k, '{0} bubbla kvar i taket', '{0} bubblor kvar i taket') };
+    return { bild: bubble('duck'), text: tn(k, '{0} ankunge kvar', '{0} ankungar kvar') };
+  };
   const first = (L.first || []).slice();
   const pal = () => { const c = colorsLeft(g); return c.length ? c : (L.palette || [0, 1, 2, 3].slice(0, L.colors)); };
   const ny = () => (first.length ? first.shift() : pal()[Math.floor(Math.random() * pal().length)]);
@@ -70,7 +114,7 @@ export function makePlay(G, n) {
     if (b.k === 'bomb') { sfx('bomb'); shake = 0.35; flashT = 0.033; }   // blixten: två bildrutor i 60 Hz
     const ly = lay();
     const at = (p) => toScreen(ly, cx(p.r, p.c), cy(p.r));
-    const vis = (v) => (v.k === 'b' ? bubble('b', v.c, 0) : bubble(v.k, 0, 0));
+    const vis = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c) : bubble('b', v.c, 0)) : bubble(v.k, 0, 0));
     if (!res.popped.length && !res.freed.length && b.k === 'b') sfx('fast');
     if (b.k !== 'bomb' && get(g, r, c)) {
       const [ex, ey] = b.tr.end || [cx(r, c), cy(r)];
@@ -102,7 +146,7 @@ export function makePlay(G, n) {
         for (let j = 0; j < 5; j++) { const a = -Math.PI * (0.15 + 0.7 * hash(q.r, j, 8)); seeds.push({ x0, y0, x1: x0 + Math.cos(a) * 26, y1: y0 + Math.sin(a) * 22, t: -del[q.i] - 0.03 * j, h: hash(q.c, j, 9) }); }
       }
     }
-    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : p.v.k === 'bomb' ? PAL.gul[1] : p.v.k === 'mask' ? 0xf0e4cc : p.v.k === 'aska' ? PAL.skiffer[1] : PAL.sten[1], i, n: boom ? 9 : 6, sp: boom ? 85 : 55 }); });
+    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : p.v.k === 'bomb' ? PAL.gul[1] : p.v.k === 'mask' ? 0xf0e4cc : p.v.k === 'aska' ? PAL.skiffer[1] : PAL.sten[1], i, n: boom ? 9 : 6, sp: boom ? 85 : 55, fj: p.v.fj }); });
     if (boom) {   // ring som växer, sot och gnistor
       const [x, y] = at({ r, c });
       fx.ring(x, y, 4, 34, 0.3, 0xfff8ec, 2); fx.ring(x, y, 2, 20, 0.22, PAL.gul[0], 1);
@@ -112,7 +156,7 @@ export function makePlay(G, n) {
     const fc = (v) => (v.k === 'b' ? RAMP[v.c][1] : v.k === 'mask' ? 0xf0e4cc : v.k === 'aska' ? PAL.skiffer[1] : PAL.sten[1]);
     const mx = res.fell.reduce((a, p) => a + cx(p.r, p.c), 0) / (res.fell.length || 1);
     let topY = Infinity;
-    res.fell.forEach((p, i) => { const [x, y] = at(p); topY = Math.min(topY, y); falls.push({ x, y, im: vis(p.v), c: fc(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 110 + (cx(p.r, p.c) - mx) * 1.2, vy: -25 - hash(p.r, p.c, 2) * 55, t: -0.06 - i * 0.008, i }); });
+    res.fell.forEach((p, i) => { const [x, y] = at(p); topY = Math.min(topY, y); falls.push({ x, y, im: vis(p.v), c: fc(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 110 + (cx(p.r, p.c) - mx) * 1.2, vy: -25 - hash(p.r, p.c, 2) * 55, t: -0.06 - i * 0.008, i, fj: p.v.fj }); });
     if (res.fell.length) G.guide?.event('fall');
     res.thawed.forEach((p) => { const [x, y] = at(p); fx.burst(x, y, 0xe8f8ff, 5, 40); sfx('is'); });
     if (res.chain) sfx('aska');
@@ -151,11 +195,26 @@ export function makePlay(G, n) {
   const pond = [];   // ankungar som landat i remsan nertill (simmar en stund)
   function check() {
     if (S.over) return;
-    if (S.freed >= S.total) { S.over = true; later(0.5, () => G.win(S)); return; }
+    if (klart()) { S.over = true; later(0.5, () => G.win(S)); return; }
     if (S.left <= 0 && !ball) { S.over = true; sfx('forlust'); later(0.3, () => G.lose(S)); }
   }
   // «Rädda banan» eller +5 drag för mynt: spelet fortsätter
   S.more = (k = 5) => { S.left += k; S.extra += k; S.over = false; fixColors(); };
+
+  // fjädern ur en fjäderbubbla flyger upp till räknaren, och talet går ner när den kommer fram
+  function fjaderFlyger(x, y) {
+    fx.fly({ ikon: 'feather', from: [x, y], to: () => [V.W - 80, V.safeT + 11], dur: 0.55, arc: 18, onArrive: () => { fjTog++; bump = 0.25; sfx('fjader'); } });
+  }
+  // första gången ett nytt mål dyker upp: en ruta som säger vad det går ut på (bild = canvas 16×16)
+  if (save.guide.klar) {
+    const TIPS = {
+      mal_tak: ['Nytt mål: taket', 'Spräck bubblorna i de 3 översta raderna. Allt som hänger under faller då också.', takIkon],
+      mal_fjader: ['Nytt mål: fjädrar', 'Spräck bubblorna med en fjäder i. De spricker som vanliga bubblor i sin färg.', () => fjBubbla(1)],
+    };
+    const nya = [L.mal !== 'ankor' && 'mal_' + L.mal].filter((id) => id && !save.tips[id]);
+    for (const id of nya) { save.tips[id] = 1; const [ti, tx, im] = TIPS[id]; later(0, () => G.dlg.show('tip', { title: t(ti), text: t(tx), bild: im() })); }
+    if (nya.length) persist();
+  }
 
   // ---------- hjälpmedlen ----------
   function boost(k) {
@@ -200,6 +259,9 @@ export function makePlay(G, n) {
     // bubblorna
     const clipY = ly.top - 6;   // bubblorna syns aldrig bakom HUD:en
     ctx.save(); ctx.beginPath(); ctx.rect(ly.bx, clipY, BW, ly.sy - 6 - clipY); ctx.clip();
+    // målet «rensa taket» (s9): de översta raderna är ljusare, och en gul streckad linje ovanpå bubblorna visar gränsen
+    const takY = L.mal === 'tak' ? Math.round(toScreen(ly, 0, 0)[1] + cy(TAK_RADER - 1) + R - 1) : null;
+    if (takY != null) { ctx.fillStyle = 'rgba(255,240,160,0.18)'; ctx.fillRect(ly.bx, takY - cy(TAK_RADER - 1) - R, BW, cy(TAK_RADER - 1) + R + 1); }
     const wob = (r, c) => (Math.sin(V.t * 2 + r * 0.7 + c) > 0.97 ? 1 : 0);
     for (const [k, nd] of nud) { nd.t += dt; if (nd.t >= nd.dur) nud.delete(k); }
     each(g, (v, r, c) => {
@@ -207,7 +269,7 @@ export function makePlay(G, n) {
       const nd = nud.get(r * 64 + c);
       if (nd?.glide) { const k = Math.max(0, nd.t / nd.dur); x += nd.ox * (1 - k); y += nd.oy * (1 - k); }
       else if (nd && nd.t > 0) { const a = Math.sin((nd.t / nd.dur) * Math.PI); x += Math.round(nd.dx * a); y += Math.round(nd.dy * a); }
-      const im = v.k === 'b' ? bubble('b', v.c, v.is) : bubble(v.k, 0, 0);
+      const im = cellBild(v);
       const wave = intro && v.k === 'duck' && Math.floor(intro.t * 6 + c) % 2, X = Math.round(x - 8), Y = Math.round(y - 8 + (v.k === 'duck' ? wob(r, c) : 0));
       ctx.drawImage(im, X, Y);
       if (wave) {   // vingen uppe: tre bildpunkter som vinkar ovanför ryggen
@@ -215,6 +277,7 @@ export function makePlay(G, n) {
         ctx.fillStyle = css(PAL.gul[1]); ctx.fillRect(X + 6, Y + 8, 1, 1); ctx.fillStyle = css(0xb8862c); ctx.fillRect(X + 3, Y + 5, 1, 1);
       }
     });
+    if (takY != null) for (let x = ly.bx + 2; x < ly.bx + BW - 2; x += 7) { ctx.fillStyle = K.ink; ctx.fillRect(x, takY + 1, 4, 1); ctx.fillStyle = css(PAL.gul[1]); ctx.fillRect(x, takY, 4, 1); }
     // ankungar i glas som väntar på att grannen ska spricka
     for (let i = glass.length - 1; i >= 0; i--) {
       const q = glass[i]; q.t += dt;
@@ -226,7 +289,7 @@ export function makePlay(G, n) {
     for (let i = pops.length - 1; i >= 0; i--) {
       const p = pops[i]; p.t += dt;
       if (p.t < 0) { if (p.im) ctx.drawImage(p.im, p.x - 8, p.y - 8); continue; }
-      if (!p.done) { p.done = 1; sfx('pop', p.i); fx.burst(p.x, p.y, p.c, p.n || 6, p.sp || 55); }
+      if (!p.done) { p.done = 1; sfx('pop', p.i); fx.burst(p.x, p.y, p.c, p.n || 6, p.sp || 55); if (p.fj) fjaderFlyger(p.x, p.y); }
       if (p.t < 0.08 && p.im) { ctx.drawImage(p.im, p.x - 9, p.y - 9, 18, 18); continue; }
       pops.splice(i, 1);
     }
@@ -240,7 +303,7 @@ export function makePlay(G, n) {
         if (f.x < ly.bx + 8) { f.x = ly.bx + 8; f.vx = Math.abs(f.vx) * 0.5; } else if (f.x > ly.bx + BW - 8) { f.x = ly.bx + BW - 8; f.vx = -Math.abs(f.vx) * 0.5; }
       }
       if (f.y >= grass - 7) {
-        falls.splice(i, 1); fx.burst(f.x, grass - 4, f.c, 5, 45); fx.burst(f.x, grass - 3, 0xfff8ec, 2, 30);
+        falls.splice(i, 1); fx.burst(f.x, grass - 4, f.c, 5, 45); fx.burst(f.x, grass - 3, 0xfff8ec, 2, 30); if (f.fj) fjaderFlyger(f.x, grass - 6);
         if (fallPops++ < 2) sfx('pop', 4 + (f.i % 8));
         continue;
       }
@@ -354,12 +417,13 @@ export function makePlay(G, n) {
     // HUD: paus, banan, ankorna kvar och dragen
     hud(ctx, ly, dt);
     if (intro && intro.t > 0.1) {
-      const s0 = tn(S.total, 'Rädda {0} ankunge', 'Rädda {0} ankungar', S.total), w = Math.min(V.W - 12, tw(s0, { bold: true }) + 34), x = Math.round((V.W - w) / 2);
+      const s1 = L.mal === 'tak' ? t('Rensa de {0} översta raderna', TAK_RADER) : L.mal === 'fjader' ? tn(L.malAntal, 'Spräck {0} fjäderbubbla', 'Spräck {0} fjäderbubblor', L.malAntal) : tn(S.total, 'Rädda {0} ankunge', 'Rädda {0} ankungar', S.total);
+      const bold = tw(s1, { bold: true }) <= V.W - 46, s0 = bold ? s1 : fit(s1, V.W - 46), w = Math.min(V.W - 12, tw(s0, { bold }) + 34), x = Math.round((V.W - w) / 2);   // lång text: vanlig stil
       const low = ly.top + cy(Math.max(0, lowestRow(g))) - Math.round(S.scroll) + 18, y = Math.round(Math.max(ly.top + 30, Math.min(ly.sy - 70, low)));
       const k = Math.min(1, (intro.t - 0.1) / 0.15), out = Math.max(0, (intro.t - (intro.dur - 0.2)) / 0.2);
       ctx.globalAlpha = Math.min(k, 1 - out); plank(ctx, x, y + Math.round((1 - k) * 6), w, 20);
-      ctx.drawImage(icon('duck'), x + 7, y + 4 + Math.round((1 - k) * 6));
-      text(ctx, s0, x + 23, y + 7 + Math.round((1 - k) * 6), { bold: true, color: K.cream, shadow: K.ink }); ctx.globalAlpha = 1;
+      ctx.drawImage(L.mal === 'tak' ? takIkon() : icon(L.mal === 'fjader' ? 'feather' : 'duck'), x + 7, y + 4 + Math.round((1 - k) * 6));
+      text(ctx, s0, x + 23, y + 7 + Math.round((1 - k) * 6), { bold, color: K.cream, shadow: K.ink }); ctx.globalAlpha = 1;
     }
     if (flashT > 0) { ctx.fillStyle = 'rgba(255,248,236,0.85)'; ctx.fillRect(0, 0, V.W, V.H); flashT -= dt; }
     // tips om spelaren står still länge (K14: dolda gester)
@@ -374,9 +438,19 @@ export function makePlay(G, n) {
     text(ctx, vik, 36, y + 15, { color: K.cream, outline: K.ink });
     // ankor kvar
     if (bump > 0) bump -= dt;
-    const kvar = Math.max(0, S.total - landed), ax = V.W - 86;   // går ner när ankungen landar i remsan (a3)
-    counter(ctx, ax, y + 1, 'duck', `${kvar}`, null, { minW: 30, bump: bump > 0 ? -1 : 0 });
-    text(ctx, t('Ankor'), ax + 15, y + 18, { align: 'center', color: K.cream, outline: K.ink });
+    const ax = V.W - 86;
+    if (L.mal === 'ankor') {
+      const kvar = Math.max(0, S.total - landed);   // går ner när ankungen landar i remsan (a3)
+      counter(ctx, ax, y + 1, 'duck', `${kvar}`, null, { minW: 30, bump: bump > 0 ? -1 : 0 });
+      text(ctx, t('Ankor'), ax + 15, y + 18, { align: 'center', color: K.cream, outline: K.ink });
+    } else {
+      // målet (s9): fjäderbubblorna går ner när fjädern flugit upp hit, taket när bubblorna i de översta raderna är borta
+      const kvar = L.mal === 'fjader' ? Math.max(0, fjStart - fjTog) : malKvar(L, g);
+      counter(ctx, ax, y + 1, L.mal === 'fjader' ? 'feather' : 'duck', `${kvar}`, null, { minW: 30, bump: bump > 0 ? -1 : 0 });
+      if (L.mal === 'tak') { ctx.fillStyle = K.brun; ctx.fillRect(ax, y + 2, 13, 13); ctx.drawImage(takIkon(), ax, y + 3 + (bump > 0 ? -1 : 0)); }
+      text(ctx, t(L.mal === 'fjader' ? 'Fjädrar' : 'Taket'), ax + 15, y + 18, { align: 'center', color: K.cream, outline: K.ink });
+    }
+    G.targets.mal = [ax, y, 40, 30];
     // dragen (röda och pulserande de sista tre)
     const low = S.left <= 3, dx = V.W - 46, s = String(Math.max(0, S.left));
     ctx.fillStyle = K.ink; ctx.fillRect(dx, y, 40, 18); ctx.fillStyle = low ? (Math.sin(V.t * 10) > 0 ? K.rod : K.rod2) : K.brun; ctx.fillRect(dx + 1, y + 1, 38, 16);
@@ -388,11 +462,11 @@ export function makePlay(G, n) {
   // ---------- inmatning ----------
   return {
     S, draw,
-    down(x, y) { if (intro) { endIntro(); return; } const ly = lay(); if (ball || S.over || S.left <= 0 || S.freed >= S.total || y > ly.sy - 4) return; aim = { a: angleTo(ly, x, y) }; },
+    down(x, y) { if (intro) { endIntro(); return; } const ly = lay(); if (ball || S.over || S.left <= 0 || klart() || y > ly.sy - 4) return; aim = { a: angleTo(ly, x, y) }; },
     move(x, y) { if (!aim) return; const ly = lay(); aim.a = angleTo(ly, x, y); G.guide?.event('sikta'); },
     up(x, y) { if (!aim) return; const ly = lay(); if (y == null || y > ly.sy - 4) { aim = null; return; } aim.a = angleTo(ly, x, y); const a = aim.a; aim = null; fire(a); },
     cancel() { aim = null; },
-    info: () => ({ intro: !!intro, left: S.left, freed: S.freed, total: S.total, cur, nxt, special, sikte, ball: !!ball, shooter: (() => { const ly = lay(); return [ly.sx, ly.sy]; })() }),
+    info: () => ({ intro: !!intro, left: S.left, freed: S.freed, total: S.total, mal: L.mal, malKvar: S.malKvar(), fjTog, cur, nxt, special, sikte, ball: !!ball, shooter: (() => { const ly = lay(); return [ly.sx, ly.sy]; })() }),
     // proven: skjut i en vinkel (grader)
     testShoot(deg) { if (!ball && !S.over) fire(deg * DEG); },
     ducksLeft: () => count(g, (v) => v.k === 'duck'),

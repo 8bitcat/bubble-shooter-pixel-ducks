@@ -1,6 +1,7 @@
 // Bubbeltaket: ett hexrutnät där varannan rad är förskjuten en halv bubbla åt höger och har en plats mindre.
 // Ren logik utan ritning, så att samma kod används av spelet och av bangeneratorns provspelare (tools/banor.mjs).
-//   cell = { k: 'b' bubbla | 'duck' ankunge | 'sten' | 'mask' maskros | 'aska' åskbubbla, c: färg 0–5, is: 1 = frusen }
+//   cell = { k: 'b' bubbla | 'duck' ankunge | 'sten' | 'mask' maskros | 'aska' åskbubbla, c: färg 0–5,
+//            is: 1 = frusen, fj: 1 = fjäderbubbla (spricker som en vanlig bubbla i sin färg, räknas för banmålet) }
 export const COLS = 10, D = 16, R = 8, RH = 14, BW = COLS * D;
 export const cols = (r) => (r & 1 ? COLS - 1 : COLS);
 export const cx = (r, c) => R + c * D + (r & 1 ? R : 0);

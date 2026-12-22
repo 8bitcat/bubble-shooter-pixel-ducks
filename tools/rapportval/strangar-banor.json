@@ -1,0 +1,319 @@
+{
+ "Rensa de {0} översta raderna": {
+  "_anvands": "t('Rensa de {0} översta raderna', 3) i js/play.js: skylten i banans början (a15) när målet är taket (s9). Ryms i vanlig stil på 149 bildpunkter.",
+  "en": "Clear the top {0} rows",
+  "de": "Leere die {0} oberen Reihen",
+  "fr": "Vide les {0} rangées du haut",
+  "es": "Limpia las {0} filas de arriba",
+  "it": "Libera le {0} file in alto",
+  "pt": "Limpe as {0} fileiras de cima",
+  "nl": "Maak de {0} bovenste rijen leeg",
+  "da": "Ryd de {0} øverste rækker",
+  "nb": "Rydd de {0} øverste radene",
+  "fi": "Tyhjennä {0} ylintä riviä",
+  "pl": "Wyczyść {0} górne rzędy",
+  "cs": "Vyčisti {0} horní řady",
+  "tr": "En üstteki {0} sırayı temizle",
+  "id": "Bersihkan {0} baris teratas"
+ },
+ "Spräck {0} fjäderbubblor": {
+  "_plural_sv": {
+   "one": "Spräck {0} fjäderbubbla",
+   "other": "Spräck {0} fjäderbubblor"
+  },
+  "_anvands": "tn(L.malAntal, 'Spräck {0} fjäderbubbla', 'Spräck {0} fjäderbubblor', L.malAntal) i js/play.js: skylten i banans början när målet är fjädrar (s9). Pluralpost i sprak-nycklar.json.",
+  "en": {
+   "one": "Pop {0} feather bubble",
+   "other": "Pop {0} feather bubbles"
+  },
+  "de": {
+   "one": "Lass {0} Federblase platzen",
+   "other": "Lass {0} Federblasen platzen"
+  },
+  "fr": {
+   "one": "Éclate {0} bulle à plume",
+   "other": "Éclate {0} bulles à plume"
+  },
+  "es": {
+   "one": "Explota {0} burbuja con pluma",
+   "other": "Explota {0} burbujas con pluma"
+  },
+  "it": {
+   "one": "Fai scoppiare {0} bolla piuma",
+   "other": "Fai scoppiare {0} bolle piuma"
+  },
+  "pt": {
+   "one": "Estoure {0} bolha com pena",
+   "other": "Estoure {0} bolhas com pena"
+  },
+  "nl": {
+   "one": "Laat {0} veerbel knappen",
+   "other": "Laat {0} veerbellen knappen"
+  },
+  "da": {
+   "one": "Spræng {0} fjerboble",
+   "other": "Spræng {0} fjerbobler"
+  },
+  "nb": {
+   "one": "Sprekk {0} fjærboble",
+   "other": "Sprekk {0} fjærbobler"
+  },
+  "fi": {
+   "one": "Puhkaise {0} höyhenkupla",
+   "other": "Puhkaise {0} höyhenkuplaa"
+  },
+  "pl": {
+   "one": "Rozbij {0} bańkę z piórkiem",
+   "few": "Rozbij {0} bańki z piórkiem",
+   "many": "Rozbij {0} baniek z piórkiem",
+   "other": "Rozbij {0} bańki z piórkiem"
+  },
+  "cs": {
+   "one": "Rozbij {0} bublinu s pírkem",
+   "few": "Rozbij {0} bubliny s pírkem",
+   "many": "Rozbij {0} bubliny s pírkem",
+   "other": "Rozbij {0} bublin s pírkem"
+  },
+  "tr": {
+   "one": "{0} tüylü balonu patlat",
+   "other": "{0} tüylü balonu patlat"
+  },
+  "id": {
+   "other": "Pecahkan {0} gelembung bulu"
+  }
+ },
+ "{0} fjäderbubblor kvar": {
+  "_plural_sv": {
+   "one": "{0} fjäderbubbla kvar",
+   "other": "{0} fjäderbubblor kvar"
+  },
+  "_anvands": "S.malRad() i js/play.js – texten under bilden i «Slut på drag!» när målet är fjädrar (dialogs.js R.lose ska använda S.malRad()). Pluralpost i sprak-nycklar.json.",
+  "en": {
+   "one": "{0} feather bubble left",
+   "other": "{0} feather bubbles left"
+  },
+  "de": {
+   "one": "Noch {0} Federblase",
+   "other": "Noch {0} Federblasen"
+  },
+  "fr": {
+   "one": "Encore {0} bulle à plume",
+   "other": "Encore {0} bulles à plume"
+  },
+  "es": {
+   "one": "Falta {0} pluma",
+   "other": "Faltan {0} plumas"
+  },
+  "it": {
+   "one": "Resta {0} bolla piuma",
+   "other": "Restano {0} bolle piuma"
+  },
+  "pt": {
+   "one": "Falta {0} bolha com pena",
+   "other": "Faltam {0} bolhas com pena"
+  },
+  "nl": {
+   "one": "Nog {0} veerbel",
+   "other": "Nog {0} veerbellen"
+  },
+  "da": {
+   "one": "{0} fjerboble tilbage",
+   "other": "{0} fjerbobler tilbage"
+  },
+  "nb": {
+   "one": "{0} fjærboble igjen",
+   "other": "{0} fjærbobler igjen"
+  },
+  "fi": {
+   "one": "{0} höyhenkupla jäljellä",
+   "other": "{0} höyhenkuplaa jäljellä"
+  },
+  "pl": {
+   "one": "Zostało {0} piórko",
+   "few": "Zostały {0} piórka",
+   "many": "Zostało {0} piórek",
+   "other": "Zostało {0} piórka"
+  },
+  "cs": {
+   "one": "Zbývá {0} bublina s pírkem",
+   "few": "Zbývají {0} bubliny s pírkem",
+   "many": "Zbývá {0} bubliny s pírkem",
+   "other": "Zbývá {0} bublin s pírkem"
+  },
+  "tr": {
+   "one": "{0} tüylü balon kaldı",
+   "other": "{0} tüylü balon kaldı"
+  },
+  "id": {
+   "other": "Sisa {0} gelembung bulu"
+  }
+ },
+ "{0} bubblor kvar i taket": {
+  "_plural_sv": {
+   "one": "{0} bubbla kvar i taket",
+   "other": "{0} bubblor kvar i taket"
+  },
+  "_anvands": "S.malRad() i js/play.js – «Slut på drag!» när målet är taket. Pluralpost i sprak-nycklar.json.",
+  "en": {
+   "one": "{0} bubble left at the top",
+   "other": "{0} bubbles left at the top"
+  },
+  "de": {
+   "one": "Noch {0} Blase oben",
+   "other": "Noch {0} Blasen oben"
+  },
+  "fr": {
+   "one": "Encore {0} bulle en haut",
+   "other": "Encore {0} bulles en haut"
+  },
+  "es": {
+   "one": "Queda {0} burbuja arriba",
+   "other": "Quedan {0} burbujas arriba"
+  },
+  "it": {
+   "one": "Resta {0} bolla in alto",
+   "other": "Restano {0} bolle in alto"
+  },
+  "pt": {
+   "one": "Falta {0} bolha no topo",
+   "other": "Faltam {0} bolhas no topo"
+  },
+  "nl": {
+   "one": "Nog {0} bel bovenaan",
+   "other": "Nog {0} bellen bovenaan"
+  },
+  "da": {
+   "one": "{0} boble tilbage øverst",
+   "other": "{0} bobler tilbage øverst"
+  },
+  "nb": {
+   "one": "{0} boble igjen øverst",
+   "other": "{0} bobler igjen øverst"
+  },
+  "fi": {
+   "one": "{0} kupla jäljellä ylhäällä",
+   "other": "{0} kuplaa jäljellä ylhäällä"
+  },
+  "pl": {
+   "one": "Na górze została {0} bańka",
+   "few": "Na górze zostały {0} bańki",
+   "many": "Na górze zostało {0} baniek",
+   "other": "Na górze zostało {0} bańki"
+  },
+  "cs": {
+   "one": "Nahoře zbývá {0} bublina",
+   "few": "Nahoře zbývají {0} bubliny",
+   "many": "Nahoře zbývá {0} bubliny",
+   "other": "Nahoře zbývá {0} bublin"
+  },
+  "tr": {
+   "one": "Üstte {0} balon kaldı",
+   "other": "Üstte {0} balon kaldı"
+  },
+  "id": {
+   "other": "Sisa {0} gelembung di atas"
+  }
+ },
+ "Fjädrar": {
+  "_anvands": "t('Fjädrar') i js/play.js: ordet under räknaren i HUD:en när målet är fjädrar (som «Ankor», högst ~7 tecken).",
+  "en": "Feathers",
+  "de": "Federn",
+  "fr": "Plumes",
+  "es": "Plumas",
+  "it": "Piume",
+  "pt": "Penas",
+  "nl": "Veren",
+  "da": "Fjer",
+  "nb": "Fjær",
+  "fi": "Sulat",
+  "pl": "Pióra",
+  "cs": "Pírka",
+  "tr": "Tüyler",
+  "id": "Bulu"
+ },
+ "Taket": {
+  "_anvands": "t('Taket') i js/play.js: ordet under räknaren i HUD:en när målet är taket (de översta raderna, högst ~7 tecken).",
+  "en": "Top",
+  "de": "Decke",
+  "fr": "Haut",
+  "es": "Techo",
+  "it": "Tetto",
+  "pt": "Teto",
+  "nl": "Top",
+  "da": "Loft",
+  "nb": "Taket",
+  "fi": "Katto",
+  "pl": "Sufit",
+  "cs": "Strop",
+  "tr": "Tavan",
+  "id": "Atap"
+ },
+ "Nytt mål: taket": {
+  "_anvands": "Rubriken i tipsrutan första gången målet taket dyker upp (js/play.js).",
+  "en": "New goal: Top",
+  "de": "Neues Ziel: Decke",
+  "fr": "Nouveau but : Haut",
+  "es": "Nuevo objetivo: Techo",
+  "it": "Nuovo obiettivo: Tetto",
+  "pt": "Novo objetivo: Teto",
+  "nl": "Nieuw doel: Top",
+  "da": "Nyt mål: Loft",
+  "nb": "Nytt mål: Taket",
+  "fi": "Uusi tavoite: Katto",
+  "pl": "Nowy cel: Sufit",
+  "cs": "Nový cíl: Strop",
+  "tr": "Yeni hedef: Tavan",
+  "id": "Target baru: Atap"
+ },
+ "Spräck bubblorna i de 3 översta raderna. Allt som hänger under faller då också.": {
+  "_anvands": "Texten i tipsrutan för målet taket (js/play.js).",
+  "en": "Pop the bubbles in the top 3 rows. Everything hanging below falls too.",
+  "de": "Lass die Blasen in den 3 oberen Reihen platzen. Alles, was darunter hängt, fällt dann mit.",
+  "fr": "Éclate les bulles des 3 rangées du haut. Tout ce qui pend en dessous tombe aussi.",
+  "es": "Explota las burbujas de las 3 filas de arriba. Todo lo que cuelga debajo también cae.",
+  "it": "Fai scoppiare le bolle nelle 3 file in alto. Cade anche tutto ciò che è appeso sotto.",
+  "pt": "Estoure as bolhas das 3 fileiras de cima. Tudo o que está pendurado embaixo cai também.",
+  "nl": "Laat de bellen in de 3 bovenste rijen knappen. Alles wat eronder hangt, valt dan ook.",
+  "da": "Spræng boblerne i de 3 øverste rækker. Alt, der hænger nedenunder, falder så også.",
+  "nb": "Sprekk boblene i de 3 øverste radene. Alt som henger under, faller da også.",
+  "fi": "Puhkaise kuplat 3 ylimmältä riviltä. Kaikki niiden alla roikkuva putoaa myös.",
+  "pl": "Rozbij bańki w 3 górnych rzędach. Wszystko, co wisi pod nimi, też spadnie.",
+  "cs": "Rozbij bubliny ve 3 horních řadách. Všechno, co visí pod nimi, taky spadne.",
+  "tr": "En üstteki 3 sıradaki balonları patlat. Altlarında asılı olan her şey de düşer.",
+  "id": "Pecahkan gelembung di 3 baris teratas. Semua yang tergantung di bawahnya ikut jatuh."
+ },
+ "Nytt mål: fjädrar": {
+  "_anvands": "Rubriken i tipsrutan första gången målet fjädrar dyker upp (js/play.js).",
+  "en": "New goal: Feathers",
+  "de": "Neues Ziel: Federn",
+  "fr": "Nouveau but : Plumes",
+  "es": "Nuevo objetivo: Plumas",
+  "it": "Nuovo obiettivo: Piume",
+  "pt": "Novo objetivo: Penas",
+  "nl": "Nieuw doel: Veren",
+  "da": "Nyt mål: Fjer",
+  "nb": "Nytt mål: Fjær",
+  "fi": "Uusi tavoite: Sulat",
+  "pl": "Nowy cel: Pióra",
+  "cs": "Nový cíl: Pírka",
+  "tr": "Yeni hedef: Tüyler",
+  "id": "Target baru: Bulu"
+ },
+ "Spräck bubblorna med en fjäder i. De spricker som vanliga bubblor i sin färg.": {
+  "_anvands": "Texten i tipsrutan för målet fjädrar (js/play.js).",
+  "en": "Pop the bubbles with a feather inside. They pop like normal bubbles of their color.",
+  "de": "Lass die Blasen mit einer Feder darin platzen. Sie platzen wie normale Blasen ihrer Farbe.",
+  "fr": "Éclate les bulles avec une plume dedans. Elles éclatent comme des bulles normales de leur couleur.",
+  "es": "Explota las burbujas con una pluma dentro. Estallan como burbujas normales de su color.",
+  "it": "Fai scoppiare le bolle con una piuma dentro. Scoppiano come bolle normali del loro colore.",
+  "pt": "Estoure as bolhas com uma pena dentro. Elas estouram como bolhas normais da sua cor.",
+  "nl": "Laat de bellen met een veer erin knappen. Ze knappen als gewone bellen van hun kleur.",
+  "da": "Spræng boblerne med en fjer i. De springer som almindelige bobler i deres farve.",
+  "nb": "Sprekk boblene med en fjær i. De sprekker som vanlige bobler i sin farge.",
+  "fi": "Puhkaise kuplat, joissa on höyhen. Ne puhkeavat kuin tavalliset kuplat omalla värillään.",
+  "pl": "Rozbij bańki z piórkiem w środku. Pękają jak zwykłe bańki w swoim kolorze.",
+  "cs": "Rozbij bubliny s pírkem uvnitř. Praskají jako obyčejné bubliny své barvy.",
+  "tr": "İçinde tüy olan balonları patlat. Kendi renklerindeki normal balonlar gibi patlarlar.",
+  "id": "Pecahkan gelembung yang berisi bulu. Gelembung itu pecah seperti gelembung biasa sewarna."
+ }
+}
