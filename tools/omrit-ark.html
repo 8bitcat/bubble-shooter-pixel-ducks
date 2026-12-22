@@ -1,0 +1,7 @@
+<!doctype html><body style="margin:0;background:#86c04a"><canvas id="c"></canvas><script type="module">
+import * as g from '/js/gfx.js'; import { fjBubbla, virvelBild, takIkon } from '/js/play.js'; import { kistaBild, kistaIkon, bankBild, pipBild } from '/js/meta.js';
+const c=document.getElementById('c'); c.width=1500;c.height=900; const x=c.getContext('2d'); x.imageSmoothingEnabled=false; let X=6,Y=6,H=0; const d=(im)=>{ if(X+im.width*6>1490){X=6;Y+=H+8;H=0;} x.drawImage(im,X,Y,im.width*6,im.height*6); X+=im.width*6+8; H=Math.max(H,im.height*6); };
+for(let i=0;i<6;i++)d(g.bubble('b',i,0)); for(let i=0;i<3;i++)d(g.bubble('b',i,1)); for(const k of ['duck','sten','mask','aska','bomb','regn'])d(g.bubble(k)); d(fjBubbla(1));d(virvelBild(0));
+for(const r of g.RASER)for(const f of [0,1,2])d(g.duckling(f,0,r)); for(const r of g.RASER)d(g.duckling(0,1,r)); d(g.keeper(0));d(g.keeper(1));d(g.sling());d(g.hand());d(g.bigStar(1));d(g.bigStar(0));
+for(const n of ['heart','coin','feather','star','star0','gear','shop','gift','map','duck','lock','bomb','regn','aim','pause','close','note','sound','check','play','clock','globe','more','book','vanster','hoger','sno','arrow'])d(g.icon(n)); d(takIkon());d(kistaBild(0));d(kistaBild(1));d(kistaIkon());d(bankBild(0));d(bankBild(1));d(pipBild(1)); window.klar=1;
+</script>

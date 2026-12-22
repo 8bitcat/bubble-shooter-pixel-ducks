@@ -238,7 +238,7 @@ export const bakgrund = (typ, vinter, w, h, ox, oy) => bild(`bak:${typ}:${vinter
   for (let x = -4, k = 0; x < w + 8; x += 11, k++) {
     const y = h + 2 - Math.floor(hash(k, 1, 93) * 4) - (x < 30 || x > w - 30 ? 5 : 0);
     sta(P, w, h, (L) => {
-      if (vinter || typ === 'is') boll(L, x, y - 2, 11, 7, [W[0], W[0], 0xe0ecee, 0xc0d8e0]);
+      if (vinter || typ === 'is') { lov(L, x, y - 7, 9, 7, SNOBARR, k + 5); boll(L, x - 1, y - 11, 7, 3, [W[0], W[0], 0xe0ecee, 0xc0d8e0]); for (const [a, b] of [[-6, -7], [5, -8], [1, -6]]) L.rect(x + a, y + b, 2, 1, 0xe0ecee); }
       else if (typ === 'sten') { if (k % 3) sten(L, x, y, 8, 6, k & 1); else buske(L, x, y, 8, 6, [0xb8c468, 0x98a850, 0x788c44, 0x5c7038, 0x445830], k); }
       else buske(L, x, y, 9, 7, D.g, k + 5, typ === 'aska' ? (k % 3 ? null : [LI]) : [[RO, W], [GU, W], [LI, RO]][k % 3]);
     });

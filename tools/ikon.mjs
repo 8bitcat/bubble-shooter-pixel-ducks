@@ -11,16 +11,14 @@ const data = await page.evaluate(async () => {
   const { bubble } = await import('/js/gfx.js'); const { PAL, css } = await import('/js/px.js');
   const N = 32, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
   const f = (col, x, y, w, h) => { g.fillStyle = css(col); g.fillRect(x, y, w, h); };
-  // himmel, dammen och vassen
-  f(PAL.vatten[2], 0, 0, N, N);
-  f(PAL.vatten[3], 0, 25, N, 7); f(PAL.vatten[1], 0, 25, N, 1); f(PAL.vatten[4], 0, 29, N, 3);
-  f(PAL.vitt[0], 3, 27, 3, 1); f(PAL.vitt[0], 22, 28, 4, 1);
+  // vikens landskap i miniatyr: himmel i band, kullar, dammen med strandkant och vass
+  f(0x86d0ea, 0, 0, N, N); f(0xa4e0f2, 0, 10, N, 22); f(0xc4ecf0, 0, 16, N, 16);
+  for (let x = 0; x < N; x++) { const h = Math.round(19 + Math.sin(x / 5 + 1) * 1.6); f(0x8cc89c, x, h, 1, 9); f(PAL.gras[2], x, h + 3 + (x & 1), 1, 7); if (x % 3 === 0) f(PAL.gras[1], x, h + 4, 1, 2); }
+  f(PAL.jord[2], 0, 25, N, 1); f(PAL.vatten[1], 0, 26, N, 1); f(PAL.vatten[2], 0, 27, N, 2); f(PAL.vatten[3], 0, 29, N, 3); f(PAL.vitt[0], 3, 28, 4, 1); f(PAL.vitt[0], 23, 29, 5, 1); f(PAL.vatten[1], 12, 30, 5, 1);
   // bubbeltaket: halva bubblor i överkanten
   g.drawImage(bubble('b', 0), -8, -9); g.drawImage(bubble('b', 1), 8, -9); g.drawImage(bubble('b', 3), 24, -9);
-  // ankungen i bubblan, och en blå bubbla på väg
-  g.drawImage(bubble('duck'), 8, 8);
-  g.drawImage(bubble('b', 2), -5, 14);
-  g.drawImage(bubble('b', 4), 23, 12);
+  // ankungen i bubblan, och två bubblor på väg
+  g.drawImage(bubble('b', 2), -6, 13); g.drawImage(bubble('b', 4), 23, 11); g.drawImage(bubble('duck'), 8, 8);
   // glitter
   f(PAL.vitt[0], 27, 4 + 6, 1, 1); f(PAL.vitt[0], 5, 9, 1, 1);
   const s = document.createElement('canvas'); s.width = s.height = 1024; const sg = s.getContext('2d');

@@ -23,7 +23,7 @@ export const ITEMS = [
   { id: 'lykta', namn: 'Lyktan', kost: 120, x: 146, y: 132 },
   { id: 'stenar', namn: 'Kliv-stenarna', kost: 140, x: 62, y: 52 },
   { id: 'bat', namn: 'Roddbåten', kost: 160, x: 108, y: 118 },
-  { id: 'bro', namn: 'Bron', kost: 190, x: 160, y: 28 },
+  { id: 'bro', namn: 'Bron', kost: 190, x: 158, y: 24 },
   { id: 'batus', namn: 'Båthuset', kost: 230, x: 158, y: 56 },
   { id: 'fagel', namn: 'Fågeltornet', kost: 270, x: 180, y: 146 },
 ];
@@ -62,9 +62,6 @@ export function nextItem() {
   return null;
 }
 export const builtAll = () => !nextItem();
-// skärmens färg runt dammen (marken på stranden som visas, snö på vintern)
-const BAKGRUND = [PAL.gras[1], PAL.vitt[0], PAL.sand[1], PAL.gras[1], PAL.gras[3]];
-export const dammFarg = (s = vy()) => (vinterNu() ? PAL.vitt[0] : BAKGRUND[s]);
 // hela skärmen runt dammen (w×h, dammen i ox, oy): samma mark, skogsbryn överst och en häck nertill
 export const dammBakgrund = (w, h, ox, oy, s = vy()) => bakgrund(STRANDER[s].typ, vinterNu(), w, h, ox, oy);
 // rubriken på rutan Dammen: strandens namn när flera stränder är öppna
