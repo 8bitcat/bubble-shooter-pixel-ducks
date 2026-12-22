@@ -4,6 +4,11 @@ Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning
 
 ## 2026-12-22
 
+- **Omritningen (OMRITNING.md, Opus 5.6):** all grafik omritad i Drömgården-stilen: marken, dammen, skogsbrynet, alla 61 byggen,
+  bubblorna, ankungarna, dammvaktaren, slangbellan, ikonerna, rutorna och appikonen. Varje vik har ett eget landskap bakom banorna.
+  - Knappar, mått och spelregler är oförändrade. Byggenas id, namn och priser är desamma. Bron flyttades några bildpunkter.
+  - Före och efter: https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks-omritning/
+  - Släpps som 1.0 bygge 5 till TestFlight medan 1.0 granskas. Självuppdateringen och nya butiksbilder kommer efter godkännandet.
 - **Rapportvalet, våg 2 (14 delar):**
   - s1 Stjärnkistan (20 stjärnor ger mynt, bomb eller regnbåge) · s2 Dagens bana med dubbla fjädrar, samma för alla (frö = datum)
   - s3 Vinstserien: 3 vinster = gratis bomb, 5 = även regnbåge · s4 Ankboken med 5 sidor och belöning per full sida

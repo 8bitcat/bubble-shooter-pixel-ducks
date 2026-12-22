@@ -6,6 +6,9 @@
 - **TestFlight:** byggena 1–4 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. **Bygge 4** (22 dec 15:58) är det senaste.
 - **Bygge 1 har ett knappfel som stoppar spelet:** ett fingertryck som varar längre än en bildruta går inte fram. Det är rättat i
   bygge 2 och senare (dfc5132). Räkna med avslag på bygge 1.
+- **Omritningen är klar** (grenen omritning, mergad till master): all grafik och appikonen. Sidan med före och efter:
+  https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks-omritning/. Den ligger i **bygge 5** (TestFlight), inte i
+  inskicket. Butiksbilderna visar fortfarande den gamla grafiken och ska tas om i 1.0.1.
 - **Apprapporten:** https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks/. 47 av 49 delar är byggda och ligger i
   bygge 4. En rad per del står i BESLUT.md och en logg per agent i `tools/rapportval/logg-*.md`.
 - **Nytt köp:** `io.eightbitcat.bubbleducks.ankbank` (Ankbanken, $2.99, förbrukningsköp) står som READY_TO_SUBMIT och skickas med nästa inskick.
@@ -13,11 +16,12 @@
   som http-extraheader).
 
 ## När tornet väcker dig
-1. **Avslag på 1.0 (bygge 1):** läs svaret via API. Koppla bygge 4 (`node app/tools/asc-app.mjs bygge`, som tar det senaste VALID)
+1. **Avslag på 1.0 (bygge 1):** läs svaret via API. Koppla bygge 5 (`node app/tools/asc-app.mjs bygge`, som tar det senaste VALID)
    och kolla med `asc-app.mjs koll`. Skicka igen med `asc-app.mjs skicka`, så följer köpet ankbank med. Ändra inga priser.
 2. **1.0 godkänd och ute (READY_FOR_SALE), med bygge 1:**
-   - Gör nästa version 1.0.1 med bygge 4 eller nyare (`asc-app.mjs nyversion`).
-   - Ta nya butiksbilder (`node tools/storebilder.mjs`, eftersom skalan ändrades i u6) och ladda upp dem (`asc-app.mjs bilder --om`).
+   - Kör först självuppdateringen med omritningen och knappfelet: `node tools/slapp.mjs 1.0.1 "Ny grafik i hela spelet"`.
+   - Gör nästa version 1.0.1 med ett nytt bygge från master (`asc-app.mjs nyversion`).
+   - Ta nya butiksbilder (`node tools/storebilder.mjs`, eftersom all grafik är omritad) och ladda upp dem (`asc-app.mjs bilder --om`).
    - Uppdatera texterna med stränderna, Vinterdammen, Ankboken och Ankbanken, och skicka in med köpet ankbank.
    - Gör sedan p8 (In-App Event «Rädda ankungarna i vinterdammen», Vinterdammen pågår 20 dec–15 jan) och p10 (PPO-prov på första
      butiksbilden). Markera dem i tornet: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport bubble-shooter-pixel-ducks --klar p8,p10`.
@@ -35,6 +39,7 @@
   1.0 har syntade ljud (BESLUT.md).
 
 ## Verktyg
+- `node tools/omrit.mjs fore|efter [filter] [--w --h --lang --ut]`: 38 scener på ~20 s. `python tools/omrit-sida.py` gör tornsidan.
 - `node tools/shot.mjs <mapp> --scen start|rutor [--w 430 --h 932] [--lang de]`: skärmbilder och konsolfel. Startscenen
   vinner bana 1 med ett skott och missar ibland på 430, och då skrivs «saknar mål». Det är bara provet, inte spelet.
 - `node tools/sprak.mjs [--koll]` kollar språknycklarna (218 nycklar, alla 15 språk kompletta).
