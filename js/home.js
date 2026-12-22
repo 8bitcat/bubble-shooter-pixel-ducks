@@ -1,7 +1,7 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit } from './ui.js';
-import { pondImage, drawDucks, nextItem, build, itemIcon, ITEMS, PW, PH } from './pond.js';
+import { pondImage, drawDucks, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH } from './pond.js';
 import { save, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
 import { css, PAL } from './px.js';
@@ -34,6 +34,25 @@ function visat(kind, dt, ruta) {
   }
   return r.v;
 }
+// bygget förskjutet dy nedåt och avskuret vid varje kolumns egen markkant, så att saker i flera delar (vassen,
+// näckrosorna, stenarna) växer upp ur sin egen plats. 3 punkter luft överst för studsen.
+let vaxC = null;
+function vaxBild(lg, dy) {
+  const w = lg.x1 - lg.x0 + 1, h = lg.y1 - lg.y0 + 1;
+  if (!lg.px) {
+    lg.px = lg.img.getContext('2d').getImageData(lg.x0, lg.y0, w, h).data;
+    lg.bunn = Array.from({ length: w }, (_, x) => { for (let y = h - 1; y >= 0; y--) if (lg.px[(y * w + x) * 4 + 3]) return y; return -1; });
+  }
+  vaxC ||= document.createElement('canvas');
+  if (vaxC.width !== w || vaxC.height !== h + 3) { vaxC.width = w; vaxC.height = h + 3; }
+  const g = vaxC.getContext('2d'), im = g.createImageData(w, h + 3), o = im.data;
+  for (let x = 0; x < w; x++) for (let y = -3; y <= lg.bunn[x]; y++) {
+    const sy = y - dy; if (sy < 0 || sy >= h) continue;
+    const si = (sy * w + x) * 4, di = ((y + 3) * w + x) * 4; if (!lg.px[si + 3]) continue;
+    o[di] = lg.px[si]; o[di + 1] = lg.px[si + 1]; o[di + 2] = lg.px[si + 2]; o[di + 3] = lg.px[si + 3];
+  }
+  g.putImageData(im, 0, 0); return vaxC;
+}
 export const counterBusy = () => Object.values(VISA).some((r) => r.v != null && r.v < r.sett);
 export const fmtTid = (ms) => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 export function makeHome(G) {
@@ -56,14 +75,24 @@ export function makeHome(G) {
     draw(ctx, dt) {
       const L = lay();
       ctx.fillStyle = css(PAL.gras[1]); ctx.fillRect(0, 0, V.W, V.H);
-      // dammen (byggena ritas in när dammolnet lagt sig)
-      const shown = anim && anim.t < 0.45 ? save.built.filter((b) => b !== anim.it.id) : save.built;
-      ctx.drawImage(pondImage(shown), L.px, L.py);
+      // dammen; ett nytt bygge växer upp ur marken på 0,3 s (från 0,15 s, när dammolnet tätnat) med en liten studs (a6)
+      const vaxer = anim && anim.t < 0.6;
+      ctx.drawImage(pondImage(vaxer ? save.built.filter((b) => b !== anim.it.id) : save.built), L.px, L.py);
+      if (vaxer && anim.t >= 0.15) {
+        const lg = itemLayer(anim.it.id), bh = lg.y1 - lg.y0 + 1, k = Math.min(1, (anim.t - 0.15) / 0.3);
+        const c1 = 2.2, e = 1 + (c1 + 1) * (k - 1) ** 3 + c1 * (k - 1) ** 2;   // easeOutBack: lite över, sedan på plats
+        ctx.drawImage(vaxBild(lg, Math.round((1 - e) * Math.min(bh, 28))), L.px + lg.x0, L.py + lg.y0 - 3);
+      }
       drawDucks(ctx, L.px, L.py, V.t);
       if (anim) {
         anim.t += dt; const it = anim.it, x = L.px + it.x, y = L.py + it.y;
         if (anim.t < 0.6 && Math.random() < 0.5) fx.burst(x + (Math.random() - 0.5) * 20, y, PAL.jord[0], 2, 30);
-        if (anim.t >= 0.45 && !anim.done) { anim.done = true; fx.glitter(x, y - 6, 8); fx.rise(t('{0} är byggd!', t(it.namn)), x, y - 16, K.gul, 1.4); sfx('stjarna', 2); }
+        if (anim.t >= 0.45 && !anim.done) {
+          anim.done = true; fx.glitter(x, y - 6, 8); sfx('stjarna', 2);
+          // texten flyttas in så att den alltid syns hela (förut skars «Vassen är byggd!» av vid vänsterkanten)
+          const s = t('{0} – klart!', t(it.namn)), hw = Math.ceil(tw(s, { bold: true }) / 2) + 3;
+          fx.rise(s, Math.max(hw, Math.min(V.W - hw, x)), Math.max(L.py + 4, y - 16), K.gul, 1.4);
+        }
         if (anim.t > 1.4) anim = null;
       }
       // HUD

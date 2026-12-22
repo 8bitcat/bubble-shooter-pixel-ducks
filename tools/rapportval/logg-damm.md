@@ -20,3 +20,9 @@
   för exakta landningar och `counterBusy()`. Den gamla fjäderstudsen som aldrig startades är borttagen. Provat: filmat
   dagens gåva (1250 → 1259 → 1281 → 1300 medan mynten landar) och vinst → Till dammen (44 → 64 fjädrar, 1250 → 1275 mynt),
   inga konsolfel.
+- **a6** – home.js: ett nytt bygge växer upp ur marken på 0,3 s (easeOutBack, studsar upp till ~2 punkter och tillbaka),
+  avskuret vid varje kolumns egen markkant så att vassen, näckrosorna och stenarna växer ur sin egen plats (pond.js
+  `itemLayer(id)`). Texten är nu «{0} – klart!» (neutral i alla språk, i stället för «Näckrosorna är byggd!») och flyttas in
+  så att den syns hela. Rättat på köpet: byggkortet visade ingen bild för Vassen (tuvan på andra sidan dammen drog bilden
+  utanför), itemIcon tar nu bara den vänstra delen. Provat: filmat bygget av Vassen och Näckrosorna i 390×844, alla tolv
+  kortbilder ritade, inga konsolfel.

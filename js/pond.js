@@ -130,11 +130,26 @@ export function pondImage(built = save.built, guldbat = owns('guldbat')) {
     }
   });
 }
+// en enda sak på sin plats i dammen (PW×PH, genomskinlig runt) och dess ram – för byggets animation (a6)
+const LAGER = new Map();
+export function itemLayer(id) {
+  if (LAGER.has(id)) return LAGER.get(id);
+  const it = ITEMS.find((i) => i.id === id); let r = { x0: PW, y0: PH, x1: 0, y1: 0 };
+  const img = bild('lager:' + id, PW, PH, (P) => {
+    RITA[id](P, it.x, it.y); P.kontur();
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (P.d[y * PW + x] >= 0) r = { x0: Math.min(r.x0, x), y0: Math.min(r.y0, y), x1: Math.max(r.x1, x), y1: Math.max(r.y1, y) };
+  });
+  const out = { img, ...r }; LAGER.set(id, out); return out;
+}
 // bilden av en enda sak (byggrutan): 48×40 med saken i mitten
 export const itemIcon = (id) => bild('sak:' + id, 56, 44, (P) => {
   const it = ITEMS.find((i) => i.id === id); const L = Pix(PW, PH);
   RITA[id](L, it.x, it.y); L.kontur();
-  let x0 = PW, y0 = PH, x1 = 0, y1 = 0; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (L.d[y * PW + x] >= 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  let x0 = PW, y0 = PH, x1 = 0, y1 = 0; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (L.d[y * PW + x] >= 0) x0 = Math.min(x0, x);
+  // saker i flera delar långt isär (vassen har en tuva på andra sidan dammen): bara delen till vänster, annars hamnade
+  // allt utanför bilden och byggkortet visade ingen bild
+  for (let y = 0; y < PH; y++) for (let x = x0; x < Math.min(PW, x0 + 50); x++) if (L.d[y * PW + x] >= 0) { x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (let y = 0; y < PH; y++) for (let x = x0 + 50; x < PW; x++) L.d[y * PW + x] = -1;
   const ox = Math.round(28 - (x0 + x1) / 2), oy = Math.round(22 - (y0 + y1) / 2);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = L.d[y * PW + x]; if (v >= 0) P.px(x + ox, y + oy, v); }
 });
