@@ -144,11 +144,33 @@ export function makeDialogs(G) {
   // Efter köpet kommer tackrutan och sedan «Banan förlorad» igen, så banan aldrig står still utan ruta.
   R.lost = (ctx, a) => {
     const n = a.n, hn = hearts(), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3 && hn <= 1;
-    const w = Math.min(176, V.W - 16), h = 140 + (visKop ? VERK_H - 18 : 0), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const w = Math.min(176, V.W - 16), h = 146 + (visKop ? VERK_H - 18 : 0), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Banan förlorad'));
-    ctx.drawImage(icon('heart'), x + w / 2 - 6, p.y + 2 - Math.round(Math.max(0, 0.5 - D.t) * 20));
-    text(ctx, t('Hjärtan: {0}/{1}', hn, maxHearts()), x + w / 2, p.y + 18, { align: 'center', color: K.ink });
-    if (hn < maxHearts()) text(ctx, t('Nästa hjärta om {0}', fmtTid(nextHeartIn())), x + w / 2, p.y + 30, { align: 'center', color: K.brun2 });
+    // hjärtat brister (a14): hjärtana som en räknare; det förlorade lyfter ur raden till mitten, skakar, spricker i
+    // två halvor som faller och tonas bort, och först då räknas talet ner. Spelas en gång per förlust (a.klar).
+    const mx = maxHearts(), fore = a.fore ?? hn, spela = fore > hn && !a.klar, T0 = 0.25, T1 = 0.55, T2 = 0.8, tt = D.t;
+    const visat = spela && tt < T2 ? fore : hn, rx = Math.round(x + w / 2 - mx * 7), ry = p.y + 8, img = icon('heart');
+    for (let i = 0; i < mx; i++) { ctx.globalAlpha = i < visat && !(spela && i === hn && tt >= T0) ? 1 : 0.3; ctx.drawImage(img, rx + i * 14, ry); }
+    ctx.globalAlpha = 1;
+    if (spela && tt >= T0) {
+      const sx = rx + hn * 14, sy = ry, mxp = Math.round(x + w / 2 - 6), myp = p.y - 3;
+      if (tt < T2) {
+        const k = ease(Math.min(1, (tt - T0) / (T1 - T0))), skak = tt > T1 ? Math.round(Math.sin(tt * 70)) : 0;
+        const hx = Math.round(sx + (mxp - sx) * k) + skak, hy = Math.round(sy + (myp - sy) * k);
+        ctx.drawImage(img, hx, hy);
+        if (tt > T2 - 0.1) { ctx.fillStyle = K.ink; for (const [cx, cy] of [[6, 2], [5, 3], [6, 4], [5, 5], [6, 6], [5, 7], [6, 8]]) ctx.fillRect(hx + cx, hy + cy, 1, 1); }
+      } else {
+        if (!a.brast) { a.brast = 1; sfx('pop', 0); fx.burst(mxp + 6, myp + 6, PAL.rod[1], 7, 45); }
+        const s = tt - T2, fall = Math.round(8 * s + 140 * s * s), ut = Math.round(4 + 22 * s);
+        ctx.globalAlpha = Math.max(0, 1 - s / 0.7);
+        ctx.drawImage(img, 0, 0, 6, 12, mxp - ut + 2, myp + fall, 6, 12);
+        ctx.drawImage(img, 6, 0, 6, 12, mxp + 6 + ut - 2, myp + fall, 6, 12);
+        ctx.globalAlpha = 1;
+        if (s > 0.7) a.klar = 1;
+      }
+    }
+    text(ctx, t('Hjärtan: {0}/{1}', visat, mx), x + w / 2, p.y + 24, { align: 'center', ...(spela && tt >= T2 && tt < T2 + 0.5 ? { bold: true, color: K.rod2 } : { color: K.ink }) });
+    if (hn < mx) text(ctx, t('Nästa hjärta om {0}', fmtTid(nextHeartIn())), x + w / 2, p.y + 36, { align: 'center', color: K.brun2 });
     if (visKop) {
       verk(ctx, p.x, y + h - 62 - VERK_H, p.w, 'forlorad', () => { D.bought('hjartverk'); D.queue.push(['lost', a]); });
       if (!a.visad) { a.visad = 1; G.st8('erbjudande_visat', { plats: 'forlorad_hjartverk' }); }
