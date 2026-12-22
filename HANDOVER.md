@@ -11,17 +11,18 @@
 - GitHub: `8bitcat/bubble-shooter-pixel-ducks` med Pages (`https://8bitcat.github.io/bubble-shooter-pixel-ducks/`,
   integritetssidan `privacy.html`). Pusha som 8bitcat med `gh auth token --user 8bitcat` som http-extraheader.
 
-## Bygget
+## Bygget och inskicket
 - Bygge hemma: `tools/bygg_start.cmd bygg:<nr> <nr> 1.0` (byggkön, `jobb.mjs kor`), logg i `bygg-1.0.log`.
-- Version 1.0 bygge 1 startades 22 dec (byggkön rad 306). Första försöket stoppade på ett syntaxfel i asc-xtool.mjs,
-  som är rättat (logg `bygg-1.0-forsok1.log`).
+- **1.0 bygge 1** VALID 22 dec 12:14, IN_BETA_TESTING i gruppen «Intern», Carl INSTALLED.
+- **Inskickad till App Review 22 dec** (reviewSubmission `343d1731…`) med alla sju köpen, WAITING_FOR_REVIEW,
+  släpps efter godkännande (AFTER_APPROVAL).
+- Butiksbilder: 15 språk × 6,9" / 6,5" / iPad 13" × 5 bilder. `asc-app.mjs` försöker nu igen vid tillfälligt 401.
+- Apprapporten efter 1.0 är beställd i tornet (`/rapport/bubble-shooter-pixel-ducks/`).
 
-## Kvar till inskick
-1. Bygget VALID → `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.bubbleducks` (IN_BETA_TESTING, Carl
-   ACCEPTED/INSTALLED).
-2. Beställ apprapporten i tornet (`POST /api/rapport`, «Första rapporten efter 1.0 i TestFlight»).
-3. `node app/tools/asc-app.mjs bilder` (butiksbilderna i `app/store/skarmbilder/<språk>/`), `bygge`, `koll`.
-4. Inga kraschrapporter i TestFlight (`betaFeedbackCrashSubmissions`), sedan `asc-app.mjs skicka` (köpen följer med).
+## Medan versionen granskas
+- Ändringar byggs som nytt bygge med samma version och nästa byggnummer (`bygg_start.cmd … 2 1.0`) till TestFlight.
+  Koppla aldrig om bygget i versionen som granskas.
+- Avslag: läs svaret i App Store Connect via API, rätta, nytt bygge, skicka igen.
 
 ## Efter 1.0
 - AI-ljud och musik via grafikkortets kö (KO.md) → `audio/` + `audio/lista.json`, släpps med `node tools/slapp.mjs`

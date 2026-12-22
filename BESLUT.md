@@ -4,6 +4,8 @@ Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning
 
 ## 2026-12-22
 
+- **Inskick utan att fråga:** 1.0 bygge 1 skickades in 22 dec med alla sju köp, AFTER_APPROVAL (rules/appstore.md).
+  Kollat före: 0 fel mot APPLE-FEL.md och grundreglerna, guiden på 15 språk, Kina av, inga kraschrapporter, Carl INSTALLED.
 - **Ljud i 1.0: syntat i spelkoden (js/sfx.js), AI-ljuden kommer som självuppdatering.** Grundregel 3 vill ha ljud
   från den lokala AI:n (ACE-Step/Stable Audio). Grafikkortets kö (KO.md) stod helt pausad när spelet blev klart, och
   inskicket ska inte vänta. Syntljuden är inte köpta och går inte via någon molntjänst. AI-filerna läggs i `audio/`
