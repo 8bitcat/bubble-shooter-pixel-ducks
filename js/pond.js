@@ -1,11 +1,17 @@
-// Dammen Vassvik: tolv saker att bygga med fjädrarna, och ankungarna som har flyttat in simmar omkring.
+// Dammen: Vassviken med tolv saker att bygga för fjädrarna, och (s5) en egen strand per vik efter den, med tolv byggen
+// var som öppnas när viken öppnas (strand.js). Spelaren byter strand på dammens skärm (dammval.js); save.strand är den
+// som visas. Ankungarna som har flyttat in simmar omkring på alla stränder.
 // Själva dammen ritas en gång per uppsättning byggen (bild) och ankungarna och glittret ovanpå varje bildruta.
+// Vintern (s8, sasong.js): snö på marken, is i strandkanten och snö på byggena.
 import { PAL, Pix, bild, hash, mix, css } from './px.js';
 import { duckling, RASER } from './gfx.js';
 import { save, persist } from './save.js';
 import { owns } from './kop.js';
+import { PER_VIK, VIK } from './levels.js';
+import { PW, PH, inWater, djup, STRANDER_NYA, SNOGUBBE } from './strand.js';
+import { vinterNu } from './sasong.js';
 
-export const PW = 200, PH = 168;
+export { PW, PH };
 export const ITEMS = [
   { id: 'brygga', namn: 'Bryggan', kost: 30, x: 126, y: 112 },
   { id: 'nackros', namn: 'Näckrosorna', kost: 40, x: 48, y: 92 },
@@ -20,14 +26,6 @@ export const ITEMS = [
   { id: 'batus', namn: 'Båthuset', kost: 230, x: 158, y: 56 },
   { id: 'fagel', namn: 'Fågeltornet', kost: 270, x: 180, y: 146 },
 ];
-export const nextItem = () => ITEMS.find((i) => !save.built.includes(i.id)) || null;
-export const builtAll = () => !nextItem();
-export function build(id) {
-  const it = ITEMS.find((i) => i.id === id); if (!it || save.built.includes(id) || save.feathers < it.kost) return false;
-  save.feathers -= it.kost; save.built.push(id); persist(); return true;
-}
-// dammens form: en ellips med lite vågig kant
-const inWater = (x, y) => { const dx = (x - 100) / 80, dy = (y - 92) / 50, a = Math.atan2(dy, dx); return dx * dx + dy * dy <= (1 + Math.sin(a * 5) * 0.03 + Math.cos(a * 3) * 0.04) ** 2; };
 const G = PAL.gras, J = PAL.jord, T = PAL.tra, V = PAL.vatten, S = PAL.sten;
 
 function mark(P) {
@@ -116,14 +114,79 @@ const RITA = {
   },
 };
 const SKUGGA = { brygga: 0, nackros: 0, vass: 0, ankhus: [0, 10, 12, 2], blommor: [0, 6, 18, 3], bank: [0, 7, 12, 2], lykta: [0, 5, 5, 2], stenar: 0, bat: 0, bro: 0, batus: [0, 9, 18, 3], fagel: [0, 7, 9, 2] };
-export function pondImage(built = save.built, guldbat = owns('guldbat')) {
-  return bild('damm:' + built.join(',') + (guldbat ? ':g' : ''), PW, PH, (P) => {
-    mark(P);
-    for (const it of ITEMS) {
-      if (!built.includes(it.id)) continue;
+// Bryggan, roddbåten, ankhuset, lyktan och vassen står i eller vid vattnet: en ankunge som simmar bakom dem (högre upp i
+// bilden än sakens fot) ritas före saken, som sedan läggs ovanpå, så att den simmar under bryggan och bakom båten (a13).
+const I_VATTNET = ['brygga', 'bat', 'ankhus', 'lykta', 'vass'];
+for (const it of ITEMS) Object.assign(it, { rita: RITA[it.id], skugga: SKUGGA[it.id], vatten: I_VATTNET.includes(it.id) });
+
+// ---------- stränderna (s5) ----------
+// Vassviken är strand 0; de andra följer vikarna. Priserna stiger jämnt från 30 till ungefär 90 fjädrar i köpordning
+// (Isviken först): med provspelarens drag ger en bana i snitt ~22 fjädrar (dagens bonus inräknad), så Vassviken är
+// byggd vid ungefär bana 70 och de 48 nya byggena (~2 800 fjädrar) räcker till ungefär bana 200.
+export const STRANDER = [{ vik: 0, mark, items: ITEMS }, ...STRANDER_NYA];
+STRANDER_NYA.flatMap((s) => s.items).forEach((it, k) => { it.kost = Math.round((28 + k * 1.3) / 5) * 5; });
+STRANDER.forEach((st, s) => st.items.forEach((it) => { it.s = s; it.vatten ??= false; }));
+SNOGUBBE.s = 0; SNOGUBBE.extra = true;
+const ALLA = new Map([...STRANDER.flatMap((st) => st.items), SNOGUBBE].map((it) => [it.id, it]));
+export const itemById = (id) => ALLA.get(id) || null;
+// en strand öppnas när dess vik öppnas (första banan i viken går att spela)
+export const strandOppen = (s) => s === 0 || (s > 0 && s < STRANDER.length && save.lvl > STRANDER[s].vik * PER_VIK);
+export const oppnaStrander = () => STRANDER.map((_, i) => i).filter(strandOppen);
+// stranden som visas (save.strand, standard 0 = Vassviken)
+export function vy() { const s = save.strand | 0; return strandOppen(s) ? s : 0; }
+export function setVy(s) { if (!strandOppen(s)) return; save.strand = s; if ((save.strandSett | 0) < s) save.strandSett = s; persist(); }
+// en öppen strand som spelaren inte har tittat på än (pricken på pilen)
+export const nyStrand = () => oppnaStrander().some((s) => s > (save.strandSett | 0));
+export const strandNamn = (s = vy()) => VIK[STRANDER[s].vik].namn;
+export const strandItems = (s = vy()) => STRANDER[s].items;
+export const strandNext = (s = vy()) => STRANDER[s].items.find((i) => !save.built.includes(i.id)) || null;
+// nästa sak att bygga: på stranden som visas, annars på den första öppna stranden som har något kvar
+export function nextItem() {
+  const v = strandNext(vy()); if (v) return v;
+  for (const s of oppnaStrander()) { const n = strandNext(s); if (n) return n; }
+  return null;
+}
+export const builtAll = () => !nextItem();
+// skärmens färg runt dammen (marken på stranden som visas, snö på vintern)
+const BAKGRUND = [PAL.gras[1], PAL.vitt[0], PAL.sand[1], PAL.gras[1], PAL.gras[3]];
+export const dammFarg = (s = vy()) => (vinterNu() ? PAL.vitt[0] : BAKGRUND[s]);
+// rubriken på rutan Dammen: strandens namn när flera stränder är öppna
+export const dammTitel = () => (oppnaStrander().length > 1 ? strandNamn() : 'Dammen');
+// banan där nästa strand öppnas (0 = alla är öppna)
+export function nastaStrandBana() { for (let s = 1; s < STRANDER.length; s++) if (!strandOppen(s)) return STRANDER[s].vik * PER_VIK + 1; return 0; }
+// bygget byter till sin strand, så att animationen syns där
+export function build(id) {
+  const it = ALLA.get(id); if (!it || it.extra || !strandOppen(it.s) || save.built.includes(id) || save.feathers < it.kost) return false;
+  save.feathers -= it.kost; save.built.push(id); if (it.s !== vy()) setVy(it.s); persist(); return true;
+}
+
+// ---------- vintern (s8) ----------
+const W = PAL.vitt;
+// snö på marken (lite gräs och sten sticker upp) och is i strandkanten
+function snoa(P) {
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+    const i = y * PW + x;
+    if (inWater(x, y)) { if (djup(x, y) > 0.86) P.d[i] = hash(x >> 1, y, 62) < 0.55 ? W[0] : V[0]; continue; }
+    if (hash(x >> 1, y >> 1, 63) < 0.07) continue;
+    const h = hash(x >> 2, y >> 2, 61); P.d[i] = h < 0.2 ? W[1] : hash(x, y, 64) < 0.03 ? W[2] : W[0];
+  }
+}
+// snö ovanpå allt som står upp (översta bildpunkten i varje kolumn av saken)
+function snotak(L) {
+  const src = L.d.slice();
+  for (let y = 1; y < PH; y++) for (let x = 0; x < PW; x++) { const i = y * PW + x; if (src[i] >= 0 && src[i - PW] < 0 && hash(x, y, 65) < 0.85) { L.d[i] = W[0]; if (y + 1 < PH && src[i + PW] >= 0 && hash(x, y, 66) < 0.4) L.d[i + PW] = W[1]; } }
+}
+function ritaSak(L, it, vinter) { it.rita(L, it.x, it.y); if (vinter) snotak(L); }
+
+export function pondImage(built = save.built, guldbat = owns('guldbat'), s = vy()) {
+  const st = STRANDER[s], vinter = vinterNu(), saker = st.items.filter((it) => built.includes(it.id));
+  if (s === 0 && built.includes('snogubbe')) saker.push(SNOGUBBE);
+  return bild(`damm:${s}:${vinter ? 'v' : ''}:` + saker.map((it) => it.id).join(',') + (guldbat ? ':g' : ''), PW, PH, (P) => {
+    st.mark(P); if (vinter && s !== 1) snoa(P);
+    for (const it of saker) {
       const L = Pix(PW, PH);
-      const sk = SKUGGA[it.id]; if (sk) P.skugga(it.x + sk[0], it.y + sk[1], sk[2], sk[3]);
-      RITA[it.id](L, it.x, it.y);
+      const sk = it.skugga; if (sk) P.skugga(it.x + sk[0], it.y + sk[1], sk[2], sk[3]);
+      ritaSak(L, it, vinter);
       if (it.id === 'batus' && guldbat) { L.rect(it.x - 6, it.y + 2, 12, 4, PAL.gul[1]); L.rect(it.x - 6, it.y + 2, 12, 1, PAL.gul[0]); }
       L.kontur();
       for (let i = 0; i < PW * PH; i++) if (L.d[i] >= 0) P.d[i] = L.d[i];
@@ -133,18 +196,19 @@ export function pondImage(built = save.built, guldbat = owns('guldbat')) {
 // en enda sak på sin plats i dammen (PW×PH, genomskinlig runt) och dess ram – för byggets animation (a6)
 const LAGER = new Map();
 export function itemLayer(id) {
-  if (LAGER.has(id)) return LAGER.get(id);
-  const it = ITEMS.find((i) => i.id === id); let r = { x0: PW, y0: PH, x1: 0, y1: 0 };
-  const img = bild('lager:' + id, PW, PH, (P) => {
-    RITA[id](P, it.x, it.y); P.kontur();
+  const vinter = vinterNu(), nyckel = id + (vinter ? ':v' : '');
+  if (LAGER.has(nyckel)) return LAGER.get(nyckel);
+  const it = ALLA.get(id); let r = { x0: PW, y0: PH, x1: 0, y1: 0 };
+  const img = bild('lager:' + nyckel, PW, PH, (P) => {
+    ritaSak(P, it, vinter); P.kontur();
     for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (P.d[y * PW + x] >= 0) r = { x0: Math.min(r.x0, x), y0: Math.min(r.y0, y), x1: Math.max(r.x1, x), y1: Math.max(r.y1, y) };
   });
-  const out = { img, ...r }; LAGER.set(id, out); return out;
+  const out = { img, ...r }; LAGER.set(nyckel, out); return out;
 }
 // bilden av en enda sak (byggrutan): 48×40 med saken i mitten
 export const itemIcon = (id) => bild('sak:' + id, 56, 44, (P) => {
-  const it = ITEMS.find((i) => i.id === id); const L = Pix(PW, PH);
-  RITA[id](L, it.x, it.y); L.kontur();
+  const it = ALLA.get(id); const L = Pix(PW, PH);
+  it.rita(L, it.x, it.y); L.kontur();
   let x0 = PW, y0 = PH, x1 = 0, y1 = 0; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (L.d[y * PW + x] >= 0) x0 = Math.min(x0, x);
   // saker i flera delar långt isär (vassen har en tuva på andra sidan dammen): bara delen till vänster, annars hamnade
   // allt utanför bilden och byggkortet visade ingen bild
@@ -154,9 +218,6 @@ export const itemIcon = (id) => bild('sak:' + id, 56, 44, (P) => {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = L.d[y * PW + x]; if (v >= 0) P.px(x + ox, y + oy, v); }
 });
 // ankungarna i dammen: en per räddad (högst 14 syns), simmar i lugna banor.
-// Bryggan, roddbåten, ankhuset, lyktan och vassen står i eller vid vattnet: en ankunge som simmar bakom dem (högre upp i bilden än sakens fot)
-// ritas före saken, som sedan läggs ovanpå, så att den simmar under bryggan och bakom båten i stället för över (a13).
-const I_VATTNET = ['brygga', 'bat', 'ankhus', 'lykta', 'vass'];
 // guldungen får en egen bana till vänster om bryggan, så att den aldrig göms under den (p4)
 export function duckPos(i, t, ras) {
   const sp = 0.12 + (i % 4) * 0.03, a = t * sp * (i & 1 ? 1 : -1) + i * 1.7, rx = 22 + (i * 13) % 40, ry = 10 + (i * 7) % 22;
@@ -192,7 +253,7 @@ export function duckList(nya = {}) {
 // o.dolj = bygget som växer fram (ritas inte ovanpå), o.nya = som i duckList, o.hoppa = platser som inte ritas (de flyger in)
 export function drawDucks(ctx, ox, oy, t, o = {}) {
   const lista = duckList(o.nya), n = lista.length;
-  const fasta = I_VATTNET.filter((id) => save.built.includes(id) && id !== o.dolj).map(itemLayer);
+  const fasta = strandItems().filter((it) => it.vatten && save.built.includes(it.id) && it.id !== o.dolj).map((it) => itemLayer(it.id));
   const bakom = (p) => fasta.filter((lg) => p.x + 6 >= lg.x0 && p.x - 6 <= lg.x1 && p.y + 8 >= lg.y0 && p.y - 1 <= lg.y1 && p.y + 7 < lg.y1);
   const ankor = []; for (let i = 0; i < n; i++) { if (o.hoppa?.has(i)) continue; const p = duckPos(i, t, lista[i].ras); ankor.push({ p, i, ras: lista[i].ras, bak: bakom(p) }); }
   const over = new Set();

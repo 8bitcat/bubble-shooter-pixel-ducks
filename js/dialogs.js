@@ -5,7 +5,7 @@ import { icon, bigStar, duckling, bubble } from './gfx.js';
 import { save, persist, hearts, maxHearts, nextHeartIn, fullHeartsAt, refillHearts, totStars, resetSave, dayNo } from './save.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
 import { buy, restore, priceText, canBuy, offerLeft } from './store.js';
-import { nextItem, ITEMS, itemIcon } from './pond.js';
+import { nextItem, itemIcon, strandItems, dammTitel } from './pond.js';
 import { VIK, PER_VIK, VIKAR, ANTAL } from './levels.js';
 import { GAVOR, giftReady, claimGift, streakNext } from './gift.js';
 import { LJUD, setLjud, sfx } from './sfx.js';
@@ -335,12 +335,12 @@ export function makeDialogs(G) {
     const nx = nextItem(), w = Math.min(204, V.W - 6), x = (V.W - w) / 2;
     const foot = nx ? t('Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar.', Math.max(0, nx.kost - save.feathers), t(nx.namn)) : t('Hela dammen är byggd!');
     // långa namn på två rader (u9) när skärmen räcker till; på låga skärmar (iPhone SE) tas namnen bort och bara bild + pris visas
-    const cw = Math.floor((w - 16) / 3), rader = ITEMS.map((it) => tvaRader(t(it.namn), cw - 2)), tva = rader.some((r) => r.length > 1);
+    const cw = Math.floor((w - 16) / 3), rader = strandItems().map((it) => tvaRader(t(it.namn), cw - 2)), tva = rader.some((r) => r.length > 1);
     const footH = paraH(foot, w - 16), rum = V.H - V.safeT - V.safeB - 50 - footH, compact = rum < 4 * 66, hog = tva && rum >= 4 * 75;
     const ch = compact ? 57 : hog ? 75 : 66, h = 40 + 4 * ch + footH, y = Math.max(V.safeT + 12, Math.min(Math.max(V.safeT + 22, (V.H - h) / 2), V.H - V.safeB - h - 2));
-    const p = panel(ctx, x, y, w, h, t('Dammen'), () => close());
+    const p = panel(ctx, x, y, w, h, t(dammTitel()), () => close());
     ctx.drawImage(icon('feather'), p.x, p.y - 1); text(ctx, String(save.feathers), p.x + 14, p.y + 2, { bold: true, color: K.ink });
-    ITEMS.forEach((it, i) => {
+    strandItems().forEach((it, i) => {
       const cx0 = p.x + (i % 3) * cw, cy0 = p.y + 14 + Math.floor(i / 3) * ch, mx = cx0 + cw / 2;
       const built = save.built.includes(it.id), cur = it === nx;
       if (cur) { ctx.fillStyle = 'rgba(246,208,80,0.35)'; ctx.fillRect(cx0, cy0, cw - 2, ch - 2); }

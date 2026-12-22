@@ -177,6 +177,9 @@ const ICON = {
   globe: (P) => { form(P, (x, y) => Math.hypot(x - 5.5, y - 5.5) <= 5, PAL.vatten); P.rect(3, 3, 3, 2, PAL.gras[1]); P.rect(6, 6, 3, 3, PAL.gras[1]); P.px(4, 5, PAL.gras[2]); },
   more: (P) => { form(P, (x, y) => (x <= 4 || x >= 7) && (y <= 4 || y >= 7) && x >= 1 && x <= 10 && y >= 1 && y <= 10, PAL.vatten); },
   book: (P) => { form(P, (x, y) => x >= 1 && x <= 10 && y >= 1 && y <= 10, PAL.rod); P.rect(2, 2, 1, 8, PAL.rod[3]); P.rect(4, 3, 5, 3, PAL.papper[0]); P.rect(9, 1, 1, 10, PAL.papper[1]); },
+  // s5: pilarna mellan stränderna
+  vanster: (P) => { form(P, (x, y) => x >= 2 && x <= 8 && Math.abs(y - 5.5) <= x - 1.5, PAL.papper, -0.2, 0.8); },
+  hoger: (P) => { form(P, (x, y) => x >= 3 && x <= 9 && Math.abs(y - 5.5) <= 9.5 - x, PAL.papper, 0.2, 0.8); },
   arrow: (P) => { form(P, (x, y) => (y <= 5 && x >= 4 && x <= 7) || (y > 5 && Math.abs(x - 5.5) <= 11 - y), PAL.gul); },
 };
 export const icon = (n) => bild('ikon:' + n, 12, 12, (P) => { (ICON[n] || ICON.star0)(P); P.kontur(); });
