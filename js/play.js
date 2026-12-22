@@ -23,6 +23,8 @@ export function makePlay(G, n) {
   let glass = [], flyers = [], landed = 0, slot = 0, settle = 0;
   // timrar i speltid (dt), så att Playwrights pausade klocka kan filma allt
   const timers = [], later = (s, f) => timers.push({ t: s, f });
+  // bubblan som fastnar glider sista biten till sin plats, och grannarna gungar 1 bildpunkt utåt (a7)
+  const nud = new Map();
   // layouten räknas om varje bildruta (telefonens storlek och säkra yta)
   const lay = () => {
     const bx = Math.round((V.W - BW) / 2), top = V.safeT + 40;
@@ -60,6 +62,15 @@ export function makePlay(G, n) {
     const at = (p) => toScreen(ly, cx(p.r, p.c), cy(p.r));
     const vis = (v) => (v.k === 'b' ? bubble('b', v.c, 0) : bubble(v.k, 0, 0));
     if (!res.popped.length && !res.freed.length && b.k === 'b') sfx('fast');
+    if (b.k !== 'bomb' && get(g, r, c)) {
+      const [ex, ey] = b.tr.end || [cx(r, c), cy(r)];
+      nud.set(r * 64 + c, { t: 0, dur: 0.06, ox: ex - cx(r, c), oy: ey - cy(r), glide: 1 });
+      for (const [a, b2] of neighbors(r, c)) {
+        if (!get(g, a, b2)) continue;
+        const vx = cx(a, b2) - cx(r, c), vy = cy(a) - cy(r), l = Math.hypot(vx, vy) || 1;
+        nud.set(a * 64 + b2, { t: -0.05, dur: 0.16, dx: vx / l, dy: vy / l });
+      }
+    }
     const del = res.popped.map((p, i) => i * 0.035);
     res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : PAL.sten[1], i }); });
     res.fell.forEach((p, i) => { const [x, y] = at(p); falls.push({ x, y, im: vis(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 40, vy: -30 - i * 2, t: -0.1 - i * 0.012 }); });
@@ -144,8 +155,12 @@ export function makePlay(G, n) {
     const clipY = ly.top - 6;   // bubblorna syns aldrig bakom HUD:en
     ctx.save(); ctx.beginPath(); ctx.rect(ly.bx, clipY, BW, ly.sy - 6 - clipY); ctx.clip();
     const wob = (r, c) => (Math.sin(V.t * 2 + r * 0.7 + c) > 0.97 ? 1 : 0);
+    for (const [k, nd] of nud) { nd.t += dt; if (nd.t >= nd.dur) nud.delete(k); }
     each(g, (v, r, c) => {
-      const [x, y] = toScreen(ly, cx(r, c), cy(r)); if (y < -10 || y > V.H) return;
+      let [x, y] = toScreen(ly, cx(r, c), cy(r)); if (y < -10 || y > V.H) return;
+      const nd = nud.get(r * 64 + c);
+      if (nd?.glide) { const k = Math.max(0, nd.t / nd.dur); x += nd.ox * (1 - k); y += nd.oy * (1 - k); }
+      else if (nd && nd.t > 0) { const a = Math.sin((nd.t / nd.dur) * Math.PI); x += Math.round(nd.dx * a); y += Math.round(nd.dy * a); }
       const im = v.k === 'b' ? bubble('b', v.c, v.is) : bubble(v.k, 0, 0);
       ctx.drawImage(im, Math.round(x - 8), Math.round(y - 8 + (v.k === 'duck' ? wob(r, c) : 0)));
     });
