@@ -4,6 +4,10 @@ Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning
 
 ## 2026-12-22
 
+- **Apprapporten efter 1.0** (tornet, `/rapport/bubble-shooter-pixel-ducks/`): fem flikar och 49 förslag (u1–u10, m1–m4,
+  a1–a15, s1–s10, p1–p10). Två fel från rapporten är rättade direkt (dfc5132) och byggs som 1.0 bygge 2 till TestFlight,
+  eftersom de stoppar spelet: knapparna tog inte fingertryck längre än en bildruta (a1), och «Köp mynt» från
+  «+5 drag» ledde aldrig tillbaka till banan (p1). Resten väljer Carl med rutorna i rapporten.
 - **Inskick utan att fråga:** 1.0 bygge 1 skickades in 22 dec med alla sju köp, AFTER_APPROVAL (rules/appstore.md).
   Kollat före: 0 fel mot APPLE-FEL.md och grundreglerna, guiden på 15 språk, Kina av, inga kraschrapporter, Carl INSTALLED.
 - **Ljud i 1.0: syntat i spelkoden (js/sfx.js), AI-ljuden kommer som självuppdatering.** Grundregel 3 vill ha ljud
