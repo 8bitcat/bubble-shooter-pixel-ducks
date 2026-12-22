@@ -14,6 +14,7 @@ import { fx } from './fx.js';
 import { fmtTid } from './home.js';
 import { APP_STORE_ID, BUNDLE, VERSION, WEB } from './conf.js';
 import { MORE_RESERV } from './more.js';
+import { bild, PAL } from './px.js';
 
 const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -21,6 +22,28 @@ const ease = (k) => 1 - (1 - k) * (1 - k);
 // med bindestreck), så jämnt som möjligt. Får inget ställe plats kortas raderna med … (u9)
 const VOKAL = /[aeiouyæøœı]/i, BOKSTAV = /\p{L}/u;
 const bas1 = (c) => (c || '').normalize('NFD')[0] || '';
+// kartans stjärnor: 5×5 med sel-out-kontur, ljuset uppifrån (u8)
+const STJ = ['..x..', '.xxx.', 'xxxxx', '.xxx.', '.x.x.'];
+const miniStjarna = (on) => bild('ministj:' + on, 7, 7, (P) => {
+  const R = on ? PAL.gul : [PAL.papper[3], PAL.papper[4], PAL.papper[4]];
+  STJ.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'x') P.px(x + 1, y + 1, R[y < 2 ? 0 : y < 3 ? 1 : 2]); }));
+  P.kontur();
+});
+// flikarnas korta viknamn på spelarens språk: ord som alla namnen delar (Bay, Cala, záliv …) och en gemensam ändelse
+// (-viken, -bucht, -lahti …) tas bort, sedan det längsta ordet som är kvar. «Vassviken» → «Vass», «Reed Bay» → «Reed» (u8)
+let vikKortL = null, vikKortN = null;
+export function vikKort() {
+  if (vikKortL === LANG) return vikKortN;
+  const ord = VIK.map((v) => t(v.namn).split(/\s+/)), sm = (s) => s.toLocaleLowerCase();
+  const delade = ord[0].filter((o) => ord.every((w) => w.some((x) => sm(x) === sm(o))));
+  let n = ord.map((w, i) => w.filter((x) => !delade.some((a) => sm(a) === sm(x))).join(' ') || t(VIK[i].namn));
+  let k = 0;
+  while (n.every((s) => s.length > k + 2) && n.every((s) => sm(s[s.length - 1 - k]) === sm(n[0][n[0].length - 1 - k]))) k++;
+  if (k >= 3) n = n.map((s) => s.slice(0, s.length - k));
+  n = n.map((s) => s.trim().split(/\s+/).sort((a, b) => b.length - a.length)[0].replace(/^[ldLD]['’]/, '').replace(/^[-–]+|[-–]+$/g, ''));
+  vikKortL = LANG; vikKortN = n.map((s) => s.charAt(0).toLocaleUpperCase() + s.slice(1));
+  return vikKortN;
+}
 export function tvaRader(s, maxW) {
   if (tw(s) <= maxW) return [s];
   const ch = [...s]; let best = null;
@@ -312,24 +335,29 @@ export function makeDialogs(G) {
     para(ctx, foot, p.x, p.y + 16 + 4 * ch, p.w, { color: K.brun2 });
   };
   // ---------- banorna (kartan): vikarna som flikar, 40 banor per vik ----------
+  // sex banor per rad (26 px = 52 pt), flikarna med vikarnas namn och stjärnor som går att se (u8)
   R.banor = (ctx) => {
-    const w = Math.min(196, V.W - 8), h = 236, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const COLS = 6, rader = Math.ceil(PER_VIK / COLS), RP = 73 + rader * 32 <= V.H - V.safeT - V.safeB - 14 ? 32 : 30;   // låga skärmar: 2 px tätare
+    const w = Math.min(196, V.W - 8), h = 73 + rader * RP, x = (V.W - w) / 2, y = Math.max(V.safeT + 12, Math.min(Math.max(V.safeT + 22, (V.H - h) / 2), V.H - V.safeB - h - 2));
     const p = panel(ctx, x, y, w, h, t('Banor'), () => close());
     D.vik ??= Math.min(VIKAR - 1, Math.floor((save.lvl - 1) / PER_VIK));
     text(ctx, `${t('Stjärnor')}: ${totStars()}`, p.x, p.y, { color: K.ink });
-    const tabW = Math.floor(p.w / VIKAR);
+    const tabW = Math.floor(p.w / VIKAR), kort = vikKort();
     for (let v = 0; v < VIKAR; v++) {
-      const open = save.lvl > v * PER_VIK; const tx = p.x + v * tabW;
-      button(ctx, tx, p.y + 12, tabW - 2, 20, String(v + 1), () => { if (open) D.vik = v; }, { stil: D.vik === v ? 'gul' : open ? 'papper' : 'gra', disabled: !open, onDisabled: () => { G.flash = { s: t('Klara bana {0} först', v * PER_VIK), life: 2 }; } });
+      const open = save.lvl > v * PER_VIK, tx = p.x + v * tabW, ty = p.y + 12, stil = D.vik === v ? 'gul' : open ? 'papper' : 'gra';
+      button(ctx, tx, ty, tabW - 2, 20, '', () => { if (open) D.vik = v; }, { stil, disabled: !open, onDisabled: () => { G.flash = { s: t('Klara bana {0} först', v * PER_VIK), life: 2 }; } });
+      // namnet i vanlig stil (fet tar för mycket plats), och följer knappen ner när den trycks
+      const d = hits.isHeld(tx, ty - 1, tabW - 2, 22) ? 2 : 0;
+      text(ctx, fit(kort[v], tabW - 6), tx + (tabW - 2) / 2, ty + 6 + d, { align: 'center', color: stil === 'gra' ? '#f0e4cc' : K.ink });
     }
-    text(ctx, t(VIK[D.vik].namn), x + w / 2, p.y + 38, { align: 'center', bold: true, color: K.ink });
-    const cw = Math.floor(p.w / 8);
+    text(ctx, t(VIK[D.vik].namn), x + w / 2, p.y + 36, { align: 'center', bold: true, color: K.ink });
+    const cw = Math.floor(p.w / COLS);
     for (let i = 0; i < PER_VIK; i++) {
-      const n = D.vik * PER_VIK + i + 1, cx0 = p.x + (i % 8) * cw, cy0 = p.y + 52 + Math.floor(i / 8) * 31, open = n <= save.lvl;
+      const n = D.vik * PER_VIK + i + 1, cx0 = p.x + (i % COLS) * cw, cy0 = p.y + 50 + Math.floor(i / COLS) * RP, open = n <= save.lvl;
       const st = save.stars[n] || 0;
       button(ctx, cx0, cy0, cw - 2, 22, open ? String(n) : '', () => close(() => G.play(n)), { stil: n === save.lvl ? 'gron' : open ? 'papper' : 'gra', disabled: !open, sound: 'klick', onDisabled: () => { G.flash = { s: t('Klara bana {0} först', save.lvl), life: 1.6 }; } });
       if (!open) ctx.drawImage(icon('lock'), cx0 + (cw - 14) / 2, cy0 + 4);
-      for (let s = 0; s < 3; s++) { ctx.fillStyle = s < st ? K.gul : 'rgba(42,28,30,0.25)'; ctx.fillRect(cx0 + (cw - 2) / 2 - 5 + s * 4, cy0 + 24, 3, 3); }
+      for (let s = 0; s < 3; s++) ctx.drawImage(miniStjarna(s < st), Math.round(cx0 + (cw - 2) / 2 - 11 + s * 7), cy0 + 23);
     }
   };
   // ---------- paus (K8) och meny ----------
