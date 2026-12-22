@@ -8,6 +8,11 @@
   "other": "{0} ankungar kvar"
  },
  {
+  "k": "{0} bubblor kvar i taket",
+  "one": "{0} bubbla kvar i taket",
+  "other": "{0} bubblor kvar i taket"
+ },
+ {
   "k": "{0} dagar i rad",
   "one": "{0} dag i rad",
   "other": "{0} dagar i rad"
@@ -16,6 +21,11 @@
   "k": "{0} dagar kvar",
   "one": "{0} dag kvar",
   "other": "{0} dagar kvar"
+ },
+ {
+  "k": "{0} fjäderbubblor kvar",
+  "one": "{0} fjäderbubbla kvar",
+  "other": "{0} fjäderbubblor kvar"
  },
  {
   "k": "{0} h kvar"
@@ -494,6 +504,9 @@
   "k": "Regnbåge"
  },
  {
+  "k": "Rensa de {0} översta raderna"
+ },
+ {
   "k": "Roddbåten"
  },
  {
@@ -550,6 +563,11 @@
  },
  {
   "k": "Språk"
+ },
+ {
+  "k": "Spräck {0} fjäderbubblor",
+  "one": "Spräck {0} fjäderbubbla",
+  "other": "Spräck {0} fjäderbubblor"
  },
  {
   "k": "Spräck bubblor bredvid åskbubblan så tar blixten hela raden."
@@ -619,6 +637,9 @@
  },
  {
   "k": "Vinterdammen"
+ },
+ {
+  "k": "Virvelviken"
  },
  {
   "k": "Visa inte igen"

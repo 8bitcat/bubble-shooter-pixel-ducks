@@ -138,9 +138,10 @@ export function makeDialogs(G) {
     K2.push([22, (by) => button(ctx, x + 12, by, bw, 22, t('Ge upp (−1 hjärta)'), () => close(() => { const fore = hearts(); G.loseHeart(); G.dlg.show('lost', { n: S.n, fore }); }), { stil: 'tra' })]);
     const h = 53 + tipsH + K2.reduce((s, [kh]) => s + kh + 6, 0) + 4, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Slut på drag!'));
-    const kvar = S.total - S.freed;
-    ctx.drawImage(bubble('duck'), x + w / 2 - 8, p.y);
-    text(ctx, tn(kvar, '{0} ankunge kvar', '{0} ankungar kvar'), x + w / 2, p.y + 20, { align: 'center', bold: true, color: K.ink });
+    // s9: banans mål (ankor, fjäderbubblor eller taket) ur play.js
+    const mr = S.malRad?.() || { bild: bubble('duck'), text: tn(S.total - S.freed, '{0} ankunge kvar', '{0} ankungar kvar') };
+    ctx.drawImage(mr.bild, x + w / 2 - 8, p.y);
+    text(ctx, fit(mr.text, p.w, { bold: true }), x + w / 2, p.y + 20, { align: 'center', bold: true, color: K.ink });
     para(ctx, tips, p.x, p.y + 34, p.w, { align: 'center', color: forst ? K.gron2 : K.brun2 });
     let by = p.y + 38 + tipsH;
     for (const [kh, rita] of K2) { rita(by); by += kh + 6; }
@@ -370,8 +371,11 @@ export function makeDialogs(G) {
   // ---------- banorna (kartan): vikarna som flikar, 40 banor per vik ----------
   // sex banor per rad (26 px = 52 pt), flikarna med vikarnas namn och stjärnor som går att se (u8)
   R.banor = (ctx) => {
-    const COLS = 6, rader = Math.ceil(PER_VIK / COLS), RP = 73 + rader * 32 <= V.H - V.safeT - V.safeB - 14 ? 32 : 30;   // låga skärmar: 2 px tätare
-    const w = Math.min(196, V.W - 8), h = 73 + rader * RP, x = (V.W - w) / 2, y = Math.max(V.safeT + 12, Math.min(Math.max(V.safeT + 22, (V.H - h) / 2), V.H - V.safeB - h - 2));
+    // s10: sex vikar ger två rader flikar när de ryms; låga skärmar får en rad och 2 px tätare rader
+    const COLS = 6, rader = Math.ceil(PER_VIK / COLS), rum = V.H - V.safeT - V.safeB - 14;
+    const TR = VIKAR > 5 && 73 + 22 + rader * 30 <= rum ? 2 : 1, EX = (TR - 1) * 22;
+    const RP = 73 + EX + rader * 32 <= rum ? 32 : 30;
+    const w = Math.min(196, V.W - 8), h = 73 + EX + rader * RP, x = (V.W - w) / 2, y = Math.max(V.safeT + 12, Math.min(Math.max(V.safeT + 22, (V.H - h) / 2), V.H - V.safeB - h - 2));
     const p = panel(ctx, x, y, w, h, t('Banor'), () => close());
     D.vik ??= Math.min(VIKAR - 1, Math.floor((save.lvl - 1) / PER_VIK));
     text(ctx, `${t('Stjärnor')}: ${totStars()}`, p.x, p.y, { color: K.ink });
@@ -380,18 +384,18 @@ export function makeDialogs(G) {
       ctx.drawImage(kistaIkon(), kx, p.y - 3); bar(ctx, kx + 14, p.y, 34, kistaVisat() / KISTA_MAL, 6, K.gul); text(ctx, s, p.x + p.w, p.y, { align: 'right', color: K.ink });
       if (kistaFull()) reddot(ctx, kx + 9, p.y - 5);
       hits.add(kx - 2, p.y - 9, p.x + p.w - kx + 4, 20, () => G.dlg.swap('kista', {})); }
-    const tabW = Math.floor(p.w / VIKAR), kort = vikKort();
+    const per = Math.ceil(VIKAR / TR), tabW = Math.floor(p.w / per), kort = vikKort();
     for (let v = 0; v < VIKAR; v++) {
-      const open = save.lvl > v * PER_VIK, tx = p.x + v * tabW, ty = p.y + 12, stil = D.vik === v ? 'gul' : open ? 'papper' : 'gra';
+      const open = save.lvl > v * PER_VIK, tx = p.x + (v % per) * tabW, ty = p.y + 12 + Math.floor(v / per) * 22, stil = D.vik === v ? 'gul' : open ? 'papper' : 'gra';
       button(ctx, tx, ty, tabW - 2, 20, '', () => { if (open) D.vik = v; }, { stil, disabled: !open, onDisabled: () => { G.flash = { s: t('Klara bana {0} först', v * PER_VIK), life: 2 }; } });
       // namnet i vanlig stil (fet tar för mycket plats), och följer knappen ner när den trycks
       const d = hits.isHeld(tx, ty - 1, tabW - 2, 22) ? 2 : 0;
       text(ctx, fit(kort[v], tabW - 6), tx + (tabW - 2) / 2, ty + 6 + d, { align: 'center', color: stil === 'gra' ? '#f0e4cc' : K.ink });
     }
-    text(ctx, t(VIK[D.vik].namn), x + w / 2, p.y + 36, { align: 'center', bold: true, color: K.ink });
+    text(ctx, t(VIK[D.vik].namn), x + w / 2, p.y + 36 + EX, { align: 'center', bold: true, color: K.ink });
     const cw = Math.floor(p.w / COLS);
     for (let i = 0; i < PER_VIK; i++) {
-      const n = D.vik * PER_VIK + i + 1, cx0 = p.x + (i % COLS) * cw, cy0 = p.y + 50 + Math.floor(i / COLS) * RP, open = n <= save.lvl;
+      const n = D.vik * PER_VIK + i + 1, cx0 = p.x + (i % COLS) * cw, cy0 = p.y + 50 + EX + Math.floor(i / COLS) * RP, open = n <= save.lvl;
       const st = save.stars[n] || 0;
       // s2: dagens bana är gul med en fjäder (dubbla fjädrar), om fjädern och numret ryms
       const dg = open && dagensOppen()?.n === n, fj = dg && tw(String(n), { bold: true }) + 15 <= cw - 4;
@@ -461,7 +465,8 @@ export function makeDialogs(G) {
   R.tip = (ctx, a) => {
     const w = Math.min(176, V.W - 16), th = paraH(a.text, w - 16), h = 70 + th, x = (V.W - w) / 2, y = (V.H - h) / 2;
     const p = panel(ctx, x, y, w, h, a.title);
-    if (a.bubbla) ctx.drawImage(bubble(a.bubbla, 1, a.is ? 1 : 0), x + w / 2 - 8, p.y);
+    if (a.bild) ctx.drawImage(a.bild, x + w / 2 - 8, p.y);
+    else if (a.bubbla) ctx.drawImage(bubble(a.bubbla, 1, a.is ? 1 : 0), x + w / 2 - 8, p.y);
     para(ctx, a.text, p.x, p.y + 20, p.w, { align: 'center', color: K.ink });
     button(ctx, x + 12, y + h - 30, w - 24, 22, t('Okej'), () => close(), { stil: 'gron' });
   };
