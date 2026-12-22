@@ -1,7 +1,9 @@
 // Spelskärmen: bubbeltaket med ankungarna, slungan, sikte med prickad linje (studs mot kanterna), hjälpmedlen och
 // dammremsan nertill dit de räddade ankungarna flaxar. Logiken ligger i grid.js; här är ritning, inmatning och känsla.
 import { V, K, hits, iconButton, text, tw, counter, plank, fit } from './ui.js';
-import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
+import { bubble, duckling, sling, keeper, icon, klot, RAMP } from './gfx.js';
+import { banScen, molnBild, stolpbild, balkbild } from './rita.js';
+import { vinterNu } from './sasong.js';
 import { css, PAL, hash, Pix } from './px.js';
 import { trace, resolve, virvla, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
 import { level, VIK, malKvar, TAK_RADER } from './levels.js';
@@ -15,7 +17,6 @@ const DEG = Math.PI / 180, SPEED = 470;
 // ---------- de nya bubblorna och målens ikoner (s9, s10), ritade här i Drömgården-stilen ----------
 const BILD = new Map(), CREAM = 0xfff8ec;
 const lagra = (key, f) => { let c = BILD.get(key); if (!c) { c = f(); BILD.set(key, c); } return c; };
-const klot = (P, ramp, rad = 6.6) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const dx = x - 7.5, dy = y - 7.5; if (Math.hypot(dx, dy) > rad) continue; const s = (dx * 0.55 + dy * 0.8) / rad; P.px(x, y, ramp[s < -0.5 ? 0 : s < 0.15 ? 1 : s < 0.62 ? 2 : 3]); } };
 // fjädern som ligger snett över fjäderbubblan: gräddvit fana med ljuset från vänster, brun penna och egen kontur
 const fjader16 = () => lagra('fjader16', () => {
   const P = Pix(16, 16), x0 = 4, y0 = 12, ux = 7, uy = -9, len = Math.hypot(ux, uy);
@@ -39,7 +40,7 @@ export const virvelBild = (f = 0) => lagra('virvel:' + (f & 3), () => {
     const a = (f & 3) * Math.PI / 4 + arm * Math.PI + t * 2.2 * Math.PI, r = 0.7 + t * 5.2;
     P.px(Math.round(7.5 + Math.cos(a) * r - 0.5), Math.round(7.5 + Math.sin(a) * r - 0.5), t < 0.55 ? CREAM : V0[0]);
   }
-  P.px(7, 7, V0[4]); P.px(8, 8, V0[4]); P.kontur(); P.px(4, 3, CREAM); P.px(3, 4, CREAM); return P.canvas();
+  P.px(7, 7, V0[4]); P.px(8, 8, V0[4]); P.kontur(); P.rect(4, 2, 2, 1, CREAM); P.px(3, 3, CREAM); P.px(2, 4, CREAM); return P.canvas();
 });
 // takets ikon (målet «rensa de översta raderna»): en bjälke med fem små bubblor under
 export const takIkon = () => lagra('ikon:tak', () => {
@@ -52,6 +53,9 @@ export const takIkon = () => lagra('ikon:tak', () => {
 });
 // bilden för en cell i taket
 const cellBild = (v) => (v.k === 'b' ? (v.fj ? fjBubbla(v.c, v.is) : bubble('b', v.c, v.is)) : v.k === 'virvel' ? virvelBild(Math.floor(V.t * 8)) : bubble(v.k, 0, 0));
+
+// stubben som nästa bubbla ligger på
+const stubbe = () => lagra('stubbe', () => { const P = Pix(22, 13), T = PAL.tra; P.rect(2, 3, 18, 8, T[2]); P.rect(2, 3, 4, 8, T[1]); P.rect(16, 3, 4, 8, T[3]); for (const x of [8, 12, 15]) P.rect(x, 6, 1, 5, T[3]); P.rect(1, 10, 3, 2, T[2]); P.rect(18, 10, 3, 2, T[3]); P.ellips(10, 3, 9, 2, 0xf4d0a0); P.ellips(11, 3, 9, 2, 0xf4d0a0); P.ellips(10, 3, 5, 1, T[1]); P.rect(9, 3, 4, 1, 0xf4d0a0); P.kontur(); return P.canvas(); });
 
 export function makePlay(G, n) {
   // s8: vinterbanorna 1001–1010. En bana som spelaren redan har klarat spelas alltid som förut, med ankmålet (s9)
@@ -264,7 +268,6 @@ export function makePlay(G, n) {
   function swap() { if (intro) { endIntro(); load = null; dropT = 0; } if (ball || special || load) return; [cur, nxt] = [nxt, cur]; swapT = SWAP; sfx('klick'); G.guide?.event('byt'); }
 
   // ---------- ritning ----------
-  const SKY = css(PAL.vatten[0]), MOLN = '#fff8ec';
   function draw(ctx, dt) {
     const ly = lay();
     for (let i = timers.length - 1; i >= 0; i--) { const tm = timers[i]; tm.t -= dt; if (tm.t <= 0) { timers.splice(i, 1); tm.f(); } }
@@ -276,21 +279,22 @@ export function makePlay(G, n) {
     else S.scroll += (ts - S.scroll) * Math.min(1, dt * 6);
     let sh = 0; if (shake > 0) { shake -= dt; sh = Math.round(Math.sin(V.t * 70) * 3); }
     ctx.save(); ctx.translate(sh, 0);
-    // himlen, molnen och trädraden längst bak
-    ctx.fillStyle = SKY; ctx.fillRect(0, 0, V.W, V.H);
-    for (let i = 0; i < 3; i++) { const x = Math.round(((V.t * (3 + i) + i * 80) % (V.W + 60)) - 40), y = ly.top + 30 + i * 60; ctx.fillStyle = MOLN; ctx.fillRect(x, y, 22, 4); ctx.fillRect(x + 4, y - 3, 12, 3); ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(x + 2, y + 4, 18, 1); }
-    // sidostolparna (bollen studsar mot dem) och bjälken i taket
-    const T = PAL.tra.map(css), bw = ly.bx;
-    for (const x0 of [0, ly.bx + BW]) {
-      ctx.fillStyle = T[2]; ctx.fillRect(x0, 0, bw, V.H);
-      ctx.fillStyle = T[1]; ctx.fillRect(x0 + (x0 ? 1 : 0), 0, bw - 1, V.H);
-      ctx.fillStyle = T[0]; ctx.fillRect(x0 + (x0 ? 1 : 0), 0, 1, V.H);
-      ctx.fillStyle = T[3]; ctx.fillRect(x0 ? x0 : bw - 1, 0, 1, V.H);
-      for (let y = (-Math.round(S.scroll) % 24 + 24) % 24; y < V.H; y += 24) { ctx.fillStyle = T[3]; ctx.fillRect(x0 + 2, y, bw - 4, 1); ctx.fillRect(x0 + 4, y + 10, 1, 1); }
-    }
+    // vikens landskap (rita.js): himlen, bergen eller kullarna, sjön, skogen, hitre stranden och dammremsan; molnen driver
+    const wy = V.H - Math.max(8, V.safeB), mark = ly.sy + 14, vinter = vinterNu(), vik = L.vik | 0;
+    ctx.drawImage(banScen(vik, vinter, V.W, V.H, mark, wy), 0, 0);
+    for (let i = 0; i < 4; i++) ctx.drawImage(molnBild(vinter ? 1 : vik, i), Math.round(((V.t * (2 + i * 0.7) + i * 71 + 20) % (V.W + 90)) - 45), Math.round(ly.top - 26 + i * (mark - ly.top) * 0.19));
+    // vintern och Isviken: glesa snöflingor bakom bubblorna. Åskviken: regn. Maskrosviken: frön som driver
+    if (vinter || vik === 1) for (let i = 0; i < 26; i++) { const y = (V.t * (9 + i % 5 * 3) + i * 47) % mark, x = (i * 37 + Math.sin(V.t * 0.8 + i) * 5 + V.W) % V.W; ctx.fillStyle = i % 3 ? '#fff8ec' : '#dceef4'; ctx.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
+    else if (vik === 4) { ctx.fillStyle = '#c4d4dc'; for (let i = 0; i < 30; i++) { const y = (V.t * 150 + i * 61) % (mark + 20) - 10, x = (i * 43 - y * 0.2 + V.W * 2) % V.W; ctx.fillRect(Math.round(x), Math.round(y), 1, 3); ctx.fillRect(Math.round(x) - 1, Math.round(y) + 3, 1, 2); } }
+    else if (vik === 3) for (let i = 0; i < 9; i++) { const x = Math.round((V.t * (5 + i % 3) + i * 53) % (V.W + 10)) - 5, y = Math.round(ly.top + 60 + i * 24 + Math.sin(V.t * 0.7 + i * 2) * 7); if (y > mark - 8) continue; ctx.fillStyle = '#fff8ec'; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 1); ctx.fillStyle = css(PAL.jord[1]); ctx.fillRect(x, y + 1, 1, 2); }
+    // sidostolparna (bollen studsar mot dem) står på marken, och bjälken i taket
+    const bw = ly.bx, topp = ((-Math.round(S.scroll) % 48) + 48) % 48 - 48;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, V.W, mark + 4); ctx.clip();
+    for (let y = topp; y < mark + 4; y += 48) { ctx.drawImage(stolpbild(bw, vik, vinter, 0), 0, y); ctx.drawImage(stolpbild(V.W - ly.bx - BW, vik, vinter, 1), ly.bx + BW, y); }
+    ctx.restore(); ctx.fillStyle = 'rgba(30,26,20,0.28)'; ctx.fillRect(0, mark + 4, bw + 1, 2); ctx.fillRect(ly.bx + BW - 1, mark + 4, bw + 1, 2);
     const beamY = ly.top - Math.round(S.scroll) - 6;
     if (beamY < ly.top - 6) { ctx.fillStyle = K.ink; ctx.fillRect(ly.bx, ly.top - 7, BW, 1); ctx.fillStyle = 'rgba(42,28,30,0.25)'; ctx.fillRect(ly.bx, ly.top - 6, BW, 3); }
-    if (beamY > -8 && beamY >= ly.top - 6) { ctx.fillStyle = K.ink; ctx.fillRect(ly.bx - 2, beamY - 1, BW + 4, 8); ctx.fillStyle = T[1]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 5); ctx.fillStyle = T[0]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 1); ctx.fillStyle = T[3]; ctx.fillRect(ly.bx - 2, beamY + 5, BW + 4, 1); }
+    if (beamY > -8 && beamY >= ly.top - 6) ctx.drawImage(balkbild(BW + 6, vinter), ly.bx - 3, beamY - 2);
     // bubblorna
     const clipY = ly.top - 6;   // bubblorna syns aldrig bakom HUD:en
     ctx.save(); ctx.beginPath(); ctx.rect(ly.bx, clipY, BW, ly.sy - 6 - clipY); ctx.clip();
@@ -377,7 +381,7 @@ export function makePlay(G, n) {
       const p = tr.path; let shownBounce = false;
       for (let i = 1; i < p.length; i++) {
         const s = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-        for (let d = (6 - acc % 6) % 6; d < s; d += 6) { const k = d / s, [sx, sy] = toScreen(ly, p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k); if (sy < ly.sy - 10) { ctx.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 2, 2); } }
+        for (let d = (6 - acc % 6) % 6; d < s; d += 6) { const k = d / s, [sx, sy] = toScreen(ly, p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k); if (sy < ly.sy - 10) { const X = Math.round(sx) - 1, Y = Math.round(sy) - 1, f = ctx.fillStyle; ctx.fillStyle = 'rgba(42,28,30,0.5)'; ctx.fillRect(X, Y + 1, 3, 2); ctx.fillStyle = f; ctx.fillRect(X, Y, 2, 2); } }
         acc += s; if (i > 1) shownBounce = true;
       }
       void shownBounce;
@@ -394,15 +398,14 @@ export function makePlay(G, n) {
       if (ball.d >= ball.len) { const b = ball; ball = null; land(b); }
     }
     // marken, slungan, dammvaktaren och nästa bubbla
-    const gy = ly.sy + 14;
-    ctx.fillStyle = css(PAL.gras[3]); ctx.fillRect(0, gy - 1, V.W, 1);
-    ctx.fillStyle = css(PAL.gras[1]); ctx.fillRect(0, gy, V.W, V.H - gy);
-    for (let i = 0; i < 24; i++) { const x = Math.floor(hash(i, 5, 2) * V.W), y = gy + 3 + Math.floor(hash(i, 6, 2) * 30); ctx.fillStyle = css(i % 4 ? PAL.gras[3] : PAL.gras[0]); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1); ctx.fillRect(x + 1, y - 1, 1, 1); }
+    // allt som faller stannar bakom markens kant: rita om marken från landskapet ovanpå
+    ctx.drawImage(banScen(vik, vinter, V.W, V.H, mark, wy), bw + 1, mark + 1, V.W - 2 * bw - 2, V.H - mark - 1, bw + 1, mark + 1, V.W - 2 * bw - 2, V.H - mark - 1);
+    ctx.fillStyle = 'rgba(30,26,20,0.26)'; for (const [x, w] of [[ly.sx - 46, 18], [ly.sx - 8, 16]]) { ctx.fillRect(x, mark, w, 3); ctx.fillRect(x + 2, mark - 1, w - 4, 5); }
     const sl = sling(); ctx.drawImage(sl, ly.sx - 12, ly.sy - 8);
     // gummibandet och bubblan i slungan
     const pull = aim ? 3 : 0;
-    ctx.fillStyle = css(PAL.rod[2]); ctx.fillRect(ly.sx - 9, ly.sy - 4, 7, 1); ctx.fillRect(ly.sx + 3, ly.sy - 4, 7, 1);
-    const kp = keeper(Math.floor(V.t * 2) % 2 && !aim ? 1 : 0); ctx.drawImage(kp, ly.sx - 44, ly.sy - 14);
+    for (const s of [-1, 1]) for (let k = 0; k <= 7; k++) { const X = ly.sx + s * (9 - k) - (s < 0 ? 1 : 0), Y = ly.sy - 3 + Math.round(k / 7 * (3 + pull)); ctx.fillStyle = css(PAL.rod[1]); ctx.fillRect(X, Y, 1, 1); ctx.fillStyle = css(PAL.rod[3]); ctx.fillRect(X, Y + 1, 1, 1); }
+    const kp = keeper(Math.floor(V.t * 2) % 2 && !aim ? 1 : 0); ctx.drawImage(kp, ly.sx - 48, ly.sy - 16);
     // bubblan i slungan och nästa bubbla (tryck = byt) med ordet «Byt» under (K3); mittpunkterna P0 och P1
     const nx = ly.sx + 30, ny0 = ly.sy - 2, P0 = [ly.sx, ly.sy + pull], P1 = [nx, ny0 + 1];
     let cp = P0, np = P1, visN = true;
@@ -417,7 +420,7 @@ export function makePlay(G, n) {
       if (k >= 1) load = null;
     }
     if (dropT > 0) { dropT -= dt; if (dropT > 0.15) visN = false; else np = [P1[0], P1[1] - 10 * Math.max(0, dropT) / 0.15]; }   // ny bubbla faller ner vid Byt
-    ctx.fillStyle = 'rgba(42,28,30,0.35)'; ctx.fillRect(nx - 9, ny0 + 7, 18, 3);
+    ctx.drawImage(stubbe(), nx - 11, ny0 + 5);
     if (intro) ctx.drawImage(bubble('b', cur), P1[0] - 8, P1[1] - 8);   // slungan laddas när början är klar
     else {
       if (visN) ctx.drawImage(bubble('b', nxt), Math.round(np[0] - 8), Math.round(np[1] - 8));
@@ -435,11 +438,8 @@ export function makePlay(G, n) {
       G.targets['boost_' + k] = [bxs[i] - 4, by - 2, 32, 37];
     });
     // dammremsan längst ner: vattnet och ankungarna som landat
-    const wy = V.H - Math.max(8, V.safeB);
-    ctx.fillStyle = css(PAL.vatten[2]); ctx.fillRect(0, wy, V.W, V.H - wy);
-    ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(0, wy, V.W, 1);
-    for (let i = 0; i < 8; i++) { const x = Math.floor((i * 29 + V.t * 6) % V.W); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x, wy + 3 + (i % 3), 3, 1); }
-    for (const d of pond) { d.t += dt; d.x += Math.sin(d.t * 0.8) * 0.15; ctx.drawImage(duckling(0, 1), Math.round(d.x - 6), wy - 6 + (Math.floor(d.t * 2) % 2)); }
+    for (let i = 0; i < 9; i++) { const x = Math.floor((i * 29 + V.t * 5) % (V.W + 8)) - 4, y = wy + 5 + (i * 5) % 11; if (y >= V.H - 1) continue; ctx.fillStyle = i % 3 ? css(PAL.vatten[0]) : '#fff8ec'; ctx.fillRect(x, y, 3 + i % 3, 1); }
+    for (const d of pond) { d.t += dt; d.x += Math.sin(d.t * 0.8) * 0.15; ctx.drawImage(duckling(0, 1), Math.round(d.x - 6), wy - 3 + (Math.floor(d.t * 2) % 2)); }
     // ankungarna som hoppat ur glaset: ett hopp uppåt (0,22 s), sedan flaxar de i en båge ner till remsan (1 s)
     for (let i = flyers.length - 1; i >= 0; i--) {
       const f = flyers[i]; f.t += dt;
@@ -493,8 +493,8 @@ export function makePlay(G, n) {
     G.targets.mal = [ax, y, 40, 30];
     // dragen (röda och pulserande de sista tre)
     const low = S.left <= 3, dx = V.W - 46, s = String(Math.max(0, S.left));
-    ctx.fillStyle = K.ink; ctx.fillRect(dx, y, 40, 18); ctx.fillStyle = low ? (Math.sin(V.t * 10) > 0 ? K.rod : K.rod2) : K.brun; ctx.fillRect(dx + 1, y + 1, 38, 16);
-    text(ctx, s, dx + 20, y + 5, { align: 'center', bold: true, color: K.cream });
+    plank(ctx, dx, y, 40, 18, low ? (Math.sin(V.t * 10) > 0 ? PAL.rod : [PAL.rod[1], PAL.rod[2], PAL.rod[3], PAL.rod[3]]) : null);
+    text(ctx, s, dx + 20, y + 5, { align: 'center', bold: true, color: K.cream, shadow: K.ink });
     text(ctx, t('Drag'), dx + 20, y + 21, { align: 'center', color: K.cream, outline: K.ink });
     G.targets.drag = [dx, y, 40, 30];
   }

@@ -2,6 +2,7 @@
 // platserna på dammen i home.js och anropen från spelet i app.js.
 import { save, persist, dayNo } from './save.js';
 import { PAL, bild, hash, css } from './px.js';
+import { boll } from './rita.js';
 import { icon } from './gfx.js';
 import { text, tw } from './font.js';
 import { hits, V } from './ui.js';
@@ -158,17 +159,15 @@ const T = PAL.tra, GU = PAL.gul;
 // kistan på dammens strand, 18×16; oppen = locket uppfällt och guldet syns
 export const kistaBild = (oppen = 0) => bild('kista:' + oppen, 18, 16, (P) => {
   P.skugga(9, 14, 8, 1, 0.3);
-  P.rect(2, 7, 14, 7, T[1]); P.rect(2, 7, 1, 7, T[0]); P.rect(15, 7, 1, 7, T[3]); P.rect(3, 12, 12, 2, T[2]);
-  P.rect(3, 9, 12, 1, T[2]);
-  for (const x of [5, 11]) { P.rect(x, 7, 2, 7, GU[2]); P.rect(x, 7, 1, 7, GU[1]); }
+  P.rect(2, 7, 14, 7, T[1]); P.rect(2, 7, 1, 7, T[0]); P.rect(15, 7, 1, 7, T[3]); P.rect(2, 10, 14, 1, T[2]); P.rect(2, 13, 14, 1, T[3]); P.rect(3, 11, 11, 1, T[0]);
+  for (const x of [3, 13]) { P.rect(x, 7, 2, 7, GU[2]); P.rect(x, 7, 1, 7, GU[1]); P.px(x, 9, GU[0]); P.px(x + 1, 12, GU[3]); }
   if (!oppen) {
-    P.rect(2, 3, 14, 4, T[1]); P.rect(3, 2, 12, 1, T[0]); P.rect(2, 3, 14, 1, T[0]); P.rect(2, 6, 14, 1, T[3]);
-    for (const x of [5, 11]) { P.rect(x, 2, 2, 5, GU[2]); P.rect(x, 2, 1, 5, GU[1]); }
-    P.rect(8, 5, 2, 4, GU[1]); P.px(8, 5, GU[0]); P.px(9, 8, GU[3]);
+    P.rect(2, 3, 14, 4, T[1]); P.rect(3, 1, 12, 2, T[0]); P.rect(2, 3, 13, 1, T[0]); P.rect(2, 5, 14, 1, T[2]); P.rect(2, 6, 14, 1, T[3]);
+    for (const x of [3, 13]) { P.rect(x, 1, 2, 6, GU[2]); P.rect(x, 1, 1, 6, GU[1]); P.px(x, 2, GU[0]); }
+    P.rect(7, 5, 4, 5, GU[1]); P.rect(7, 5, 2, 1, GU[0]); P.rect(10, 6, 1, 4, GU[2]); P.rect(8, 7, 2, 2, T[4]);   // låset med stjärnans hål
   } else {
-    P.rect(3, 6, 12, 1, T[4]); P.rect(4, 5, 10, 2, GU[1]); P.px(5, 5, GU[0]); P.px(9, 4, GU[0]); P.px(10, 5, GU[0]); P.px(12, 5, GU[2]);
-    P.rect(2, 0, 14, 3, T[2]); P.rect(3, 0, 12, 1, T[1]); P.rect(2, 3, 14, 1, T[3]);
-    for (const x of [5, 11]) P.rect(x, 0, 2, 3, GU[2]);
+    P.rect(3, 6, 12, 1, T[4]); for (const [x, y] of [[4, 5], [7, 4], [10, 5], [12, 4], [6, 6], [9, 6], [12, 6]]) { P.rect(x, y, 3, 2, GU[1]); P.px(x, y, GU[0]); P.px(x + 2, y + 1, GU[2]); } P.px(8, 3, 0xfff8ec);
+    P.rect(2, 0, 14, 3, T[2]); P.rect(3, 0, 12, 1, T[1]); P.rect(2, 3, 14, 1, T[4]); for (const x of [3, 13]) P.rect(x, 0, 2, 3, GU[2]);
   }
   P.kontur();
 });
@@ -186,9 +185,8 @@ export function x2(ctx, x, y) {
 }
 // kistan som liten ikon (kartans rad), 12×12
 export const kistaIkon = () => bild('kista:ikon', 12, 12, (P) => {
-  P.rect(1, 5, 10, 5, T[1]); P.rect(1, 5, 1, 5, T[0]); P.rect(10, 5, 1, 5, T[3]); P.rect(2, 9, 8, 1, T[2]);
-  P.rect(1, 2, 10, 3, T[1]); P.rect(2, 1, 8, 1, T[0]); P.rect(1, 4, 10, 1, T[3]);
-  P.rect(5, 3, 2, 3, GU[1]); P.px(5, 3, GU[0]);
+  P.rect(1, 5, 10, 5, T[1]); P.rect(1, 5, 1, 5, T[0]); P.rect(10, 5, 1, 5, T[3]); P.rect(1, 9, 10, 1, T[3]); P.rect(1, 2, 10, 3, T[1]); P.rect(2, 1, 8, 1, T[0]); P.rect(1, 2, 9, 1, T[0]); P.rect(1, 4, 10, 1, T[3]);
+  for (const x of [2, 9]) { P.rect(x, 1, 1, 9, GU[1]); P.px(x, 8, GU[2]); } P.rect(5, 4, 2, 3, GU[1]); P.px(5, 4, GU[0]); P.px(6, 6, GU[3]);
   P.kontur();
 });
 
@@ -204,16 +202,11 @@ export const bankSyns = () => save.guide.klar && (save.bank > 0 || save.bankSist
 // bössan: en rosa ankformad sparbössa i lergods med myntspringa på ryggen; ett mynt i springan när den kan öppnas
 const RO = PAL.rosa;
 export const bankBild = (redo = 0) => bild('bank:' + redo, 18, 16, (P) => {
-  P.skugga(9, 14, 8, 1, 0.3);
-  P.ellips(8, 10, 6, 4, RO[1]); P.rect(3, 12, 11, 1, RO[2]); P.rect(4, 13, 9, 1, RO[3]);
-  P.rect(4, 7, 4, 1, RO[0]); P.px(3, 8, RO[0]);
-  P.rect(2, 8, 2, 2, RO[1]); P.px(1, 8, RO[2]);   // stjärten
-  P.ellips(13, 5, 3, 3, RO[1]); P.rect(12, 3, 2, 1, RO[0]); P.px(11, 4, RO[0]);
-  P.rect(16, 5, 2, 2, 0xf08a28); P.px(17, 6, 0xc86a1a);   // näbben
-  P.px(14, 4, PAL.kontur);
-  P.rect(5, 9, 4, 1, RO[2]); P.rect(6, 10, 3, 1, RO[3]);   // vingen
-  P.rect(6, 6, 4, 1, RO[3]);   // springan
-  if (redo) { P.rect(7, 3, 2, 3, GU[1]); P.px(7, 3, GU[0]); P.px(8, 5, GU[2]); }
-  P.rect(5, 14, 2, 1, RO[3]); P.rect(10, 14, 2, 1, RO[3]);   // fötterna
+  P.skugga(9, 14, 8, 1, 0.3); boll(P, 7, 10, 6, 4, RO); boll(P, 12, 5, 3, 3, RO); P.rect(9, 7, 4, 2, RO[1]);
+  P.rect(1, 6, 2, 3, RO[1]); P.px(1, 5, RO[0]); P.px(0, 5, RO[0]); P.rect(15, 5, 2, 1, 0xffa040); P.rect(15, 6, 2, 1, 0xd86820);   // stjärten och näbben
+  P.rect(13, 4, 1, 2, PAL.kontur); P.px(11, 3, 0xfff8ec); P.px(12, 7, RO[2]); P.rect(3, 8, 3, 1, 0xfff0f0);
+  P.rect(4, 10, 5, 1, RO[2]); P.rect(5, 11, 4, 1, RO[3]); P.px(3, 9, RO[2]); P.rect(5, 6, 5, 1, RO[3]);   // vingen och springan
+  if (redo) { P.rect(6, 2, 3, 4, GU[1]); P.rect(6, 2, 1, 3, GU[0]); P.px(8, 5, GU[2]); P.px(7, 3, GU[2]); }
+  P.rect(4, 14, 3, 1, 0xf08a28); P.rect(9, 14, 3, 1, 0xf08a28);
   P.kontur();
 });
