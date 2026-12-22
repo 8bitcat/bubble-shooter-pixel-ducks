@@ -41,9 +41,10 @@ if (scen === 'alla' || scen === 'start') {
   await tapT('spela'); await page.waitForTimeout(800); await snap('09-bana2');
 }
 if (scen === 'alla' || scen === 'rutor') {
-  await open('', { v: 1, lvl: 12, stars: { 1: 3, 2: 2 }, feathers: 44, coins: 1250, built: ['brygga', 'nackros', 'vass'], ducks: 9, raser: { gul: 9 }, guide: { steg: 5, klar: true }, sessions: 4, wins: 11, giftDay: -1 });
+  await open('', { v: 1, lvl: 12, stars: { 1: 3, 2: 2 }, feathers: 44, coins: 1250, built: ['brygga', 'nackros', 'vass'], ducks: 9, raser: { gul: 9 }, guide: { steg: 5, klar: true }, sessions: 4, wins: 11, giftDay: -1, foreAv: true, bank: 1350, kista: 12 });
   await snap('10-start');
-  for (const r of ['gift', 'shop', 'banor', 'dammen', 'meny', 'hearts', 'lang', 'more']) { await S(`window.__dk.G.dlg.show('${r}')`); await page.waitForTimeout(400); await snap('11-' + r); await S('window.__dk.G.dlg.open=null'); }
+  for (const r of ['gift', 'shop', 'banor', 'dammen', 'meny', 'hearts', 'lang', 'more', 'kista', 'ankbok', 'jakt', 'bank']) { await S(`window.__dk.G.dlg.show('${r}')`); await page.waitForTimeout(400); await snap('11-' + r); await S('window.__dk.G.dlg.open=null'); }
+  await S("window.__dk.G.dlg.show('fore', { n: 12, gratis: ['bomb'] })"); await page.waitForTimeout(400); await snap('11-fore'); await S('window.__dk.G.dlg.open=null');   // s7: rutan före banan (foreAv i sparfilen hoppar över den nedan)
   await S('window.__dk.G.play(41)'); await page.waitForTimeout(700); await snap('12-bana41-tips');
   await S('window.__dk.G.dlg.open=null; window.__dk.G.play(150)'); await page.waitForTimeout(700); await S('window.__dk.G.dlg.open=null'); await page.waitForTimeout(200); await snap('13-bana150');
   await S('window.__dk.G.play(12)'); await page.waitForTimeout(1500); await S('window.__dk.G.scene.S.left=0; window.__dk.G.scene.S.over=true; window.__dk.G.lose(window.__dk.G.scene.S)'); await page.waitForTimeout(500); await snap('14-slut-pa-drag');

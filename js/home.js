@@ -1,7 +1,9 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
-import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit } from './ui.js';
-import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammFarg } from './pond.js';
+import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit, reddot } from './ui.js';
+import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammFarg, vy, strandItems } from './pond.js';
+import { inWater } from './strand.js';
+import { vinterOppen } from './vinter.js';
 import { dammVal } from './dammval.js';
 import { save, persist, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
@@ -12,6 +14,7 @@ import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild, bokNagonRedo, jaktOppen, bankSyns, bankBild, BANK_MIN, BANK_MAX } from './meta.js';
 
 // Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
 // räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
@@ -87,6 +90,57 @@ export function makeHome(G) {
     G.st8('bygge', { plats: it.id }); if (save.built.length === 1) G.st8Once('forsta_bygge');
     G.guide.event('bygg');
   }
+  // en sak på stranden: bilden (18×16) på dammens plats (sx, sy), en rad text under och en tryckyta på 26×30
+  function sak(ctx, L, sx, sy, im, s, f, o = {}) {
+    const x = L.px + sx, y = L.py + sy, hopp = o.full ? -Math.round(Math.abs(Math.sin(V.t * 4)) * 2) : 0, d = hits.isHeld(x - 4, y - 4, 26, 30) ? 1 : 0;
+    ctx.drawImage(im, x, y + hopp + d);
+    text(ctx, s, x + 9, y + 17, { align: 'center', color: K.cream, outline: K.ink });
+    if (o.full) { reddot(ctx, x + 15, y - 2); if (Math.random() < 0.03) fx.glitter(x + 9, y + 4, 2); }
+    hits.add(x - 4, y - 4, 26, 30, f);
+  }
+  // Kistan och Ankbanken står på marken ovanför vattnet. Stränderna (s5) har byggen överallt, så platsen räknas ut per
+  // strand: närmast önskat läge (kistan till vänster, banken till höger) där inget bygge (byggt eller inte), inget vatten,
+  // ingen snöflinga (s8) och ingen pil finns. Sparas per strand, vinter och dammens höjd.
+  const PLATS = new Map();
+  function platser(L) {
+    const s = vy(), vi = vinterOppen(), key = `${s}:${vi ? 1 : 0}:${L.px}:${L.py}`;
+    if (PLATS.has(key)) return PLATS.get(key);
+    const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+    const g = c.getContext('2d'); for (const it of strandItems(s)) g.drawImage(itemLayer(it.id).img, 0, 0);
+    const a = g.getImageData(0, 0, PW, PH).data, fyllt = (x, y) => x < 0 || y < 0 || x >= PW || y >= PH ? false : a[(y * PW + x) * 4 + 3] > 0;
+    const hinder = [];
+    if (vi) { const vy0 = Math.max(V.safeT + 26, L.py - 28) - L.py, vx0 = Math.round(V.W / 2 - 12) - L.px; hinder.push([vx0 - 6, vy0 - 4, 36, 34]); }
+    // överst får inget gå in under räknarna (på iPhone SE ligger de över dammens överkant)
+    const xMin = Math.max(2, 4 - L.px), xMax = Math.min(PW - 20, V.W - L.px - 24), yMin = Math.max(2, V.safeT + 32 - L.py);
+    // poäng: bygget som skyms (antal bildpunkter) väger tungt, avståndet till önskat läge lätt; vatten, snöflingan och
+    // den andra saken är förbjudna
+    const poang = (x, y, px0, py0) => {
+      if (hinder.some(([hx, hy, hw, hh]) => x - 4 < hx + hw && x + 22 > hx && y - 4 < hy + hh && y + 26 > hy)) return 1e9;
+      for (const [xx, yy] of [[x, y + 14], [x + 18, y + 14], [x + 9, y + 15], [x + 9, y + 24], [x, y + 24], [x + 18, y + 24]]) if (inWater(xx, yy)) return 1e9;
+      let n = 0; for (let yy = y - 1; yy <= y + 24; yy++) for (let xx = x - 1; xx <= x + 19; xx++) if (fyllt(xx, yy)) n++;
+      return n * 40 + (x - px0) ** 2 + 2 * (y - py0) ** 2;
+    };
+    const hitta = (px0, py0) => {
+      let bast = [px0, Math.max(py0, yMin)], bp = 1e9;
+      for (let y = yMin; y <= 46; y += 2) for (let x = xMin; x <= xMax; x += 2) { const q = poang(x, y, px0, py0); if (q < bp) { bp = q; bast = [x, y]; } }
+      return bast;
+    };
+    const kista = hitta(58, 22); hinder.push([kista[0] - 4, kista[1] - 4, 26, 30]);
+    const bank = hitta(124, 22);
+    const r = { kista, bank }; PLATS.set(key, r); return r;
+  }
+  function strand(ctx, L) {
+    if (!save.guide.klar) return;
+    const pl = platser(L), [kx, ky] = pl.kista;
+    sak(ctx, L, kx, ky, kistaBild(0), `${kistaVisat()}/${KISTA_MAL}`, () => G.dlg.show('kista', {}), { full: kistaFull() });
+    G.targets.kista = [L.px + kx - 4, L.py + ky - 4, 26, 30];
+    // p9: Ankbanken till höger på samma strandremsa, med mynten i den; myntet i springan och en prick när den kan öppnas
+    if (bankSyns()) {
+      const [bx, by] = pl.bank;
+      sak(ctx, L, bx, by, bankBild(save.bank >= BANK_MIN ? 1 : 0), String(save.bank || 0), () => G.dlg.show('bank'), { full: save.bank >= BANK_MAX });
+      G.targets.bank = [L.px + bx - 4, L.py + by - 4, 26, 30];
+    }
+  }
   return {
     draw(ctx, dt) {
       const L = lay();
@@ -131,6 +185,8 @@ export function makeHome(G) {
         if (anim.t > 1.4) anim = null;
       }
       dammVal(ctx, G, L);   // s5: pilarna mellan stränderna och strandens namn
+      // på stranden ovanför vattnet (fri gräsremsa mellan bänken och bron): Stjärnkistan (s1)
+      strand(ctx, L);
       // HUD
       const y = V.safeT + 4, hn = hearts();
       const hw = counter(ctx, 6, y, 'heart', `${hn}/${maxHearts()}`, () => G.dlg.show('hearts'));
@@ -158,16 +214,45 @@ export function makeHome(G) {
         button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
         G.targets.bygg = [bx, inner.y - 1, bw, 26];
       } else text(ctx, fit(nastaStrandBana() ? t('Ny strand vid bana {0}', nastaStrandBana()) : t('Hela dammen är byggd!'), inner.w - 4), inner.x + 2, inner.y + 6, { color: K.ink });
-      // Spela
-      const n = save.lvl, py = cy + 48;
-      button(ctx, V.W / 2 - 70, py, 140, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub: t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn)) });
-      G.targets.spela = [V.W / 2 - 70, py, 140, 32];
-      // ikonknapparna
-      const iy = py + 40, xs = [0.14, 0.38, 0.62, 0.86].map((f) => Math.round(V.W * f) - 12);
-      iconButton(ctx, xs[0], iy, 'map', t('Banor'), () => G.dlg.show('banor'));
-      iconButton(ctx, xs[1], iy, 'gift', t('Gåva'), () => G.dlg.show('gift'), { dot: giftReady() });
-      iconButton(ctx, xs[2], iy, 'shop', t('Butik'), () => { G.st8('butik_oppnad', { plats: 'start' }); G.dlg.show('shop'); }, { dot: offerLeft() > 0 });
-      iconButton(ctx, xs[3], iy, 'gear', t('Meny'), () => G.dlg.show('meny'));
+      // Spela. Är nästa bana dagens bana (s2) står det på knappen, med ×2-skylten i hörnet. Är dagens bana en äldre bana
+      // står den som en egen knapp till vänster (fjädern, ×2 och banans nummer), och Spela blir smalare.
+      // s6: veckans ankjakt som en egen knapp till höger (guldungen, «Ankjakt»)
+      const n = save.lvl, py = cy + 48, dag = dagensOppen(), dagHar = dag && dag.n === n, vanster = dag && !dagHar, jakt = jaktOppen();
+      // med knappar vid sidan blir Spela 104 bred (orden under sidoknapparna får då 40 bildpunkter), och raden under
+      // Spela blir bara «Bana 52» om viken inte ryms
+      const sw = vanster || jakt ? 104 : 140, sx = Math.round(V.W / 2 - sw / 2);
+      let sub = dagHar ? t('Bana {0} · Dagens bana', n) : t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn));
+      if (tw(sub) > sw - 6) sub = fit(t('Bana {0}', n), sw - 6);
+      button(ctx, sx, py, sw, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub });
+      if (dagHar) x2(ctx, sx - 5, py - 7);
+      // s3: vinstserien som små ankor på knappens överkant, och bomben (3 i rad) och regnbågen (5 i rad) som väntar
+      if (save.serie > 0) {
+        let px0 = sx + sw - 4 - 5 * 8;
+        for (let i = 0; i < 5; i++) ctx.drawImage(pipBild(i < save.serie ? 1 : 0), px0 + i * 8, py - 4);
+        if (save.serie >= 5) { px0 -= 13; ctx.drawImage(icon('regn'), px0, py - 7); }
+        if (save.serie >= 3) { px0 -= 13; ctx.drawImage(icon('bomb'), px0, py - 7); }
+      }
+      G.targets.spela = [sx, py, sw, 32];
+      if (vanster) {
+        const fx0 = Math.round((sx - 24) / 2);
+        iconButton(ctx, fx0, py, 'feather', fit(t('Bana {0}', dag.n), 2 * fx0 + 22), () => G.play(dag.n), { badge: '×2' });
+        G.targets.dagens = [fx0 - 4, py - 2, 32, 37];
+      }
+      if (jakt) {
+        const hx = Math.round(sx + sw + (V.W - sx - sw - 24) / 2), d = hits.isHeld(hx - 4, py - 2, 32, 37) ? 1 : 0;
+        iconButton(ctx, hx, py, 'duck', fit(t('Ankjakt'), 2 * (V.W - hx - 12) - 2), () => G.dlg.show('jakt'), { dot: save.jaktSett !== jakt.v });
+        ctx.fillStyle = css(PAL.papper[1]); ctx.fillRect(hx + 5, py + 4 + d, 14, 15); ctx.drawImage(duckling(Math.floor(V.t * 2) % 4 === 0 ? 1 : 0, 0, 'guld'), hx + 5, py + 6 + d);
+        if (Math.random() < 0.02) fx.glitter(hx + 12, py + 8, 1);
+        G.targets.jakt = [hx - 4, py - 2, 32, 37];
+      }
+      // ikonknapparna: Banor, Gåva, Ankbok (s4), Butik och Meny. Orden kortas så att de inte går in i grannens
+      const iy = py + 40, xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => Math.round(V.W * f) - 12), lw = Math.floor(V.W / 5) - 1;
+      iconButton(ctx, xs[0], iy, 'map', fit(t('Banor'), lw), () => G.dlg.show('banor'));
+      iconButton(ctx, xs[1], iy, 'gift', fit(t('Gåva'), lw), () => G.dlg.show('gift'), { dot: giftReady() });
+      iconButton(ctx, xs[2], iy, 'book', fit(t('Ankbok'), lw), () => { G.st8('ankbok_oppnad'); G.dlg.show('ankbok', {}); }, { dot: bokNagonRedo() });
+      iconButton(ctx, xs[3], iy, 'shop', fit(t('Butik'), lw), () => { G.st8('butik_oppnad', { plats: 'start' }); G.dlg.show('shop'); }, { dot: offerLeft() > 0 });
+      iconButton(ctx, xs[4], iy, 'gear', fit(t('Meny'), lw), () => G.dlg.show('meny'));
+      G.targets.ankbok = [xs[2] - 4, iy - 2, 32, 37];
       G.targets.gava = [xs[1] - 4, iy - 2, 32, 37];
       void plank; void ITEMS; void ANTAL;
     },

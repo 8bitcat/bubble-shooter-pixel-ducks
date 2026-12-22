@@ -13,6 +13,11 @@
   "other": "{0} dagar i rad"
  },
  {
+  "k": "{0} dagar kvar",
+  "one": "{0} dag kvar",
+  "other": "{0} dagar kvar"
+ },
+ {
   "k": "{0} h kvar"
  },
  {
@@ -25,6 +30,9 @@
  },
  {
   "k": "{0} mynt har lagts till."
+ },
+ {
+  "k": "{0} och {1}"
  },
  {
   "k": "+1 om {0}"
@@ -66,6 +74,9 @@
   "k": "Alla hjärtan är fulla!"
  },
  {
+  "k": "Alla mynt i Ankbanken"
+ },
+ {
   "k": "Allt i ett"
  },
  {
@@ -75,7 +86,25 @@
   "k": "Allt är ditt: hjärtverkstaden, mynten, hjälpmedlen och guldbåthuset i dammen."
  },
  {
+  "k": "Ankbanken"
+ },
+ {
+  "k": "Ankbanken kan öppnas."
+ },
+ {
+  "k": "Ankbanken är full!"
+ },
+ {
+  "k": "Ankbok"
+ },
+ {
+  "k": "Ankboken"
+ },
+ {
   "k": "Ankhuset"
+ },
+ {
+  "k": "Ankjakt"
  },
  {
   "k": "Ankor"
@@ -100,6 +129,9 @@
  },
  {
   "k": "Bana {0} · {1}"
+ },
+ {
+  "k": "Bana {0} · Dagens bana"
  },
  {
   "k": "Bana {0} klar!"
@@ -153,7 +185,13 @@
   "k": "Bäst värde"
  },
  {
+  "k": "Börja med:"
+ },
+ {
   "k": "Börja om (−1 hjärta)"
+ },
+ {
+  "k": "Dagens bana {0} ger dubbla fjädrar."
  },
  {
   "k": "Dagens bana ger dubbla fjädrar i dag"
@@ -171,6 +209,9 @@
   "k": "Dammkungen"
  },
  {
+  "k": "Den finns nu i Ankboken. En full sida ger en belöning."
+ },
+ {
   "k": "Den här gången bjuder dammvaktaren på 5 drag."
  },
  {
@@ -183,6 +224,9 @@
   "k": "Drag"
  },
  {
+  "k": "Du fick:"
+ },
+ {
   "k": "Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut."
  },
  {
@@ -192,10 +236,22 @@
   "k": "Du klarade alla tio vinterbanor. Snögubben står nu i dammen."
  },
  {
+  "k": "Ejder"
+ },
+ {
+  "k": "En guldunge sitter fast i taket. Rädda den så flyttar den in i dammen och Ankboken."
+ },
+ {
   "k": "en gång per dag"
  },
  {
+  "k": "Finns i: {0}"
+ },
+ {
   "k": "Fjädrarna bygger dammen. Tryck på Bygg för att lägga ut bryggan."
+ },
+ {
+  "k": "Fjädrarna räcker till {0}. Tryck på Bygg vid dammen."
  },
  {
   "k": "Fler ankungar sitter fast. Tryck på Spela!"
@@ -213,6 +269,9 @@
   "k": "Frusna bubblor tinar första gången de spricker. Spräck dem en gång till!"
  },
  {
+  "k": "Full sida:"
+ },
+ {
   "k": "Fyll på · {0}"
  },
  {
@@ -225,10 +284,28 @@
   "k": "Ge upp (−1 hjärta)"
  },
  {
+  "k": "Gratis"
+ },
+ {
+  "k": "Gratis från vinstserien!"
+ },
+ {
   "k": "Gratis: i dagens gåva vid dammen."
  },
  {
+  "k": "Gräsand"
+ },
+ {
   "k": "Guide"
+ },
+ {
+  "k": "Gul ankunge"
+ },
+ {
+  "k": "Guldunge"
+ },
+ {
+  "k": "Guldungen är räddad!"
  },
  {
   "k": "Gåva"
@@ -264,6 +341,9 @@
   "k": "Hämta dagens gåva"
  },
  {
+  "k": "I kistan:"
+ },
+ {
   "k": "Inga hjärtan kvar"
  },
  {
@@ -280,6 +360,12 @@
  },
  {
   "k": "Ja, gärna"
+ },
+ {
+  "k": "Kan öppnas vid {0} mynt"
+ },
+ {
+  "k": "Klar! En ny jakt kommer på måndag."
  },
  {
   "k": "Klara bana {0} först"
@@ -321,6 +407,9 @@
   "k": "Lämna banan (−1 hjärta)"
  },
  {
+  "k": "Mandarinand"
+ },
+ {
   "k": "Maskrosor"
  },
  {
@@ -346,6 +435,9 @@
  },
  {
   "k": "Nu har du 8 hjärtan och de fylls på dubbelt så fort."
+ },
+ {
+  "k": "Ny anka!"
  },
  {
   "k": "Ny strand vid bana {0}"
@@ -416,12 +508,18 @@
   "k": "Rädda banan · {0}"
  },
  {
+  "k": "Rädda guldungen!"
+ },
+ {
   "k": "Saknas {0} fjädrar – spela en bana",
   "one": "Saknas {0} fjäder – spela en bana",
   "other": "Saknas {0} fjädrar – spela en bana"
  },
  {
   "k": "Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar."
+ },
+ {
+  "k": "Sidan är full – belöningen är hämtad."
  },
  {
   "k": "Sikte"
@@ -443,6 +541,9 @@
  },
  {
   "k": "Spela"
+ },
+ {
+  "k": "Spela för fler stjärnor"
  },
  {
   "k": "Spela vinterbana {0}"
@@ -469,6 +570,9 @@
   "k": "Stenviken"
  },
  {
+  "k": "Stjärnkistan"
+ },
+ {
   "k": "Stjärnor"
  },
  {
@@ -493,10 +597,19 @@
   "k": "Tryck på Byt för att byta bubbla."
  },
  {
+  "k": "Varje ny stjärna läggs i kistan. Vid {0} öppnas den."
+ },
+ {
+  "k": "Varje vinst lägger {0} mynt i Ankbanken. Öppna den för att få alla mynten."
+ },
+ {
   "k": "Vassen"
  },
  {
   "k": "Vassviken"
+ },
+ {
+  "k": "Veckans ankjakt"
  },
  {
   "k": "Vinter {0}"
@@ -508,7 +621,13 @@
   "k": "Vinterdammen"
  },
  {
+  "k": "Visa inte igen"
+ },
+ {
   "k": "Visar hela banan och var bubblan fastnar, i fem skott."
+ },
+ {
+  "k": "Välj hjälpmedel"
  },
  {
   "k": "Vänta"
@@ -521,5 +640,14 @@
  },
  {
   "k": "Återställ köp"
+ },
+ {
+  "k": "Öppna"
+ },
+ {
+  "k": "Öppna · {0}"
+ },
+ {
+  "k": "Öppna Ankboken"
  }
 ]

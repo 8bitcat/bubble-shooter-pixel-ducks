@@ -3,7 +3,7 @@
 // Scenerna: dammen (start) och banan. Ovanpå: rutorna (dialogs.js), guiden (guide.js) och effekterna (fx.js).
 import { V, K, hits, text, tw } from './ui.js';
 import { unlockAudio, sfx } from './sfx.js';
-import { save, persist, dayNo, hearts, useHeart } from './save.js';
+import { save, persist, hearts, useHeart } from './save.js';
 import { makePlay } from './play.js';
 import { makeHome, homeBusy } from './home.js';
 import { makeDialogs } from './dialogs.js';
@@ -18,6 +18,7 @@ import { startUpdate } from './update.js';
 import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
+import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas, ritaJakt, bankVinst } from './meta.js';
 import { arVinter } from './vinter.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
@@ -61,43 +62,69 @@ const G = {
   goto(name, arg) {
     G.fade = 0.22; G.targets = {}; fx.clear();
     G.sceneName = name;
+    if (name !== 'play') { G.arm = []; G.jaktAktiv = false; }
     G.scene = name === 'play' ? makePlay(G, arg) : makeHome(G);
     window.__dk.scene = name;
     G.guide.scene(name, arg);
   },
   // starta en bana: kräver ett hjärta (hjärtat dras först om banan förloras)
-  play(n = save.lvl) {
+  play(n = save.lvl, o = {}) {
     n = arVinter(n) ? n : Math.min(n, ANTAL);   // s8: vinterbanorna 1001–1010
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
+    // s6: veckans ankjakt (o.jakt); «Försök igen» på samma bana behåller jakten
+    // s7: rutan före banan (från bana 6, efter guiden); den startar sedan banan med o.direkt och spelarens val
+    if (!o.direkt && n >= 6 && save.guide.klar && !save.foreAv) {
+      G.dlg.show('fore', { n, jakt: !!(o.jakt || (G.jaktAktiv && save.jakt?.n === n)), gratis: serieGava() });
+      return;
+    }
+    if (o.jakt) G.jaktAktiv = true; else if (!(G.jaktAktiv && save.jakt?.n === n)) G.jaktAktiv = false;
+    if (G.jaktAktiv) st8('ankjakt_start', { plats: 'v' + save.jakt.v });
     st8('bana_start', { plats: 'bana' + n });
+    if (dagensOppen()?.n === n) st8('dagens_bana_start', { plats: 'bana' + n });
+    // s3: vinstserien ger gratis hjälpmedel i slungan (läggs i save.boost och sedan i slungan av armera() i meta.js)
+    const gratis = o.direkt ? (o.gratis || []) : serieGava();
+    for (const k of gratis) save.boost[k] = (save.boost[k] || 0) + 1;
+    if (gratis.length) { persist(); st8('vinstserie_gava', { plats: 'serie' + save.serie }); }
+    G.arm = [...gratis, ...(o.arm || [])]; G.armGratis = gratis.slice();
     G.goto('play', n);
   },
   win(S) {
-    const n = S.n, stars = starsFor(S.left, S.L.drag), forst = !save.stars[n], today = dayNo();
+    const n = S.n, stars = starsFor(S.left, S.L.drag);
+    // s6: veckans ankjakt ger guldungen men räknas inte som banans stjärnor eller framsteg på kartan
+    const jakt = !!(G.jaktAktiv && save.jakt && !save.jakt.klar && save.jakt.n === n); G.jaktAktiv = false;
+    const forst = jakt || !save.stars[n];
     let fj = forst ? 6 + stars * 4 + Math.min(10, S.left) : 2 + stars;
-    const bonus = save.bonusDay !== today; if (bonus) { fj *= 2; save.bonusDay = today; }
-    const mynt = 10 + stars * 5;
-    save.stars[n] = Math.max(save.stars[n] || 0, stars);
-    if (n >= save.lvl && n <= ANTAL) save.lvl = Math.min(ANTAL, n + 1);
-    save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed;
+    const bonus = !jakt && dagensVinst(n); if (bonus) fj *= 2;   // s2: dagens bana ger dubbla fjädrar (ersätter «dagens första vinst»)
+    const mynt = 10 + stars * 5 + (jakt ? 50 : 0);
+    if (jakt) { save.jakt.klar = true; save.raser.guld = (save.raser.guld || 0) + 1; G.st8('ankjakt_klar', { plats: 'v' + save.jakt.v }); }
+    else {
+      kistaStjarnor(stars - (save.stars[n] || 0));   // s1: bara nya stjärnor fyller kistan
+      save.stars[n] = Math.max(save.stars[n] || 0, stars);
+      if (n >= save.lvl && n <= ANTAL) save.lvl = Math.min(ANTAL, n + 1);
+    }
+    save.serie = (save.serie || 0) + 1;   // s3
+    bankVinst();   // p9: 30 mynt i Ankbanken per vinst (högst 3 000)
+    save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed - (jakt ? 1 : 0);
     if (!save.firstWinAt) save.firstWinAt = Date.now();
     persist();
     sfx('vinst'); fx.confetti(V.W, V.H);
     if (n === 1) G.st8Once('forsta_vinst');
     st8('bana_klar', { plats: 'bana' + n });
     if (n <= 10) G.st8Once('bana_' + n + '_klar');
-    G.dlg.show('win', { n, stars, fj, mynt, bonus, forst, left: S.left });
+    G.dlg.show('win', { n, stars, fj, mynt, bonus, forst, left: S.left, jakt });
     G.afterWin = { n, stars };
   },
   lose(S) { st8('bana_forlust', { plats: 'bana' + S.n }); G.dlg.show('lose', S); },
   // banan förlorad (eller lämnad): ett hjärta dras
-  loseHeart() { useHeart(); save.losses++; persist(); },
+  loseHeart() { useHeart(); save.losses++; save.serie = 0; persist(); },   // s3: en förlust bryter vinstserien
   // efter resultatrutan: en sak i taget – notisfrågan, startpaketet eller betygsfrågan (K9, K23, K26)
   afterRound() {
     // nya ankor flaxar in i dammen först (a10), sedan kommer rutorna
     if (G.afterWin && homeBusy()) { setTimeout(() => G.afterRound(), 250); return; }
     const w = G.afterWin; G.afterWin = null; if (!w) return;
     const o = save.offers;
+    if (kistaFull() && save.guide.klar) { G.dlg.show('kista', {}); return; }   // s1: kistan öppnas när den är full
+    { const r = nyRas(); if (r) { G.dlg.show('nyras', { ras: r.ras }); return; } }   // s4: en ny ras visas första gången
     if (w.n >= 2 && G.notes.canAsk()) { G.dlg.show('notis'); return; }
     if (w.stars === 3 && save.sessions >= 3 && !o.ankpaket && save.lvl >= 6) { o.ankpaket = Date.now(); persist(); G.dlg.show('offer'); st8('erbjudande_visat', { plats: 'ankpaket' }); return; }
     if (w.stars === 3 && w.n >= 5) happyMoment('tre_stjarnor', save.days.length);
@@ -120,6 +147,8 @@ function frame(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, V.W, V.H); ctx.clip();
   hits.begin();
   G.scene?.draw(ctx, dt);
+  armera(G);   // s3/s7: hjälpmedel som ska ligga i slungan när banan börjar
+  ritaJakt(ctx, G);   // s6: guldungen i taket på veckans ankjakt
   G.dlg.draw(ctx, dt);
   G.guide.draw(ctx, dt);
   fx.draw(ctx, dt);
