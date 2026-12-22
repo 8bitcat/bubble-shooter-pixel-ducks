@@ -130,28 +130,75 @@ export function pondImage(built = save.built, guldbat = owns('guldbat')) {
     }
   });
 }
+// en enda sak på sin plats i dammen (PW×PH, genomskinlig runt) och dess ram – för byggets animation (a6)
+const LAGER = new Map();
+export function itemLayer(id) {
+  if (LAGER.has(id)) return LAGER.get(id);
+  const it = ITEMS.find((i) => i.id === id); let r = { x0: PW, y0: PH, x1: 0, y1: 0 };
+  const img = bild('lager:' + id, PW, PH, (P) => {
+    RITA[id](P, it.x, it.y); P.kontur();
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (P.d[y * PW + x] >= 0) r = { x0: Math.min(r.x0, x), y0: Math.min(r.y0, y), x1: Math.max(r.x1, x), y1: Math.max(r.y1, y) };
+  });
+  const out = { img, ...r }; LAGER.set(id, out); return out;
+}
 // bilden av en enda sak (byggrutan): 48×40 med saken i mitten
 export const itemIcon = (id) => bild('sak:' + id, 56, 44, (P) => {
   const it = ITEMS.find((i) => i.id === id); const L = Pix(PW, PH);
   RITA[id](L, it.x, it.y); L.kontur();
-  let x0 = PW, y0 = PH, x1 = 0, y1 = 0; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (L.d[y * PW + x] >= 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  let x0 = PW, y0 = PH, x1 = 0, y1 = 0; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (L.d[y * PW + x] >= 0) x0 = Math.min(x0, x);
+  // saker i flera delar långt isär (vassen har en tuva på andra sidan dammen): bara delen till vänster, annars hamnade
+  // allt utanför bilden och byggkortet visade ingen bild
+  for (let y = 0; y < PH; y++) for (let x = x0; x < Math.min(PW, x0 + 50); x++) if (L.d[y * PW + x] >= 0) { x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (let y = 0; y < PH; y++) for (let x = x0 + 50; x < PW; x++) L.d[y * PW + x] = -1;
   const ox = Math.round(28 - (x0 + x1) / 2), oy = Math.round(22 - (y0 + y1) / 2);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = L.d[y * PW + x]; if (v >= 0) P.px(x + ox, y + oy, v); }
 });
-// ankungarna i dammen: en per räddad (högst 14 syns), simmar i lugna banor
-export function drawDucks(ctx, ox, oy, t) {
-  const n = Math.min(14, save.ducks);
-  const raser = []; for (const r of RASER) for (let i = 0; i < (save.raser[r] || 0) && raser.length < 14; i++) raser.push(r);
-  for (let i = 0; i < n; i++) {
-    const sp = 0.12 + (i % 4) * 0.03, a = t * sp * (i & 1 ? 1 : -1) + i * 1.7, rx = 22 + (i * 13) % 40, ry = 10 + (i * 7) % 22;
-    const x = 100 + Math.cos(a) * rx, y = 96 + Math.sin(a) * ry * 0.9;
-    const dir = (i & 1 ? 1 : -1) * -Math.sin(a) > 0;
-    const im = duckling(0, 1, raser[i] || 'gul');
-    const bob = Math.floor(t * 2 + i) % 2;
-    ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(Math.round(ox + x - 6), Math.round(oy + y + 7), 12, 1);
-    if (dir) ctx.drawImage(im, Math.round(ox + x - 6), Math.round(oy + y - 1 + bob));
-    else { ctx.save(); ctx.translate(Math.round(ox + x + 7), Math.round(oy + y - 1 + bob)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+// ankungarna i dammen: en per räddad (högst 14 syns), simmar i lugna banor.
+// Bryggan, roddbåten, ankhuset, lyktan och vassen står i eller vid vattnet: en ankunge som simmar bakom dem (högre upp i bilden än sakens fot)
+// ritas före saken, som sedan läggs ovanpå, så att den simmar under bryggan och bakom båten i stället för över (a13).
+const I_VATTNET = ['brygga', 'bat', 'ankhus', 'lykta', 'vass'];
+// guldungen får en egen bana till vänster om bryggan, så att den aldrig göms under den (p4)
+export function duckPos(i, t, ras) {
+  const sp = 0.12 + (i % 4) * 0.03, a = t * sp * (i & 1 ? 1 : -1) + i * 1.7, rx = 22 + (i * 13) % 40, ry = 10 + (i * 7) % 22;
+  return { x: (ras === 'guld' ? 78 : 100) + Math.cos(a) * rx, y: 96 + Math.sin(a) * ry * 0.9, dir: (i & 1 ? 1 : -1) * -Math.sin(a) > 0, bob: Math.floor(t * 2 + i) % 2 };
+}
+function ritaAnka(ctx, ox, oy, p, ras, t = 0, i = 0) {
+  const im = duckling(0, 1, ras);
+  ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(Math.round(ox + p.x - 6), Math.round(oy + p.y + 7), 12, 1);
+  if (p.dir) ctx.drawImage(im, Math.round(ox + p.x - 6), Math.round(oy + p.y - 1 + p.bob));
+  else { ctx.save(); ctx.translate(Math.round(ox + p.x + 7), Math.round(oy + p.y - 1 + p.bob)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+  // glitter (p4): guldungen blinkar ofta med ett litet kors, de sällsynta raserna ibland med en punkt
+  const guld = ras === 'guld', ph = (t * (guld ? 1.6 : 0.5) + i * 0.37) % 1;
+  if (ras !== 'gul' && ph < (guld ? 0.3 : 0.1)) {
+    const k = Math.floor(t * (guld ? 1.6 : 0.5) + i * 0.37), PL = [[-6, -3], [6, -2], [-3, -5], [4, 4], [0, -6]][(k + i) % 5];
+    const x = Math.round(ox + p.x + PL[0]), y = Math.round(oy + p.y + PL[1] + p.bob);
+    ctx.fillStyle = '#fff8ec'; ctx.fillRect(x, y, 1, 1);
+    if (guld && ph < 0.18) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); ctx.fillStyle = css(PAL.gul[0]); ctx.fillRect(x, y, 1, 1); }
   }
+}
+// ankungarna som syns (högst 14), i ordning, en per plats. nya = { ras: antal } markerar de första av varje ras som nya
+// (alla av samma ras ser likadana ut, så de nya får platser som syns och står kvar där när de har landat – a10).
+// Guldungen från Ankpaketet räknas inte i save.ducks, bara i save.raser.
+// p4: köpta och sällsynta först (guldungen från Ankpaketet, sedan raserna från de senare vikarna), de gula sist –
+// förut kom de gula först och guldungen syntes aldrig efter ungefär bana 7 (högst 14 ritas)
+const ORDNING = ['guld', 'ejder', 'mandarin', 'grasand', 'gul', ...RASER.filter((r) => !['guld', 'ejder', 'mandarin', 'grasand', 'gul'].includes(r))];
+export function duckList(nya = {}) {
+  const sum = Object.values(save.raser).reduce((a, b) => a + (b || 0), 0);
+  const n = Math.min(14, Math.max(sum, save.ducks + (save.raser.guld || 0))), kvar = { ...nya }, out = [];
+  for (const r of ORDNING) for (let i = 0; i < (save.raser[r] || 0) && out.length < n; i++) { const ny = kvar[r] > 0; if (ny) kvar[r]--; out.push({ ras: r, ny }); }
+  while (out.length < n) out.push({ ras: 'gul', ny: false });
+  return out;
+}
+// o.dolj = bygget som växer fram (ritas inte ovanpå), o.nya = som i duckList, o.hoppa = platser som inte ritas (de flyger in)
+export function drawDucks(ctx, ox, oy, t, o = {}) {
+  const lista = duckList(o.nya), n = lista.length;
+  const fasta = I_VATTNET.filter((id) => save.built.includes(id) && id !== o.dolj).map(itemLayer);
+  const bakom = (p) => fasta.filter((lg) => p.x + 6 >= lg.x0 && p.x - 6 <= lg.x1 && p.y + 8 >= lg.y0 && p.y - 1 <= lg.y1 && p.y + 7 < lg.y1);
+  const ankor = []; for (let i = 0; i < n; i++) { if (o.hoppa?.has(i)) continue; const p = duckPos(i, t, lista[i].ras); ankor.push({ p, i, ras: lista[i].ras, bak: bakom(p) }); }
+  const over = new Set();
+  for (const a of ankor) if (a.bak.length) { ritaAnka(ctx, ox, oy, a.p, a.ras, t, a.i); a.bak.forEach((lg) => over.add(lg)); }
+  for (const lg of over) ctx.drawImage(lg.img, ox, oy);
+  for (const a of ankor) if (!a.bak.length) ritaAnka(ctx, ox, oy, a.p, a.ras, t, a.i);
   // glitter på vattnet
   for (let i = 0; i < 4; i++) { const ph = (t * 0.7 + i * 0.25) % 1; if (ph > 0.3) continue; const x = 50 + Math.floor(hash(i, Math.floor(t * 0.7 + i * 0.25), 2) * 100), y = 70 + Math.floor(hash(i, Math.floor(t * 0.7), 4) * 45); ctx.fillStyle = '#fff8ec'; ctx.fillRect(ox + x, oy + y, 1, 1); ctx.fillRect(ox + x - 1, oy + y, 3, ph < 0.15 ? 1 : 0); }
 }

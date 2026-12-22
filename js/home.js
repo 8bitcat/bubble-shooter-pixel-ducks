@@ -1,20 +1,77 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit } from './ui.js';
-import { pondImage, drawDucks, nextItem, build, itemIcon, ITEMS, PW, PH } from './pond.js';
-import { save, hearts, maxHearts, nextHeartIn } from './save.js';
+import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH } from './pond.js';
+import { save, persist, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
 import { css, PAL } from './px.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
-import { icon } from './gfx.js';
+import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
 
+// Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
+// räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
+// Minskar talet (köp för mynt, bygge) visas det direkt. counterLand() låter en ruta flytta fram värdet exakt när ett
+// flygande mynt landar (t.ex. dialogs.js R.gift: onArrive: () => counterLand('coins', 10)).
+const VISA = { coins: { v: null, sett: 0, vanta: 0, hand: 0, bump: 0, tick: 0 }, feathers: { v: null, sett: 0, vanta: 0, hand: 0, bump: 0, tick: 0 } };
+export function counterLand(kind, n) {
+  const r = VISA[kind]; if (!r || r.v == null) return;
+  r.v = Math.min(save[kind], r.v + Math.max(1, Math.round(n))); r.bump = 0.12; r.hand = 1.2; r.sett = save[kind];
+}
+function visat(kind, dt, ruta) {
+  const r = VISA[kind], real = save[kind];
+  if (r.v == null || real < r.v) { r.v = real; r.sett = real; r.vanta = 0; return r.v; }
+  if (real !== r.sett) { r.sett = real; r.vanta = Math.max(r.vanta, 0.75); }
+  if (r.bump > 0) r.bump -= dt;
+  if (r.hand > 0) { r.hand -= dt; return r.v; }
+  if (r.vanta > 0) { r.vanta -= dt; return r.v; }
+  if (r.v < real && !ruta) {
+    r.tick -= dt;
+    if (r.tick <= 0) { r.tick = 0.05; r.v = Math.min(real, r.v + Math.max(1, Math.ceil((real - r.v) / 6))); r.bump = 0.05; }
+  }
+  return r.v;
+}
+// bygget förskjutet dy nedåt och avskuret vid varje kolumns egen markkant, så att saker i flera delar (vassen,
+// näckrosorna, stenarna) växer upp ur sin egen plats. 3 punkter luft överst för studsen.
+let vaxC = null;
+function vaxBild(lg, dy) {
+  const w = lg.x1 - lg.x0 + 1, h = lg.y1 - lg.y0 + 1;
+  if (!lg.px) {
+    lg.px = lg.img.getContext('2d').getImageData(lg.x0, lg.y0, w, h).data;
+    lg.bunn = Array.from({ length: w }, (_, x) => { for (let y = h - 1; y >= 0; y--) if (lg.px[(y * w + x) * 4 + 3]) return y; return -1; });
+  }
+  vaxC ||= document.createElement('canvas');
+  if (vaxC.width !== w || vaxC.height !== h + 3) { vaxC.width = w; vaxC.height = h + 3; }
+  const g = vaxC.getContext('2d'), im = g.createImageData(w, h + 3), o = im.data;
+  for (let x = 0; x < w; x++) for (let y = -3; y <= lg.bunn[x]; y++) {
+    const sy = y - dy; if (sy < 0 || sy >= h) continue;
+    const si = (sy * w + x) * 4, di = ((y + 3) * w + x) * 4; if (!lg.px[si + 3]) continue;
+    o[di] = lg.px[si]; o[di + 1] = lg.px[si + 1]; o[di + 2] = lg.px[si + 2]; o[di + 3] = lg.px[si + 3];
+  }
+  g.putImageData(im, 0, 0); return vaxC;
+}
+// a10: dammen minns vilka ankungar den har visat (save.dammSett = antal per ras). Finns det fler nu (vinst, Ankpaketet)
+// flaxar de nya in från kanten och landar med ett plask. homeBusy() är sant tills de har landat, så att rutor som öppnas
+// av sig själva (Ankpaketet, notisfrågan, betyget) kan vänta.
+let busyTill = 0;
+export const homeBusy = () => V.t < busyTill;
+function nyaAnkor() {
+  // utan minne: en ny spelare (första vinsten) ser sina första ankungar komma; en spelare som uppdaterat ser inget
+  const nu = { ...save.raser }, sett = save.dammSett || (save.wins <= 1 ? {} : null);
+  save.dammSett = nu; persist();
+  if (!sett) return null;
+  const nya = {}; let k = 0;
+  for (const r of Object.keys(nu)) { const d = (nu[r] || 0) - (sett[r] || 0); if (d > 0) { nya[r] = d; k += d; } }
+  return k ? nya : null;
+}
+export const counterBusy = () => Object.values(VISA).some((r) => r.v != null && r.v < r.sett);
 export const fmtTid = (ms) => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 export function makeHome(G) {
-  let anim = null, bumpF = 0;
+  let anim = null, ankomst = null;
+  { const nya = nyaAnkor(); if (nya) { const k = duckList(nya).filter((d) => d.ny).length; if (k) { ankomst = { nya, t: 0, landat: new Set() }; busyTill = V.t + 0.35 + (k - 1) * 0.3 + 1.1 + 0.3; } } }
   const lay = () => {
     const kort = V.H < 380;
     let py = V.safeT + (kort ? 6 : 24); const px = Math.round((V.W - PW) / 2);
@@ -33,24 +90,54 @@ export function makeHome(G) {
     draw(ctx, dt) {
       const L = lay();
       ctx.fillStyle = css(PAL.gras[1]); ctx.fillRect(0, 0, V.W, V.H);
-      // dammen (byggena ritas in när dammolnet lagt sig)
-      const shown = anim && anim.t < 0.45 ? save.built.filter((b) => b !== anim.it.id) : save.built;
-      ctx.drawImage(pondImage(shown), L.px, L.py);
-      drawDucks(ctx, L.px, L.py, V.t);
+      // dammen; ett nytt bygge växer upp ur marken på 0,3 s (från 0,15 s, när dammolnet tätnat) med en liten studs (a6)
+      const vaxer = anim && anim.t < 0.6;
+      ctx.drawImage(pondImage(vaxer ? save.built.filter((b) => b !== anim.it.id) : save.built), L.px, L.py);
+      if (vaxer && anim.t >= 0.15) {
+        const lg = itemLayer(anim.it.id), bh = lg.y1 - lg.y0 + 1, k = Math.min(1, (anim.t - 0.15) / 0.3);
+        const c1 = 2.2, e = 1 + (c1 + 1) * (k - 1) ** 3 + c1 * (k - 1) ** 2;   // easeOutBack: lite över, sedan på plats
+        ctx.drawImage(vaxBild(lg, Math.round((1 - e) * Math.min(bh, 28))), L.px + lg.x0, L.py + lg.y0 - 3);
+      }
+      const hoppa = new Set(), flyg = [];
+      if (ankomst) {
+        ankomst.t += dt;
+        const nya = duckList(ankomst.nya).map((d, i) => ({ ...d, i })).filter((d) => d.ny);
+        nya.forEach((d, j) => {
+          const k = (ankomst.t - 0.35 - j * 0.3) / 1.1, p = duckPos(d.i, V.t, d.ras), tx = L.px + p.x, ty = L.py + p.y;
+          if (k >= 1) { if (!ankomst.landat.has(d.i)) { ankomst.landat.add(d.i); fx.burst(tx, ty + 6, PAL.vatten[0], 8, 34); fx.burst(tx, ty + 6, 0xfff8ec, 3, 20); sfx('plask'); } return; }
+          hoppa.add(d.i); if (k >= 0) flyg.push({ d, k, tx, ty });
+        });
+        if (ankomst.landat.size >= nya.length) ankomst = null;
+      }
+      drawDucks(ctx, L.px, L.py, V.t, { dolj: vaxer ? anim.it.id : null, nya: ankomst?.nya, hoppa });
+      // de nya flaxar in från närmaste kant i en båge och landar på sin plats (a10)
+      for (const { d, k, tx, ty } of flyg) {
+        const fran = tx < V.W / 2 ? -16 : V.W + 16, fy = ty - 70, e = 1 - (1 - k) * (1 - k);
+        const x = fran + (tx - fran) * e, y = fy + (ty - fy) * e - Math.sin(k * Math.PI) * 16;
+        const im = duckling(Math.floor(V.t * 12) % 2 ? 1 : 2, 0, d.ras);
+        if (tx > fran) ctx.drawImage(im, Math.round(x - 6), Math.round(y - 1));
+        else { ctx.save(); ctx.translate(Math.round(x + 7), Math.round(y - 1)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+      }
       if (anim) {
         anim.t += dt; const it = anim.it, x = L.px + it.x, y = L.py + it.y;
         if (anim.t < 0.6 && Math.random() < 0.5) fx.burst(x + (Math.random() - 0.5) * 20, y, PAL.jord[0], 2, 30);
-        if (anim.t >= 0.45 && !anim.done) { anim.done = true; fx.glitter(x, y - 6, 8); fx.rise(t('{0} är byggd!', t(it.namn)), x, y - 16, K.gul, 1.4); sfx('stjarna', 2); }
+        if (anim.t >= 0.45 && !anim.done) {
+          anim.done = true; fx.glitter(x, y - 6, 8); sfx('stjarna', 2);
+          // texten flyttas in så att den alltid syns hela (förut skars «Vassen är byggd!» av vid vänsterkanten)
+          const s = t('{0} – klart!', t(it.namn)), hw = Math.ceil(tw(s, { bold: true }) / 2) + 3;
+          fx.rise(s, Math.max(hw, Math.min(V.W - hw, x)), Math.max(L.py + 4, y - 16), K.gul, 1.4);
+        }
         if (anim.t > 1.4) anim = null;
       }
       // HUD
       const y = V.safeT + 4, hn = hearts();
       const hw = counter(ctx, 6, y, 'heart', `${hn}/${maxHearts()}`, () => G.dlg.show('hearts'));
-      if (hn < maxHearts()) text(ctx, fmtTid(nextHeartIn()), 6 + hw / 2 + 4, y + 18, { align: 'center', color: K.cream, outline: K.ink });
+      // «+1 om 19:58»: säger vad timern räknar mot (u10)
+      if (hn < maxHearts()) text(ctx, t('+1 om {0}', fmtTid(nextHeartIn())), Math.max(2, 6 + Math.round(hw / 2) + 4 - Math.round(tw(t('+1 om {0}', '19:58')) / 2)), y + 18, { color: K.cream, outline: K.ink });
       G.targets.coins = [V.W - 66, y - 4, 64, 24];
-      counter(ctx, V.W - 66, y, 'coin', save.coins, () => { G.st8('butik_oppnad', { plats: 'mynt' }); G.dlg.show('shop', 'mynt'); }, { plus: true, minW: 60 });
-      if (bumpF > 0) bumpF -= dt;
-      counter(ctx, V.W / 2 - 22, y, 'feather', save.feathers, () => G.dlg.show('dammen'), { minW: 44, bump: bumpF > 0 ? -1 : 0 });
+      const ruta = !!G.dlg.open, mynt = visat('coins', dt, ruta), fj = visat('feathers', dt, ruta);
+      counter(ctx, V.W - 66, y, 'coin', mynt, () => { G.st8('butik_oppnad', { plats: 'mynt' }); G.dlg.show('shop', 'mynt'); }, { plus: true, minW: 60, bump: VISA.coins.bump > 0 ? -1 : 0 });
+      counter(ctx, V.W / 2 - 22, y, 'feather', fj, () => G.dlg.show('dammen'), { minW: 44, bump: VISA.feathers.bump > 0 ? -1 : 0 });
       G.targets.feathers = [V.W / 2 - 22, y - 4, 48, 24];
       // nästa sak att bygga (K10, K11): stapel, vad som fattas och knappen
       const it = nextItem(), cy = L.cardY;
@@ -62,9 +149,9 @@ export function makeHome(G) {
         const bw = Math.max(44, tw(t('Bygg'), { bold: true }) + 12), bx = cx + cw - bw - 8;
         // bara namnet (bilden och stapeln visar att det är nästa sak), kortat så att knappen får plats
         text(ctx, fit(t(it.namn), bx - 4 - tx, { bold: true }), tx, inner.y - 1, { bold: true, color: K.ink });
-        bar(ctx, tx, inner.y + 11, 62, save.feathers / it.kost, 8, K.gul);
+        bar(ctx, tx, inner.y + 11, 62, fj / it.kost, 8, K.gul);
         ctx.drawImage(icon('feather'), tx + 63, inner.y + 9);
-        text(ctx, `${Math.min(save.feathers, it.kost)}/${it.kost}`, tx, inner.y + 21, { color: K.brun2 });
+        text(ctx, `${Math.min(fj, it.kost)}/${it.kost}`, tx, inner.y + 21, { color: K.brun2 });
         const ok = save.feathers >= it.kost;
         button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
         G.targets.bygg = [bx, inner.y - 1, bw, 26];

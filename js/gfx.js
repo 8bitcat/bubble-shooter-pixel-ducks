@@ -91,7 +91,7 @@ const ANK = {
   grasand: [0xd8b47c, 0xb08850, 0x8a6638, 0x664a2a],
   mandarin: [0xffc890, 0xf09850, 0xc8703a, 0x8c4a2a],
   ejder: [0xf0ece0, 0xd0c8b8, 0xa8a090, 0x7c7468],
-  guld: [0xfff4b0, 0xf8d860, 0xe0a830, 0xb07c20],
+  guld: [0xfffbe0, 0xffc830, 0xe08a10, 0x9a5a14],   // djupare guld än de gula, så att guldungen syns i flocken (p4)
 };
 export const RASER = Object.keys(ANK);
 // ritar en ankunge vänd åt höger med övre vänstra hörnet i (ox, oy); f = vingläge 0/1/2, simmar = bara överdelen
@@ -145,7 +145,12 @@ const form = (P, inside, ramp, sx = 0.55, sy = 0.8, cx = 5.5, cy = 5.5) => {
 const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 const stjarna = (cx, cy, R1, R2) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i & 1 ? R2 : R1; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
 const ICON = {
-  heart: (P) => { form(P, (x, y) => Math.hypot(x - 3.5, y - 4) <= 2.7 || Math.hypot(x - 7.5, y - 4) <= 2.7 || (y >= 4 && y <= 10 && Math.abs(x - 5.5) <= (10 - y) * 0.95), PAL.rod); P.px(3, 3, CREAM); P.px(2, 4, PAL.rod[0]); },
+  // ett riktigt hjärta (två rundade bågar, inskärning i mitten och spets nertill), inte en ädelsten (rapportens u10)
+  heart: (P) => {
+    const H = ['.XXX..XXX.', 'XXXXXXXXXX', 'XXXXXXXXXX', 'XXXXXXXXXX', '.XXXXXXXX.', '..XXXXXX..', '...XXXX...', '....XX....'];
+    form(P, (x, y) => H[y - 2]?.[x - 1] === 'X', PAL.rod, 0.55, 0.8, 5.5, 4.5);
+    P.px(2, 3, CREAM); P.px(3, 3, CREAM); P.px(2, 4, CREAM); P.px(3, 2, PAL.rod[0]); P.px(7, 2, PAL.rod[0]); P.px(8, 2, PAL.rod[0]);
+  },
   coin: (P) => { form(P, (x, y) => Math.hypot(x - 5.5, y - 5.5) <= 4.8, PAL.gul); P.ram(4, 3, 4, 6, PAL.gul[2]); P.rect(5, 4, 2, 4, PAL.gul[0]); P.px(3, 3, CREAM); },
   feather: (P) => {
     form(P, (x, y) => { const t = (x - y + 1) / 2, u = (x + y - 11) / 2; void t; const along = (x - 1) * 0.6 - (y - 10) * 0.8; return along > 1 && along < 11 && Math.abs((x - 1) * 0.8 + (y - 10) * 0.6) < (along < 6 ? along * 0.55 : (11 - along) * 0.7) && u > -9; }, [0xfff8ec, 0xf0e4cc, 0xd8c8ac, 0xb0a088], 0.3, 0.9);

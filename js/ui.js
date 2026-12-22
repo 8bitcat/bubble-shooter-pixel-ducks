@@ -131,7 +131,7 @@ export function counter(ctx, x, y, ikon, val, onTap, o = {}) {
   ctx.fillStyle = 'rgba(42,28,30,0.55)'; ctx.fillRect(x + 6, y + 2, w - 6, 13);
   ctx.fillStyle = K.ink; ctx.fillRect(x + 7, y + 1, w - 8, 15);
   ctx.fillStyle = K.brun; ctx.fillRect(x + 7, y + 2, w - 8, 13);
-  ctx.drawImage(icon(ikon), x, y + 2);
+  ctx.drawImage(icon(ikon), x, y + 2 + (o.bump || 0));   // bump: ikonen och talet studsar (räknas upp)
   text(ctx, s, x + 15, y + 5 + (o.bump || 0), { bold: true, color: K.cream });
   if (o.plus) { ctx.fillStyle = K.gron2; ctx.fillRect(x + w - 9, y + 3, 9, 11); text(ctx, '+', x + w - 5, y + 5, { align: 'center', bold: true, color: K.cream }); }
   if (onTap) hits.add(x - 2, y - 4, w + 4, 24, onTap);

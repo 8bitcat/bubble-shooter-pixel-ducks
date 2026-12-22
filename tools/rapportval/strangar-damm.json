@@ -1,0 +1,34 @@
+{
+  "+1 om {0}": {
+    "en": "+1 in {0}",
+    "de": "+1 in {0}",
+    "fr": "+1 dans {0}",
+    "es": "+1 en {0}",
+    "it": "+1 tra {0}",
+    "pt": "+1 em {0}",
+    "nl": "+1 over {0}",
+    "da": "+1 om {0}",
+    "nb": "+1 om {0}",
+    "fi": "+1 {0} päästä",
+    "pl": "+1 za {0}",
+    "cs": "+1 za {0}",
+    "tr": "{0} sonra +1",
+    "id": "+1 dalam {0}"
+  },
+  "{0} – klart!": {
+    "en": "{0} – done!",
+    "de": "{0} – fertig!",
+    "fr": "{0} : terminé !",
+    "es": "{0}: ¡listo!",
+    "it": "{0}: fatto!",
+    "pt": "{0}: pronto!",
+    "nl": "{0} – klaar!",
+    "da": "{0} – færdig!",
+    "nb": "{0} – ferdig!",
+    "fi": "{0} – valmis!",
+    "pl": "{0} – gotowe!",
+    "cs": "{0} – hotovo!",
+    "tr": "{0} – tamam!",
+    "id": "{0} – selesai!"
+  }
+}
