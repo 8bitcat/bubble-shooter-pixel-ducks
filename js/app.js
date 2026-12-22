@@ -39,7 +39,12 @@ function resize() {
   dpr = window.devicePixelRatio || 1;
   const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
   canvas.width = cw; canvas.height = ch; canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
-  V.S = Math.max(1, Math.floor(Math.min(cw / 180, ch / 330)));
+  // telefoner: 1 bildpunkt = 2 pt på alla (375–440 pt ger 187–220 bildpunkter i bredd). Förut gav 430 och 440 pt skala 7
+  // och bara 184–188 bildpunkter, så dammen (200) klipptes. Annars (iPad, dator, liggande): största skalan som ger
+  // minst 195 i bredd och 330 i höjd.
+  const p2 = Math.max(1, Math.round(2 * dpr));
+  if (window.innerWidth <= 440 && cw / p2 >= 180 && ch / p2 >= 330) V.S = p2;
+  else V.S = Math.max(1, Math.floor(Math.min(cw / 195, ch / 330)));
   V.W = Math.min(Math.floor(cw / V.S), 220); V.H = Math.ceil(ch / V.S);
   OX = Math.floor((cw - V.W * V.S) / 2);
   const [a, b] = safe(); lastSafe = a + '/' + b;
