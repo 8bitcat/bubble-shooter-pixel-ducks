@@ -3,7 +3,7 @@
 import { V, K, hits, iconButton, text, tw, counter } from './ui.js';
 import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
 import { css, PAL, hash } from './px.js';
-import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get } from './grid.js';
+import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
 import { level, VIK } from './levels.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
@@ -19,6 +19,10 @@ export function makePlay(G, n) {
   const ny = () => (first.length ? first.shift() : pal()[Math.floor(Math.random() * pal().length)]);
   let cur = ny(), nxt = ny(), special = null, sikte = 0;
   let aim = null, ball = null, swapT = 0, shake = 0, pops = [], falls = [], thaw = [], bump = 0, dangerT = 0, idleT = 0;
+  // ankungarna: glaset som väntar på att spricka, de som flaxar ner till remsan och hur många som landat (räknaren Ankor)
+  let glass = [], flyers = [], landed = 0, slot = 0, settle = 0;
+  // timrar i speltid (dt), så att Playwrights pausade klocka kan filma allt
+  const timers = [], later = (s, f) => timers.push({ t: s, f });
   // layouten räknas om varje bildruta (telefonens storlek och säkra yta)
   const lay = () => {
     const bx = Math.round((V.W - BW) / 2), top = V.safeT + 40;
@@ -56,31 +60,46 @@ export function makePlay(G, n) {
     const at = (p) => toScreen(ly, cx(p.r, p.c), cy(p.r));
     const vis = (v) => (v.k === 'b' ? bubble('b', v.c, 0) : bubble(v.k, 0, 0));
     if (!res.popped.length && !res.freed.length && b.k === 'b') sfx('fast');
-    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -i * 0.035, c: p.v.k === 'b' ? RAMP[p.v.c][1] : PAL.sten[1], i }); });
+    const del = res.popped.map((p, i) => i * 0.035);
+    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : PAL.sten[1], i }); });
     res.fell.forEach((p, i) => { const [x, y] = at(p); falls.push({ x, y, im: vis(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 40, vy: -30 - i * 2, t: -0.1 - i * 0.012 }); });
     res.thawed.forEach((p) => { const [x, y] = at(p); fx.burst(x, y, 0xe8f8ff, 5, 40); sfx('is'); });
     if (res.chain) sfx('aska');
-    res.freed.forEach((p, i) => freeDuck(at(p), i));
+    // ankungen sitter kvar i glaset tills grannen bredvid spricker (a3)
+    const when = new Map(); res.popped.forEach((p, i) => when.set(p.r * 64 + p.c, del[i]));
+    res.freed.forEach((p, i) => {
+      let d = Infinity; for (const [a, b2] of neighbors(p.r, p.c)) { const w = when.get(a * 64 + b2); if (w != null && w < d) d = w; }
+      d = d === Infinity ? 0.08 + i * 0.06 : d + 0.06;
+      glass.push({ r: p.r, c: p.c, t: -d });
+      S.freed++;
+      G.guide?.event('anka');
+    });
     const big = res.popped.length + res.fell.length;
-    if (big >= 10) setTimeout(() => fx.rise(t('Plums!'), V.W / 2, V.H * 0.4, K.gul), 200);
-    else if (big >= 6) setTimeout(() => fx.rise(t('Bra!'), V.W / 2, V.H * 0.4, K.cream), 200);
+    if (big >= 10) later(0.2, () => fx.rise(t('Plums!'), V.W / 2, V.H * 0.4, K.gul));
+    else if (big >= 6) later(0.2, () => fx.rise(t('Bra!'), V.W / 2, V.H * 0.4, K.cream));
     if (res.popped.length || res.freed.length) G.guide?.event('pop');
     fixColors();
     persist();
-    setTimeout(check, 900);
+    settle = 0.9;   // check() när allt har lagt sig (ankungarna landat)
   }
-  function freeDuck([x, y], i) {
-    S.freed++;
-    sfx('kvack');
-    const dest = () => [Math.round(V.W * (0.2 + ((S.freed * 37) % 60) / 100)), V.H - Math.max(6, V.safeB - 2)];
-    fx.fly({ from: [x, y], to: dest, dur: 1.1, delay: i * 0.15, arc: -24, img: (tt) => duckling(Math.floor(tt * 12) % 2 ? 1 : 2), onArrive: () => { sfx('plask'); const [dx, dy] = dest(); fx.burst(dx, dy - 2, PAL.vatten[0], 6, 30); bump = 0.25; pond.push({ x: dx, t: 0 }); } });
-    G.guide?.event('anka');
+  // glaset spricker: ljusblå puffar och en vit ring, sedan hoppar ankungen ut och flaxar ner till remsan
+  function burstGlass(x, y) {
+    sfx('pop', 9);
+    fx.burst(x, y, 0xb8e4f4, 6, 55); fx.burst(x, y, 0xe8f8ff, 4, 35);
+    fx.ring(x, y, 6, 12, 0.18, 0xfff8ec);
+    const n = ++slot, dest = () => [Math.round(V.W * (0.2 + ((n * 37) % 60) / 100)), V.H - Math.max(6, V.safeB - 2)];
+    flyers.push({ x0: x, y0: y, t: 0, dest, dir: dest()[0] < x ? -1 : 1 });
+    later(0.05, () => sfx('kvack'));
+  }
+  function arrive(f) {
+    sfx('plask'); const [dx, dy] = f.dest(); fx.burst(dx, dy - 2, PAL.vatten[0], 6, 30);
+    bump = 0.25; landed++; pond.push({ x: dx, t: 0 });
   }
   const pond = [];   // ankungar som landat i remsan nertill (simmar en stund)
   function check() {
     if (S.over) return;
-    if (S.freed >= S.total) { S.over = true; setTimeout(() => G.win(S), 500); return; }
-    if (S.left <= 0 && !ball) { S.over = true; sfx('forlust'); setTimeout(() => G.lose(S), 300); }
+    if (S.freed >= S.total) { S.over = true; later(0.5, () => G.win(S)); return; }
+    if (S.left <= 0 && !ball) { S.over = true; sfx('forlust'); later(0.3, () => G.lose(S)); }
   }
   // «Rädda banan» eller +5 drag för mynt: spelet fortsätter
   S.more = (k = 5) => { S.left += k; S.extra += k; S.over = false; fixColors(); };
@@ -100,6 +119,8 @@ export function makePlay(G, n) {
   const SKY = css(PAL.vatten[0]), MOLN = '#fff8ec';
   function draw(ctx, dt) {
     const ly = lay();
+    for (let i = timers.length - 1; i >= 0; i--) { const tm = timers[i]; tm.t -= dt; if (tm.t <= 0) { timers.splice(i, 1); tm.f(); } }
+    if (settle > 0) { settle -= dt; if (settle <= 0) { if (glass.length || flyers.length) settle = 0.05; else check(); } }
     // kameran följer den lägsta raden
     const ts = targetScroll(ly); S.scroll += (ts - S.scroll) * Math.min(1, dt * 6);
     let sh = 0; if (shake > 0) { shake -= dt; sh = Math.round(Math.sin(V.t * 70) * 2); }
@@ -128,6 +149,13 @@ export function makePlay(G, n) {
       const im = v.k === 'b' ? bubble('b', v.c, v.is) : bubble(v.k, 0, 0);
       ctx.drawImage(im, Math.round(x - 8), Math.round(y - 8 + (v.k === 'duck' ? wob(r, c) : 0)));
     });
+    // ankungar i glas som väntar på att grannen ska spricka
+    for (let i = glass.length - 1; i >= 0; i--) {
+      const q = glass[i]; q.t += dt;
+      const [x, y] = toScreen(ly, cx(q.r, q.c), cy(q.r));
+      if (q.t < 0) { ctx.drawImage(bubble('duck'), Math.round(x - 8), Math.round(y - 8)); continue; }
+      glass.splice(i, 1); burstGlass(Math.round(x), Math.round(y));
+    }
     // det som spricker och faller
     for (let i = pops.length - 1; i >= 0; i--) {
       const p = pops[i]; p.t += dt;
@@ -202,6 +230,19 @@ export function makePlay(G, n) {
     ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(0, wy, V.W, 1);
     for (let i = 0; i < 8; i++) { const x = Math.floor((i * 29 + V.t * 6) % V.W); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x, wy + 3 + (i % 3), 3, 1); }
     for (const d of pond) { d.t += dt; d.x += Math.sin(d.t * 0.8) * 0.15; ctx.drawImage(duckling(0, 1), Math.round(d.x - 6), wy - 6 + (Math.floor(d.t * 2) % 2)); }
+    // ankungarna som hoppat ur glaset: ett hopp uppåt (0,22 s), sedan flaxar de i en båge ner till remsan (1 s)
+    for (let i = flyers.length - 1; i >= 0; i--) {
+      const f = flyers[i]; f.t += dt;
+      const HOP = 0.22, FLY = 1.0; let x, y, im;
+      if (f.t < HOP) { const k = f.t / HOP; x = f.x0 + f.dir * 4 * k; y = f.y0 - Math.sin(k * Math.PI / 2) * 9; im = duckling(1); }
+      else {
+        const k = Math.min(1, (f.t - HOP) / FLY), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, [dx, dy] = f.dest(), hx = f.x0 + f.dir * 4, hy = f.y0 - 9;
+        x = hx + (dx - hx) * e; y = hy + (dy - 6 - hy) * e + Math.sin(k * Math.PI) * 20; im = duckling(Math.floor(f.t * 12) % 2 ? 1 : 2);
+        if (k >= 1) { flyers.splice(i, 1); arrive(f); continue; }
+      }
+      if (f.dir < 0) { ctx.save(); ctx.translate(Math.round(x + im.width / 2), Math.round(y - im.height / 2)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+      else ctx.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height / 2));
+    }
     ctx.restore();
     // HUD: paus, banan, ankorna kvar och dragen
     hud(ctx, ly, dt);
@@ -217,7 +258,7 @@ export function makePlay(G, n) {
     text(ctx, vik, 36, y + 15, { color: K.cream, outline: K.ink });
     // ankor kvar
     if (bump > 0) bump -= dt;
-    const kvar = S.total - S.freed, ax = V.W - 86;
+    const kvar = Math.max(0, S.total - landed), ax = V.W - 86;   // går ner när ankungen landar i remsan (a3)
     counter(ctx, ax, y + 1, 'duck', `${kvar}`, null, { minW: 30, bump: bump > 0 ? -1 : 0 });
     text(ctx, t('Ankor'), ax + 15, y + 18, { align: 'center', color: K.cream, outline: K.ink });
     // dragen (röda och pulserande de sista tre)
@@ -231,7 +272,7 @@ export function makePlay(G, n) {
   // ---------- inmatning ----------
   return {
     S, draw,
-    down(x, y) { const ly = lay(); if (ball || S.over || y > ly.sy - 4) return; aim = { a: angleTo(ly, x, y) }; },
+    down(x, y) { const ly = lay(); if (ball || S.over || S.left <= 0 || S.freed >= S.total || y > ly.sy - 4) return; aim = { a: angleTo(ly, x, y) }; },
     move(x, y) { if (!aim) return; const ly = lay(); aim.a = angleTo(ly, x, y); G.guide?.event('sikta'); },
     up(x, y) { if (!aim) return; const ly = lay(); if (y == null || y > ly.sy - 4) { aim = null; return; } aim.a = angleTo(ly, x, y); const a = aim.a; aim = null; fire(a); },
     cancel() { aim = null; },
