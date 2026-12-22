@@ -73,8 +73,9 @@ export function snap(g, x, y) {
 // ---------- vad som händer när bollen fastnat ----------
 // shot = { c: färg, typ: 'b' | 'bomb' | 'regn' } → { popped, fell, freed, thawed, placed, color }
 // popped/fell/freed: [{ r, c, v }] i den ordning de sprack (för animationen)
+// bolts/seeds: { r, c, i, n } = åskan/maskrosen i (r, c) tog popped[i … i+n-1] (bara för animationen, ändrar inga regler)
 export function resolve(g, r, c, shot) {
-  const out = { popped: [], fell: [], freed: [], thawed: [], placed: [r, c], color: shot.c, chain: 0 };
+  const out = { popped: [], fell: [], freed: [], thawed: [], placed: [r, c], color: shot.c, chain: 0, bolts: [], seeds: [] };
   const gone = new Set(), key = (a, b) => a * 64 + b;
   const take = (a, b, list) => {
     const v = get(g, a, b); if (!v || gone.has(key(a, b))) return;
@@ -114,11 +115,13 @@ export function resolve(g, r, c, shot) {
       const v = get(g, na, nb); if (!v) continue;
       if (v.k === 'duck') take(na, nb, out.popped);
       else if (v.k === 'mask') {
-        out.chain++; take(na, nb, out.popped);
+        out.chain++; const i0 = out.popped.length; take(na, nb, out.popped);
         for (const [ma, mb] of neighbors(na, nb)) { const w = get(g, ma, mb); if (w && w.k !== 'aska' && w.k !== 'mask') { take(ma, mb, out.popped); queue.push([ma, mb]); } }
+        out.seeds.push({ r: na, c: nb, i: i0, n: out.popped.length - i0 });
       } else if (v.k === 'aska') {
-        out.chain++; take(na, nb, out.popped);
+        out.chain++; const i0 = out.popped.length; take(na, nb, out.popped);
         (g.rows[na] || []).forEach((w, k) => { if (w && w.k !== 'mask' && w.k !== 'aska') { take(na, k, out.popped); queue.push([na, k]); } });
+        out.bolts.push({ r: na, c: nb, i: i0, n: out.popped.length - i0 });
       }
     }
   }
