@@ -5,7 +5,7 @@ import { V, K, hits, text, tw } from './ui.js';
 import { unlockAudio, sfx } from './sfx.js';
 import { save, persist, dayNo, hearts, useHeart } from './save.js';
 import { makePlay } from './play.js';
-import { makeHome } from './home.js';
+import { makeHome, homeBusy } from './home.js';
 import { makeDialogs } from './dialogs.js';
 import { makeGuide } from './guide.js';
 import { fx } from './fx.js';
@@ -93,6 +93,8 @@ const G = {
   loseHeart() { useHeart(); save.losses++; persist(); },
   // efter resultatrutan: en sak i taget – notisfrågan, startpaketet eller betygsfrågan (K9, K23, K26)
   afterRound() {
+    // nya ankor flaxar in i dammen först (a10), sedan kommer rutorna
+    if (G.afterWin && homeBusy()) { setTimeout(() => G.afterRound(), 250); return; }
     const w = G.afterWin; G.afterWin = null; if (!w) return;
     const o = save.offers;
     if (w.n >= 2 && G.notes.canAsk()) { G.dlg.show('notis'); return; }

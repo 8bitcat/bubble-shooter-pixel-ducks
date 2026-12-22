@@ -1,6 +1,6 @@
 // Spelskärmen: bubbeltaket med ankungarna, slungan, sikte med prickad linje (studs mot kanterna), hjälpmedlen och
 // dammremsan nertill dit de räddade ankungarna flaxar. Logiken ligger i grid.js; här är ritning, inmatning och känsla.
-import { V, K, hits, iconButton, text, tw, counter, plank } from './ui.js';
+import { V, K, hits, iconButton, text, tw, counter, plank, fit } from './ui.js';
 import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
 import { css, PAL, hash } from './px.js';
 import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
@@ -369,7 +369,7 @@ export function makePlay(G, n) {
     const y = V.safeT + 3;
     ctx.fillStyle = 'rgba(42,28,30,0.0)';
     iconButton(ctx, 6, y, 'pause', t('Paus'), () => G.dlg.show('pause', S));
-    const vik = t(VIK[L.vik].namn);
+    const vik = fit(t(VIK[L.vik].namn), V.W - 86 - 40 - 36);
     text(ctx, t('Bana {0}', n), 36, y + 3, { bold: true, color: K.cream, outline: K.ink });
     text(ctx, vik, 36, y + 15, { color: K.cream, outline: K.ink });
     // ankor kvar
