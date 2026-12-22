@@ -91,7 +91,7 @@ const ANK = {
   grasand: [0xd8b47c, 0xb08850, 0x8a6638, 0x664a2a],
   mandarin: [0xffc890, 0xf09850, 0xc8703a, 0x8c4a2a],
   ejder: [0xf0ece0, 0xd0c8b8, 0xa8a090, 0x7c7468],
-  guld: [0xfff4b0, 0xf8d860, 0xe0a830, 0xb07c20],
+  guld: [0xfffbe0, 0xffc830, 0xe08a10, 0x9a5a14],   // djupare guld än de gula, så att guldungen syns i flocken (p4)
 };
 export const RASER = Object.keys(ANK);
 // ritar en ankunge vänd åt höger med övre vänstra hörnet i (ox, oy); f = vingläge 0/1/2, simmar = bara överdelen

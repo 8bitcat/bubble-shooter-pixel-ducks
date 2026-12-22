@@ -103,7 +103,7 @@ export function makeHome(G) {
         ankomst.t += dt;
         const nya = duckList(ankomst.nya).map((d, i) => ({ ...d, i })).filter((d) => d.ny);
         nya.forEach((d, j) => {
-          const k = (ankomst.t - 0.35 - j * 0.3) / 1.1, p = duckPos(d.i, V.t), tx = L.px + p.x, ty = L.py + p.y;
+          const k = (ankomst.t - 0.35 - j * 0.3) / 1.1, p = duckPos(d.i, V.t, d.ras), tx = L.px + p.x, ty = L.py + p.y;
           if (k >= 1) { if (!ankomst.landat.has(d.i)) { ankomst.landat.add(d.i); fx.burst(tx, ty + 6, PAL.vatten[0], 8, 34); fx.burst(tx, ty + 6, 0xfff8ec, 3, 20); sfx('plask'); } return; }
           hoppa.add(d.i); if (k >= 0) flyg.push({ d, k, tx, ty });
         });

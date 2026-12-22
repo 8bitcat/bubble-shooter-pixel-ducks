@@ -38,3 +38,10 @@
   har landat. **Kvar för app.js (inte min del):** afterRound() öppnar notisfrågan/Ankpaketet direkt när dammen öppnas och
   täcker ankorna – den måste vänta på homeBusy(). Provat: vinst bana 12 med 3 räddade → Till dammen, filmat (två flaxar in
   från höger, plask); homeBusy() sant i ~2 s och sedan falskt; dammSett {gul: 11}; shot.mjs --scen start utan konsolfel.
+- **p4** – pond.js: platserna fylls i ordningen guld, ejder, mandarin, gräsand och sist gul (förut gul först, så guldungen
+  föll utanför de 14 som ritas efter ca bana 7). Guldungen blinkar ofta med ett litet glitterkors, de sällsynta raserna ibland
+  med en punkt, och guldungen har en egen bana till vänster om bryggan så att den aldrig göms under den. gfx.js: guldungens
+  färger är djupare guld (#ffc830/#e08a10) så att den skiljer sig från de gula – syns även i Ankpaketet och Tack-rutan.
+  Provat: sparfil med 22 gula, 5 gräsänder, 3 mandariner och 1 guldunge (30 ankor) – guldungen, mandarinerna och gräsänderna
+  syns i dammen, förstorade bilder i fyra lägen, inga konsolfel. **Kvar (dialogs.js/kop.js):** Dammkungens rad ska säga att
+  guldbåthuset syns när Båthuset är byggt.
