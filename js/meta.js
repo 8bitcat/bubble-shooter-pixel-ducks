@@ -4,7 +4,9 @@ import { save, persist, dayNo } from './save.js';
 import { PAL, bild, hash, css } from './px.js';
 import { icon } from './gfx.js';
 import { text, tw } from './font.js';
-import { hits } from './ui.js';
+import { hits, V } from './ui.js';
+import { each, get, cx, cy, BW } from './grid.js';
+import { duckling, bubble } from './gfx.js';
 import { fx } from './fx.js';
 import { t } from './i18n.js';
 import { ANTAL } from './levels.js';
@@ -93,6 +95,52 @@ export function ankSkugga(im) {
   const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = css(PAL.papper[2]); g.fillRect(0, 0, c.width, c.height);
   SKUGGA.set(im, c); return c;
 }
+
+// ---------- s6 Veckans ankjakt: en extra bana i veckan med en guldunge i taket ----------
+// Samma för alla: fröet är veckonumret (ISO), och det väljer en av de sex senaste banorna spelaren har klarat
+// (svårigheten följer spelaren, och banan krockar aldrig med nästa bana på kartan). Banan byggs av bangeneratorn i levels.js som vanligt (ingen ändring där); guldungen är den ankunge
+// som sitter högst upp. Banan står fast hela veckan (save.jakt = {v, n, klar}). En vinst ger guldungen (save.raser.guld,
+// syns i dammen och i Ankbokens guldsida) men räknas inte som banans stjärnor eller som framsteg på kartan.
+export function veckaNr(ms = Date.now()) {
+  const d = new Date(ms), t0 = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), wd = (new Date(t0).getUTCDay() + 6) % 7;
+  const tors = new Date(t0 + (3 - wd) * 864e5), y = tors.getUTCFullYear();
+  return y * 100 + 1 + Math.floor((tors - Date.UTC(y, 0, 1)) / 864e5 / 7);
+}
+export function jakten() {
+  if (!save.guide.klar || save.lvl < 6) return null;
+  const v = veckaNr();
+  if (!save.jakt || save.jakt.v !== v) {
+    const off = 1 + Math.floor(hash(v, 3, 17) * 6 * 0.9999);
+    save.jakt = { v, n: Math.max(4, Math.min(ANTAL, save.lvl - off)), klar: false }; persist();
+  }
+  return save.jakt;
+}
+export const jaktOppen = () => { const j = jakten(); return j && !j.klar ? j : null; };
+export const jaktDagar = () => 7 - (new Date().getDay() + 6) % 7;   // dagar kvar till måndag (1–7)
+// guldungen i taket: ritas ovanpå play.js ankunge i glaset (samma läge som play.js lay(): slungan i mitten, taket
+// V.safeT + 40). play.js behöver inte ändras; flyttar banor-agenten taket måste top här följa med.
+export function ritaJakt(ctx, G) {
+  if (G.sceneName !== 'play' || !G.jaktAktiv) return;
+  const sc = G.scene, g = sc?.grid; if (!g) return;
+  if (!sc.guld) {
+    let b = null; each(g, (v, r, c) => { if (v.k === 'duck' && (!b || r < b[0] || (r === b[0] && hash(r, c, 5) < hash(b[0], b[1], 5)))) b = [r, c]; });
+    sc.guld = b ? { r: b[0], c: b[1], cell: get(g, b[0], b[1]), fri: false, sagt: false } : { cell: null };
+  }
+  const q = sc.guld; if (!q.cell) return;
+  const inf = sc.info(), [sx, sy] = inf.shooter, bx = sx - BW / 2, top = V.safeT + 40;
+  const x = Math.round(bx + cx(q.r, q.c)), y = Math.round(top + cy(q.r) - sc.S.scroll);
+  if (!inf.intro && !q.sagt) { q.sagt = true; fx.rise(t('Rädda guldungen!'), V.W / 2, top + 50, css(GU[1]), 1.8); }
+  if (get(g, q.r, q.c) !== q.cell) { if (!q.fri) { q.fri = true; fx.glitter(x, y, 10); } return; }
+  ctx.save(); ctx.beginPath(); ctx.rect(bx, top - 6, BW, sy - top); ctx.clip();
+  ctx.drawImage(duckling(0, 0, 'guld'), x - 6, y - 5);
+  // en gul ring runt bubblan som blinkar, så att guldungen syns bland de vanliga
+  const on = Math.floor(V.t * 4) % 2; ctx.fillStyle = css(on ? GU[0] : GU[2]);
+  for (let a = 0; a < 48; a++) { const v = (a / 48) * Math.PI * 2; ctx.fillRect(Math.round(x - 0.5 + Math.cos(v) * 8.5), Math.round(y - 0.5 + Math.sin(v) * 8.5), 1, 1); }
+  if (Math.floor(V.t * 3) % 4 === 0) { ctx.fillStyle = '#fff8ec'; ctx.fillRect(x + 5, y - 6, 1, 1); ctx.fillRect(x + 4, y - 5, 3, 1); ctx.fillRect(x + 5, y - 4, 1, 1); }
+  ctx.restore();
+}
+// guldungen i sin bubbla (jaktens ruta och knapp)
+export function ritaGuldbubbla(ctx, x, y) { ctx.drawImage(bubble('duck'), x, y); ctx.drawImage(duckling(0, 0, 'guld'), x + 2, y + 3); }
 
 // en belöning { coins, bomb, regn, sikte } läggs till
 export function ge(g) {

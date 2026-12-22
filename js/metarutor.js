@@ -3,11 +3,12 @@ import { V, K, panel, button, bar, text, tw, para, paraH, fit } from './ui.js';
 import { icon, duckling } from './gfx.js';
 import { VIK } from './levels.js';
 import { hits, reddot } from './ui.js';
-import { save } from './save.js';
+import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
 import { t } from './i18n.js';
-import { KISTA_MAL, kistaFull, kistaVisat, kistaGava, oppnaKista, kistaBild, SIDOR, bokAntal, bokRedo, bokHamta, bokSett, ankSkugga } from './meta.js';
+import { KISTA_MAL, kistaFull, kistaVisat, kistaGava, oppnaKista, kistaBild, SIDOR, bokAntal, bokRedo, bokHamta, bokSett, ankSkugga, jaktOppen, jaktDagar, ritaGuldbubbla } from './meta.js';
+import { tn } from './i18n.js';
 
 // en belöning som ikoner med antal på en rad, centrerad kring mx
 const gavaDelar = (g) => [g.coins && ['coin', t('{0}', g.coins)], g.bomb && ['bomb', '×' + g.bomb], g.regn && ['regn', '×' + g.regn], g.sikte && ['aim', '×' + g.sikte]].filter(Boolean);
@@ -101,6 +102,21 @@ export function metaRutor(G, D, R, close) {
       a.g = g; sfx('vinst'); fx.confetti(V.W, V.H * 0.5); flygGava(g, [x + w / 2, gy + 30]); G.st8('ankbok_sida', { plats: s.ras });
     }, { stil: redo ? 'gron' : 'tra', pulse: redo });
     G.targets.bokKnapp = [x + 12, y + h - 30, w - 24, 22];
+  };
+  // ---------- s6 Veckans ankjakt ----------
+  R.jakt = (ctx) => {
+    const j = jaktOppen(); if (j && save.jaktSett !== j.v) { save.jaktSett = j.v; persist(); }
+    const w = Math.min(176, V.W - 16), info = t('En guldunge sitter fast i taket. Rädda den så flyttar den in i dammen och Ankboken.'), ih = paraH(info, w - 16);
+    const h = 104 + ih, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, t('Veckans ankjakt'), () => close());
+    const mx = Math.round(x + w / 2);
+    ritaGuldbubbla(ctx, mx - 8, p.y - 1 + (Math.floor(V.t * 2) % 2));
+    if (Math.random() < 0.06) fx.glitter(mx, p.y + 6, 1);
+    para(ctx, info, p.x, p.y + 20, p.w, { align: 'center', color: K.ink });
+    text(ctx, j ? tn(jaktDagar(), '{0} dag kvar', '{0} dagar kvar') : t('Klar! En ny jakt kommer på måndag.'), mx, p.y + 24 + ih, { align: 'center', bold: true, color: j ? K.rod2 : K.gron2 });
+    if (j) button(ctx, x + 12, y + h - 56, w - 24, 26, t('Spela'), () => close(() => G.play(j.n, { jakt: true })), { stil: 'gron', pulse: true });
+    button(ctx, x + 12, y + h - 28, w - 24, 20, t('Stäng'), () => close(), { stil: 'tra' });
+    G.targets.jaktSpela = [x + 12, y + h - 56, w - 24, 26];
   };
   // en ny ras första gången den räddas: ankungen på en gul platta med glitter
   R.nyras = (ctx) => {

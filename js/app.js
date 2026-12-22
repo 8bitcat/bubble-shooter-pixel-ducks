@@ -18,7 +18,7 @@ import { startUpdate } from './update.js';
 import { happyMoment } from './rate.js';
 import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
-import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas } from './meta.js';
+import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas, ritaJakt } from './meta.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
 const canvas = document.getElementById('game');
@@ -61,7 +61,7 @@ const G = {
   goto(name, arg) {
     G.fade = 0.22; G.targets = {}; fx.clear();
     G.sceneName = name;
-    if (name !== 'play') G.arm = [];
+    if (name !== 'play') { G.arm = []; G.jaktAktiv = false; }
     G.scene = name === 'play' ? makePlay(G, arg) : makeHome(G);
     window.__dk.scene = name;
     G.guide.scene(name, arg);
@@ -70,6 +70,9 @@ const G = {
   play(n = save.lvl, o = {}) {
     n = Math.min(n, ANTAL);
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
+    // s6: veckans ankjakt (o.jakt); «Försök igen» på samma bana behåller jakten
+    if (o.jakt) G.jaktAktiv = true; else if (!(G.jaktAktiv && save.jakt?.n === n)) G.jaktAktiv = false;
+    if (G.jaktAktiv) st8('ankjakt_start', { plats: 'v' + save.jakt.v });
     st8('bana_start', { plats: 'bana' + n });
     if (dagensOppen()?.n === n) st8('dagens_bana_start', { plats: 'bana' + n });
     // s3: vinstserien ger gratis hjälpmedel i slungan (läggs i save.boost och sedan i slungan av armera() i meta.js)
@@ -80,22 +83,28 @@ const G = {
     G.goto('play', n);
   },
   win(S) {
-    const n = S.n, stars = starsFor(S.left, S.L.drag), forst = !save.stars[n];
+    const n = S.n, stars = starsFor(S.left, S.L.drag);
+    // s6: veckans ankjakt ger guldungen men räknas inte som banans stjärnor eller framsteg på kartan
+    const jakt = !!(G.jaktAktiv && save.jakt && !save.jakt.klar && save.jakt.n === n); G.jaktAktiv = false;
+    const forst = jakt || !save.stars[n];
     let fj = forst ? 6 + stars * 4 + Math.min(10, S.left) : 2 + stars;
-    const bonus = dagensVinst(n); if (bonus) fj *= 2;   // s2: dagens bana ger dubbla fjädrar (ersätter «dagens första vinst»)
-    const mynt = 10 + stars * 5;
-    kistaStjarnor(stars - (save.stars[n] || 0));   // s1: bara nya stjärnor fyller kistan
-    save.stars[n] = Math.max(save.stars[n] || 0, stars);
-    if (n >= save.lvl) save.lvl = Math.min(ANTAL, n + 1);
+    const bonus = !jakt && dagensVinst(n); if (bonus) fj *= 2;   // s2: dagens bana ger dubbla fjädrar (ersätter «dagens första vinst»)
+    const mynt = 10 + stars * 5 + (jakt ? 50 : 0);
+    if (jakt) { save.jakt.klar = true; save.raser.guld = (save.raser.guld || 0) + 1; G.st8('ankjakt_klar', { plats: 'v' + save.jakt.v }); }
+    else {
+      kistaStjarnor(stars - (save.stars[n] || 0));   // s1: bara nya stjärnor fyller kistan
+      save.stars[n] = Math.max(save.stars[n] || 0, stars);
+      if (n >= save.lvl) save.lvl = Math.min(ANTAL, n + 1);
+    }
     save.serie = (save.serie || 0) + 1;   // s3
-    save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed;
+    save.wins++; save.ducks += S.freed; const ras = RAS[S.L.vik]; save.raser[ras] = (save.raser[ras] || 0) + S.freed - (jakt ? 1 : 0);
     if (!save.firstWinAt) save.firstWinAt = Date.now();
     persist();
     sfx('vinst'); fx.confetti(V.W, V.H);
     if (n === 1) G.st8Once('forsta_vinst');
     st8('bana_klar', { plats: 'bana' + n });
     if (n <= 10) G.st8Once('bana_' + n + '_klar');
-    G.dlg.show('win', { n, stars, fj, mynt, bonus, forst, left: S.left });
+    G.dlg.show('win', { n, stars, fj, mynt, bonus, forst, left: S.left, jakt });
     G.afterWin = { n, stars };
   },
   lose(S) { st8('bana_forlust', { plats: 'bana' + S.n }); G.dlg.show('lose', S); },
@@ -132,6 +141,7 @@ function frame(now) {
   hits.begin();
   G.scene?.draw(ctx, dt);
   armera(G);   // s3/s7: hjälpmedel som ska ligga i slungan när banan börjar
+  ritaJakt(ctx, G);   // s6: guldungen i taket på veckans ankjakt
   G.dlg.draw(ctx, dt);
   G.guide.draw(ctx, dt);
   fx.draw(ctx, dt);

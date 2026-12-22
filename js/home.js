@@ -11,7 +11,7 @@ import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
-import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild, bokNagonRedo } from './meta.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaBild, dagensOppen, x2, pipBild, bokNagonRedo, jaktOppen } from './meta.js';
 
 // Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
 // räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
@@ -174,9 +174,14 @@ export function makeHome(G) {
       } else text(ctx, t('Dammen är klar! Fler saker kommer snart.'), inner.x + 2, inner.y + 6, { color: K.ink });
       // Spela. Är nästa bana dagens bana (s2) står det på knappen, med ×2-skylten i hörnet. Är dagens bana en äldre bana
       // står den som en egen knapp till vänster (fjädern, ×2 och banans nummer), och Spela blir smalare.
-      const n = save.lvl, py = cy + 48, dag = dagensOppen(), dagHar = dag && dag.n === n, vanster = dag && !dagHar;
-      const sw = vanster ? 116 : 140, sx = Math.round(V.W / 2 - sw / 2);
-      button(ctx, sx, py, sw, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub: fit(dagHar ? t('Bana {0} · Dagens bana', n) : t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn)), sw - 6) });
+      // s6: veckans ankjakt som en egen knapp till höger (guldungen, «Ankjakt»)
+      const n = save.lvl, py = cy + 48, dag = dagensOppen(), dagHar = dag && dag.n === n, vanster = dag && !dagHar, jakt = jaktOppen();
+      // med knappar vid sidan blir Spela 104 bred (orden under sidoknapparna får då 40 bildpunkter), och raden under
+      // Spela blir bara «Bana 52» om viken inte ryms
+      const sw = vanster || jakt ? 104 : 140, sx = Math.round(V.W / 2 - sw / 2);
+      let sub = dagHar ? t('Bana {0} · Dagens bana', n) : t('Bana {0} · {1}', n, t(VIK[vikOf(n)].namn));
+      if (tw(sub) > sw - 6) sub = fit(t('Bana {0}', n), sw - 6);
+      button(ctx, sx, py, sw, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub });
       if (dagHar) x2(ctx, sx - 5, py - 7);
       // s3: vinstserien som små ankor på knappens överkant, och bomben (3 i rad) och regnbågen (5 i rad) som väntar
       if (save.serie > 0) {
@@ -188,8 +193,15 @@ export function makeHome(G) {
       G.targets.spela = [sx, py, sw, 32];
       if (vanster) {
         const fx0 = Math.round((sx - 24) / 2);
-        iconButton(ctx, fx0, py, 'feather', fit(t('Bana {0}', dag.n), 2 * fx0 + 20), () => G.play(dag.n), { badge: '×2' });
+        iconButton(ctx, fx0, py, 'feather', fit(t('Bana {0}', dag.n), 2 * fx0 + 22), () => G.play(dag.n), { badge: '×2' });
         G.targets.dagens = [fx0 - 4, py - 2, 32, 37];
+      }
+      if (jakt) {
+        const hx = Math.round(sx + sw + (V.W - sx - sw - 24) / 2), d = hits.isHeld(hx - 4, py - 2, 32, 37) ? 1 : 0;
+        iconButton(ctx, hx, py, 'duck', fit(t('Ankjakt'), 2 * (V.W - hx - 12) - 2), () => G.dlg.show('jakt'), { dot: save.jaktSett !== jakt.v });
+        ctx.fillStyle = css(PAL.papper[1]); ctx.fillRect(hx + 5, py + 4 + d, 14, 15); ctx.drawImage(duckling(Math.floor(V.t * 2) % 4 === 0 ? 1 : 0, 0, 'guld'), hx + 5, py + 6 + d);
+        if (Math.random() < 0.02) fx.glitter(hx + 12, py + 8, 1);
+        G.targets.jakt = [hx - 4, py - 2, 32, 37];
       }
       // ikonknapparna: Banor, Gåva, Ankbok (s4), Butik och Meny. Orden kortas så att de inte går in i grannens
       const iy = py + 40, xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => Math.round(V.W * f) - 12), lw = Math.floor(V.W / 5) - 1;

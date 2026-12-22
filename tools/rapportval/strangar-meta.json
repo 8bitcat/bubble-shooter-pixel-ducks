@@ -382,5 +382,146 @@
   "cs": "Otevřít knihu",
   "tr": "Kitabı aç",
   "id": "Buka buku"
+ },
+ "Ankjakt": {
+  "en": "Rescue",
+  "de": "Rettung",
+  "fr": "Mission",
+  "es": "Rescate",
+  "it": "Salva",
+  "pt": "Resgate",
+  "nl": "Redding",
+  "da": "Redning",
+  "nb": "Redning",
+  "fi": "Pelastus",
+  "pl": "Ratunek",
+  "cs": "Záchrana",
+  "tr": "Kurtar",
+  "id": "Misi"
+ },
+ "Rädda guldungen!": {
+  "en": "Save the golden duckling!",
+  "de": "Rette das Goldentlein!",
+  "fr": "Sauve le caneton doré !",
+  "es": "¡Salva al patito dorado!",
+  "it": "Salva l'anatroccolo d'oro!",
+  "pt": "Salve o patinho dourado!",
+  "nl": "Red het gouden eendje!",
+  "da": "Red guldællingen!",
+  "nb": "Redd gullungen!",
+  "fi": "Pelasta kultapoikanen!",
+  "pl": "Uratuj złote kaczątko!",
+  "cs": "Zachraň zlaté káčátko!",
+  "tr": "Altın yavruyu kurtar!",
+  "id": "Selamatkan anak bebek emas!"
+ },
+ "Guldungen är räddad!": {
+  "en": "The golden duckling is saved!",
+  "de": "Das Goldentlein ist gerettet!",
+  "fr": "Le caneton doré est sauvé !",
+  "es": "¡El patito dorado está a salvo!",
+  "it": "L'anatroccolo d'oro è salvo!",
+  "pt": "O patinho dourado está salvo!",
+  "nl": "Het gouden eendje is gered!",
+  "da": "Guldællingen er reddet!",
+  "nb": "Gullungen er reddet!",
+  "fi": "Kultapoikanen on pelastettu!",
+  "pl": "Złote kaczątko uratowane!",
+  "cs": "Zlaté káčátko je zachráněno!",
+  "tr": "Altın yavru kurtarıldı!",
+  "id": "Anak bebek emas selamat!"
+ },
+ "En guldunge sitter fast i taket. Rädda den så flyttar den in i dammen och Ankboken.": {
+  "en": "A golden duckling is stuck in the ceiling. Save it and it moves into the pond and the Duck Book.",
+  "de": "Ein Goldentlein steckt oben fest. Rette es, dann zieht es in den Teich und ins Entenbuch.",
+  "fr": "Un caneton doré est coincé en haut. Sauve-le et il rejoint la mare et le livre des canards.",
+  "es": "Un patito dorado está atrapado arriba. Sálvalo y se mudará al estanque y al libro de patos.",
+  "it": "Un anatroccolo d'oro è bloccato in alto. Salvalo e andrà nello stagno e nel libro delle anatre.",
+  "pt": "Um patinho dourado está preso no alto. Salve-o e ele vai para o lago e para o livro dos patos.",
+  "nl": "Een gouden eendje zit vast bovenin. Red het en het verhuist naar de vijver en het eendenboek.",
+  "da": "En guldælling sidder fast i loftet. Red den, så flytter den ind i dammen og andebogen.",
+  "nb": "En gullunge sitter fast i taket. Redd den, så flytter den inn i dammen og andeboka.",
+  "fi": "Kultapoikanen on jumissa katossa. Pelasta se, niin se muuttaa lampeen ja ankkakirjaan.",
+  "pl": "Złote kaczątko utknęło na górze. Uratuj je, a zamieszka w stawie i w księdze kaczek.",
+  "cs": "Zlaté káčátko uvízlo nahoře. Zachraň ho a nastěhuje se do rybníka a do kachní knihy.",
+  "tr": "Altın bir yavru tavanda sıkıştı. Kurtar, gölete ve ördek kitabına taşınsın.",
+  "id": "Anak bebek emas terjebak di atas. Selamatkan dan ia pindah ke kolam dan buku bebek."
+ },
+ "{0} dagar kvar": {
+  "en": {
+   "one": "{0} day left",
+   "other": "{0} days left"
+  },
+  "de": {
+   "one": "Noch {0} Tag",
+   "other": "Noch {0} Tage"
+  },
+  "fr": {
+   "one": "{0} jour restant",
+   "other": "{0} jours restants"
+  },
+  "es": {
+   "one": "Queda {0} día",
+   "other": "Quedan {0} días"
+  },
+  "it": {
+   "one": "Manca {0} giorno",
+   "other": "Mancano {0} giorni"
+  },
+  "pt": {
+   "one": "Falta {0} dia",
+   "other": "Faltam {0} dias"
+  },
+  "nl": {
+   "one": "Nog {0} dag",
+   "other": "Nog {0} dagen"
+  },
+  "da": {
+   "one": "{0} dag tilbage",
+   "other": "{0} dage tilbage"
+  },
+  "nb": {
+   "one": "{0} dag igjen",
+   "other": "{0} dager igjen"
+  },
+  "fi": {
+   "one": "{0} päivä jäljellä",
+   "other": "{0} päivää jäljellä"
+  },
+  "pl": {
+   "one": "Został {0} dzień",
+   "few": "Zostały {0} dni",
+   "many": "Zostało {0} dni",
+   "other": "Zostało {0} dnia"
+  },
+  "cs": {
+   "one": "Zbývá {0} den",
+   "few": "Zbývají {0} dny",
+   "many": "Zbývá {0} dne",
+   "other": "Zbývá {0} dní"
+  },
+  "tr": {
+   "one": "{0} gün kaldı",
+   "other": "{0} gün kaldı"
+  },
+  "id": {
+   "other": "{0} hari lagi"
+  }
+ },
+ "Klar! En ny jakt kommer på måndag.": {
+  "en": "Done! A new rescue comes on Monday.",
+  "de": "Geschafft! Montag gibt es eine neue Rettung.",
+  "fr": "Fini ! Un nouveau sauvetage lundi.",
+  "es": "¡Hecho! Habrá otro rescate el lunes.",
+  "it": "Fatto! Un nuovo salvataggio lunedì.",
+  "pt": "Feito! Novo resgate na segunda.",
+  "nl": "Klaar! Maandag komt er een nieuwe redding.",
+  "da": "Klaret! En ny redning kommer mandag.",
+  "nb": "Klart! En ny redning kommer mandag.",
+  "fi": "Valmis! Uusi pelastus maanantaina.",
+  "pl": "Gotowe! Nowy ratunek w poniedziałek.",
+  "cs": "Hotovo! Nová záchrana bude v pondělí.",
+  "tr": "Tamam! Yeni kurtarma pazartesi.",
+  "id": "Selesai! Penyelamatan baru hari Senin."
  }
 }

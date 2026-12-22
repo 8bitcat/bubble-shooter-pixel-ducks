@@ -72,7 +72,7 @@ export function makeDialogs(G) {
   // ---------- vinst ----------
   R.win = (ctx, a) => {
     const w = Math.min(176, V.W - 16), h = 214, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2 - 10);
-    const p = panel(ctx, x, y, w, h, t('Bana {0} klar!', a.n));
+    const p = panel(ctx, x, y, w, h, a.jakt ? t('Veckans ankjakt') : t('Bana {0} klar!', a.n));
     // stjärnorna tänds en i taget
     for (let i = 0; i < 3; i++) {
       const on = i < a.stars && D.t > 0.35 + i * 0.35;
@@ -92,6 +92,7 @@ export function makeDialogs(G) {
     ctx.drawImage(icon('feather'), x + 20, ry); text(ctx, `+${fjS}`, x + 34, ry + 3, { bold: true, color: K.ink });
     ctx.drawImage(icon('coin'), x + w - 58, ry); text(ctx, `+${myS}`, x + w - 44, ry + 3, { bold: true, color: K.ink });
     if (a.bonus) text(ctx, t('Dagens bonus: dubbla fjädrar!'), x + w / 2, ry + 18, { align: 'center', color: K.rod2 });
+    if (a.jakt) text(ctx, fit(t('Guldungen är räddad!'), w - 16, { bold: true }), x + w / 2, ry + 18, { align: 'center', bold: true, color: K.gron2 });
     // nästa mål (K10): bilden under bonusraden och klippt till sin ruta, «Redo att bygga!» på en egen rad (u3)
     const it = nextItem(), gy = ry + 34, by = y + h - 64;
     if (it) {

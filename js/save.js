@@ -10,7 +10,7 @@ const ny = () => ({
   gratisForst: 0, gratisDag: -1,
   // metaspelet (meta.js): Stjärnkistan (s1), Dagens bana (s2), Vinstserien (s3), Ankboken (s4), Veckans ankjakt (s6),
   // rutan före banan (s7) och Ankbanken (p9)
-  kista: 0, kistor: 0, dag: null, serie: 0, bok: {}, bokSett: {}, jakt: null, foreAv: false, bank: 0, bankSist: 0,
+  kista: 0, kistor: 0, dag: null, serie: 0, bok: {}, bokSett: {}, jakt: null, foreAv: false, bank: 0, bankSist: 0, jaktSett: 0,
 });
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...ny(), ...s, boost: { ...ny().boost, ...(s.boost || {}) } } : ny(); } catch { return ny(); } }
 export const save = read();

@@ -34,3 +34,14 @@
   kan hämtas), Butik, Meny; orden kortas med fit() till 1/5 av bredden. Provat i 390×844, 375×667 och 430×932 med
   CDP-tryck: «Ny anka!» → «Öppna Ankboken» → gräsandssidan, fliken Gul (30/30) → «Hämta» +300 mynt och bomb, guldsidan,
   «Stäng», ikonknappen öppnar boken. Inga konsolfel.
+- **s6** – Veckans ankjakt. meta.js `jakten()`: fröet är ISO-veckonumret (samma för alla) och väljer en av de sex senaste
+  banorna spelaren klarat (svårigheten följer spelaren, aldrig nästa bana), byggd av bangeneratorn i levels.js utan
+  ändring; står fast hela veckan (`save.jakt = {v, n, klar}`), från bana 6 efter guiden. Den översta ankungen i taket blir
+  guldungen: `ritaJakt()` (anropas i app.js frame) ritar en guldunge med blinkande gul ring ovanpå play.js glasbubbla
+  (samma läge som play.js lay(), taket V.safeT + 40) och «Rädda guldungen!» när banan börjar. G.play(n, {jakt:true})
+  sätter G.jaktAktiv («Försök igen» behåller den, dammen nollar den). Vinst: `save.raser.guld + 1` (dammen och Ankbokens
+  guldsida, rutan «Ny anka!» första gången), +50 mynt, men inga stjärnor, ingen kista och inget framsteg på kartan;
+  vinstrutan heter «Veckans ankjakt» med «Guldungen är räddad!». Knappen «Ankjakt» (guldungen, röd prick tills rutan
+  setts) till höger om Spela öppnar rutan med «6 dagar kvar» och Spela. Med sidoknappar är Spela 104 bred.
+  Provat i 390×844 och 375×667 med CDP-tryck: knappen → rutan → Spela → bana 49 med guldungen överst (rad 0), vinst →
+  guld 1, lvl och stjärnor oförändrade, jakten klar och knappen borta, «Ny anka!» för guldungen. Inga konsolfel.
