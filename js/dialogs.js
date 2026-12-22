@@ -115,20 +115,32 @@ export function makeDialogs(G) {
     button(ctx, x + 12, y + h - 58, w - 24, 26, t('Försök igen'), () => close(() => G.play(n)), { stil: 'gron' });
     button(ctx, x + 12, y + h - 28, w - 24, 20, t('Till dammen'), () => close(() => G.goto('home')), { stil: 'tra' });
   };
+  // ---------- Hjärtverkstaden som en egen rad (p5, p7): namnet, vad den ger och en prisknapp som bara är så bred som priset ----------
+  const VERK_H = 40;
+  function verk(ctx, x, y, w, plats, efter) {
+    ctx.fillStyle = 'rgba(246,208,80,0.35)'; ctx.fillRect(x, y, w, VERK_H - 2);
+    ctx.drawImage(icon('heart'), x + 3, y + 2);
+    text(ctx, fit(t(PRODUCTS.hjartverk.namn), w - 22, { bold: true }), x + 17, y + 5, { bold: true, color: K.ink });
+    const pr = priceText('hjartverk'), bw = Math.max(54, Math.min(76, tw(pr || '…', { bold: true }) + 10)), room = w - bw - 9;
+    wrap(t('8 hjärtan, dubbelt så snabbt'), room).slice(0, 2).forEach((r, j, a) => text(ctx, a.length > 1 && j === 1 ? fit(r, room) : r, x + 3, y + 17 + j * 10, { color: K.brun2 }));
+    button(ctx, x + w - bw - 2, y + 13, bw, 23, pr || '…', async () => { if ((await buy('hjartverk', plats)) === 'ok') close(efter); }, { stil: 'gul', disabled: !pr });
+  }
   // ---------- hjärtan ----------
   R.hearts = (ctx) => {
-    const w = Math.min(176, V.W - 16), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3, h = visKop ? 176 : 148, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const w = Math.min(176, V.W - 16), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3, x = (V.W - w) / 2;
+    const info = t('Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut.', owns('hjartverk') ? 10 : 20), infoH = paraH(info, w - 16);
+    const h = 15 + 34 + infoH + 6 + 30 + (visKop ? VERK_H + 2 : 0) + 20 + 8, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Hjärtan'), () => close());
     const hn = hearts(), mx = maxHearts();
     for (let i = 0; i < mx; i++) { ctx.globalAlpha = i < hn ? 1 : 0.3; ctx.drawImage(icon('heart'), Math.round(x + w / 2 - mx * 7 + i * 14), p.y + 2); }
     ctx.globalAlpha = 1;
     text(ctx, hn >= mx ? t('Alla hjärtan är fulla!') : t('Nästa hjärta om {0}', fmtTid(nextHeartIn())), x + w / 2, p.y + 20, { align: 'center', color: K.ink });
-    para(ctx, t('Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut.', owns('hjartverk') ? 10 : 20), p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
-    let by = y + h - (visKop ? 84 : 56);
+    para(ctx, info, p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
+    let by = p.y + 40 + infoH;
     const ok = save.coins >= HJARTAN_MYNT;
     button(ctx, x + 12, by, w - 24, 24, t('Fyll på · {0}', HJARTAN_MYNT), () => { if (hn >= mx) return; if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjartan' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= HJARTAN_MYNT; refillHearts(); sfx('stjarna', 2); close(); }, { stil: 'gul', ikon: 'coin', disabled: hn >= mx });
     by += 30;
-    if (visKop) { const pr = priceText('hjartverk'); button(ctx, x + 12, by, w - 24, 24, t('Hjärtverkstaden · {0}', pr || '…'), async () => { if ((await buy('hjartverk', 'hjartan')) === 'ok') close(() => D.bought('hjartverk')); }, { stil: 'bla', ikon: 'heart', disabled: !pr }); by += 30; }
+    if (visKop) { verk(ctx, p.x, by, p.w, 'hjartan', () => D.bought('hjartverk')); by += VERK_H + 2; }
     button(ctx, x + 12, by, w - 24, 20, t('Vänta'), () => close(), { stil: 'tra' });
   };
   // ---------- hjälpmedlen när de är slut (K22) ----------
