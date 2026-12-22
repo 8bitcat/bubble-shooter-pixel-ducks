@@ -26,6 +26,7 @@ export function makePlay(G, n) {
   // bubblan som fastnar glider sista biten till sin plats, och grannarna gungar 1 bildpunkt utåt (a7)
   const nud = new Map();
   // Byt: bubblorna hoppar över varandra (0,15 s). Efter ett skott rullar nästa bubbla från Byt in i slungan (a8)
+  let flashT = 0;   // bombens gräddvita blixt (a9)
   const SWAP = 0.15; let load = null, dropT = 0;
   const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
   // layouten räknas om varje bildruta (telefonens storlek och säkra yta)
@@ -60,7 +61,7 @@ export function makePlay(G, n) {
   function land(b) {
     const [r, c] = b.tr.cell;
     const res = resolve(g, r, c, { c: b.c, typ: b.k === 'bomb' ? 'bomb' : b.k === 'regn' ? 'regn' : 'b' });
-    if (b.k === 'bomb') { sfx('bomb'); shake = 0.35; }
+    if (b.k === 'bomb') { sfx('bomb'); shake = 0.35; flashT = 0.033; }   // blixten: två bildrutor i 60 Hz
     const ly = lay();
     const at = (p) => toScreen(ly, cx(p.r, p.c), cy(p.r));
     const vis = (v) => (v.k === 'b' ? bubble('b', v.c, 0) : bubble(v.k, 0, 0));
@@ -74,8 +75,15 @@ export function makePlay(G, n) {
         nud.set(a * 64 + b2, { t: -0.05, dur: 0.16, dx: vx / l, dy: vy / l });
       }
     }
-    const del = res.popped.map((p, i) => i * 0.035);
-    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : PAL.sten[1], i }); });
+    const boom = b.k === 'bomb';
+    // bomben: allt inom räckhåll spricker utifrån och in i takt med tryckvågen
+    const del = res.popped.map((p, i) => (boom ? Math.hypot(cx(p.r, p.c) - cx(r, c), cy(p.r) - cy(r)) / 27 * 0.12 : i * 0.035));
+    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -del[i], c: p.v.k === 'b' ? RAMP[p.v.c][1] : p.v.k === 'bomb' ? PAL.gul[1] : PAL.sten[1], i, n: boom ? 9 : 6, sp: boom ? 85 : 55 }); });
+    if (boom) {   // ring som växer, sot och gnistor
+      const [x, y] = at({ r, c });
+      fx.ring(x, y, 4, 34, 0.3, 0xfff8ec, 2); fx.ring(x, y, 2, 20, 0.22, PAL.gul[0], 1);
+      fx.soot(x, y, 14); fx.burst(x, y, PAL.gul[1], 6, 90); fx.burst(x, y, PAL.rod[1], 4, 70);
+    }
     res.fell.forEach((p, i) => { const [x, y] = at(p); falls.push({ x, y, im: vis(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 40, vy: -30 - i * 2, t: -0.1 - i * 0.012 }); });
     res.thawed.forEach((p) => { const [x, y] = at(p); fx.burst(x, y, 0xe8f8ff, 5, 40); sfx('is'); });
     if (res.chain) sfx('aska');
@@ -137,7 +145,7 @@ export function makePlay(G, n) {
     if (settle > 0) { settle -= dt; if (settle <= 0) { if (glass.length || flyers.length) settle = 0.05; else check(); } }
     // kameran följer den lägsta raden
     const ts = targetScroll(ly); S.scroll += (ts - S.scroll) * Math.min(1, dt * 6);
-    let sh = 0; if (shake > 0) { shake -= dt; sh = Math.round(Math.sin(V.t * 70) * 2); }
+    let sh = 0; if (shake > 0) { shake -= dt; sh = Math.round(Math.sin(V.t * 70) * 3); }
     ctx.save(); ctx.translate(sh, 0);
     // himlen, molnen och trädraden längst bak
     ctx.fillStyle = SKY; ctx.fillRect(0, 0, V.W, V.H);
@@ -178,7 +186,7 @@ export function makePlay(G, n) {
     for (let i = pops.length - 1; i >= 0; i--) {
       const p = pops[i]; p.t += dt;
       if (p.t < 0) { if (p.im) ctx.drawImage(p.im, p.x - 8, p.y - 8); continue; }
-      if (!p.done) { p.done = 1; sfx('pop', p.i); fx.burst(p.x, p.y, p.c, 6, 55); }
+      if (!p.done) { p.done = 1; sfx('pop', p.i); fx.burst(p.x, p.y, p.c, p.n || 6, p.sp || 55); }
       if (p.t < 0.08 && p.im) { ctx.drawImage(p.im, p.x - 9, p.y - 9, 18, 18); continue; }
       pops.splice(i, 1);
     }
@@ -272,6 +280,7 @@ export function makePlay(G, n) {
     ctx.restore();
     // HUD: paus, banan, ankorna kvar och dragen
     hud(ctx, ly, dt);
+    if (flashT > 0) { ctx.fillStyle = 'rgba(255,248,236,0.85)'; ctx.fillRect(0, 0, V.W, V.H); flashT -= dt; }
     // tips om spelaren står still länge (K14: dolda gester)
     idleT += dt;
   }
