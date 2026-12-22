@@ -153,20 +153,30 @@ export const itemIcon = (id) => bild('sak:' + id, 56, 44, (P) => {
   const ox = Math.round(28 - (x0 + x1) / 2), oy = Math.round(22 - (y0 + y1) / 2);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = L.d[y * PW + x]; if (v >= 0) P.px(x + ox, y + oy, v); }
 });
-// ankungarna i dammen: en per räddad (högst 14 syns), simmar i lugna banor
-export function drawDucks(ctx, ox, oy, t) {
+// ankungarna i dammen: en per räddad (högst 14 syns), simmar i lugna banor.
+// Bryggan, roddbåten, ankhuset, lyktan och vassen står i eller vid vattnet: en ankunge som simmar bakom dem (högre upp i bilden än sakens fot)
+// ritas före saken, som sedan läggs ovanpå, så att den simmar under bryggan och bakom båten i stället för över (a13).
+const I_VATTNET = ['brygga', 'bat', 'ankhus', 'lykta', 'vass'];
+export function duckPos(i, t) {
+  const sp = 0.12 + (i % 4) * 0.03, a = t * sp * (i & 1 ? 1 : -1) + i * 1.7, rx = 22 + (i * 13) % 40, ry = 10 + (i * 7) % 22;
+  return { x: 100 + Math.cos(a) * rx, y: 96 + Math.sin(a) * ry * 0.9, dir: (i & 1 ? 1 : -1) * -Math.sin(a) > 0, bob: Math.floor(t * 2 + i) % 2 };
+}
+function ritaAnka(ctx, ox, oy, p, ras) {
+  const im = duckling(0, 1, ras);
+  ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(Math.round(ox + p.x - 6), Math.round(oy + p.y + 7), 12, 1);
+  if (p.dir) ctx.drawImage(im, Math.round(ox + p.x - 6), Math.round(oy + p.y - 1 + p.bob));
+  else { ctx.save(); ctx.translate(Math.round(ox + p.x + 7), Math.round(oy + p.y - 1 + p.bob)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+}
+export function drawDucks(ctx, ox, oy, t, o = {}) {
   const n = Math.min(14, save.ducks);
   const raser = []; for (const r of RASER) for (let i = 0; i < (save.raser[r] || 0) && raser.length < 14; i++) raser.push(r);
-  for (let i = 0; i < n; i++) {
-    const sp = 0.12 + (i % 4) * 0.03, a = t * sp * (i & 1 ? 1 : -1) + i * 1.7, rx = 22 + (i * 13) % 40, ry = 10 + (i * 7) % 22;
-    const x = 100 + Math.cos(a) * rx, y = 96 + Math.sin(a) * ry * 0.9;
-    const dir = (i & 1 ? 1 : -1) * -Math.sin(a) > 0;
-    const im = duckling(0, 1, raser[i] || 'gul');
-    const bob = Math.floor(t * 2 + i) % 2;
-    ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(Math.round(ox + x - 6), Math.round(oy + y + 7), 12, 1);
-    if (dir) ctx.drawImage(im, Math.round(ox + x - 6), Math.round(oy + y - 1 + bob));
-    else { ctx.save(); ctx.translate(Math.round(ox + x + 7), Math.round(oy + y - 1 + bob)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
-  }
+  const fasta = I_VATTNET.filter((id) => save.built.includes(id) && id !== o.dolj).map(itemLayer);
+  const bakom = (p) => fasta.filter((lg) => p.x + 6 >= lg.x0 && p.x - 6 <= lg.x1 && p.y + 8 >= lg.y0 && p.y - 1 <= lg.y1 && p.y + 7 < lg.y1);
+  const ankor = []; for (let i = 0; i < n; i++) { const p = duckPos(i, t); ankor.push({ p, ras: raser[i] || 'gul', bak: bakom(p) }); }
+  const over = new Set();
+  for (const a of ankor) if (a.bak.length) { ritaAnka(ctx, ox, oy, a.p, a.ras); a.bak.forEach((lg) => over.add(lg)); }
+  for (const lg of over) ctx.drawImage(lg.img, ox, oy);
+  for (const a of ankor) if (!a.bak.length) ritaAnka(ctx, ox, oy, a.p, a.ras);
   // glitter på vattnet
   for (let i = 0; i < 4; i++) { const ph = (t * 0.7 + i * 0.25) % 1; if (ph > 0.3) continue; const x = 50 + Math.floor(hash(i, Math.floor(t * 0.7 + i * 0.25), 2) * 100), y = 70 + Math.floor(hash(i, Math.floor(t * 0.7), 4) * 45); ctx.fillStyle = '#fff8ec'; ctx.fillRect(ox + x, oy + y, 1, 1); ctx.fillRect(ox + x - 1, oy + y, 3, ph < 0.15 ? 1 : 0); }
 }

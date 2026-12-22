@@ -26,3 +26,7 @@
   så att den syns hela. Rättat på köpet: byggkortet visade ingen bild för Vassen (tuvan på andra sidan dammen drog bilden
   utanför), itemIcon tar nu bara den vänstra delen. Provat: filmat bygget av Vassen och Näckrosorna i 390×844, alla tolv
   kortbilder ritade, inga konsolfel.
+- **a13** – pond.js drawDucks(): en ankunge som simmar bakom bryggan, roddbåten, ankhuset, lyktan eller vassen (överlappar
+  och ligger högre upp än sakens fot) ritas först och saken läggs ovanpå (`itemLayer`), så att ankorna simmar under bryggan
+  och bakom båten i stället för över. Ankor framför sakerna ritas sist som förut. Under ett bygge göms saken även där
+  (`drawDucks(..., { dolj })`). Ny export `duckPos(i, t)`. Provat: dammen med 12 byggen och 14 ankor fotad i fyra lägen.

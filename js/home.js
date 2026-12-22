@@ -83,7 +83,7 @@ export function makeHome(G) {
         const c1 = 2.2, e = 1 + (c1 + 1) * (k - 1) ** 3 + c1 * (k - 1) ** 2;   // easeOutBack: lite över, sedan på plats
         ctx.drawImage(vaxBild(lg, Math.round((1 - e) * Math.min(bh, 28))), L.px + lg.x0, L.py + lg.y0 - 3);
       }
-      drawDucks(ctx, L.px, L.py, V.t);
+      drawDucks(ctx, L.px, L.py, V.t, { dolj: vaxer ? anim.it.id : null });
       if (anim) {
         anim.t += dt; const it = anim.it, x = L.px + it.x, y = L.py + it.y;
         if (anim.t < 0.6 && Math.random() < 0.5) fx.burst(x + (Math.random() - 0.5) * 20, y, PAL.jord[0], 2, 30);
