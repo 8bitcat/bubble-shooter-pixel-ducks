@@ -1,0 +1,255 @@
+{
+ "Den här gången bjuder dammvaktaren på 5 drag.": {
+  "en": "This time the pond keeper gives you 5 moves.",
+  "de": "Diesmal schenkt dir der Teichwärter 5 Züge.",
+  "fr": "Cette fois, le gardien de l'étang t'offre 5 coups.",
+  "es": "Esta vez, el guarda del estanque te regala 5 tiros.",
+  "it": "Stavolta il guardiano dello stagno ti regala 5 mosse.",
+  "pt": "Desta vez, o guarda do lago te dá 5 tiros.",
+  "nl": "Deze keer trakteert de vijverwachter je op 5 zetten.",
+  "da": "Denne gang giver dammens vogter dig 5 træk.",
+  "nb": "Denne gangen spanderer dammvokteren 5 trekk.",
+  "fi": "Tällä kertaa lammenvartija antaa sinulle 5 siirtoa.",
+  "pl": "Tym razem strażnik stawu daje ci 5 ruchów.",
+  "cs": "Tentokrát ti strážce rybníka daruje 5 tahů.",
+  "tr": "Bu sefer gölet bekçisi sana 5 hamle ısmarlıyor.",
+  "id": "Kali ini penjaga kolam memberimu 5 gerakan."
+ },
+ "+5 drag · gratis": {
+  "en": "+5 moves · free",
+  "de": "+5 Züge · gratis",
+  "fr": "+5 coups · gratuit",
+  "es": "+5 tiros · gratis",
+  "it": "+5 mosse · gratis",
+  "pt": "+5 tiros · grátis",
+  "nl": "+5 zetten · gratis",
+  "da": "+5 træk · gratis",
+  "nb": "+5 trekk · gratis",
+  "fi": "+5 siirtoa · ilmaiseksi",
+  "pl": "+5 ruchów · za darmo",
+  "cs": "+5 tahů · zdarma",
+  "tr": "+5 hamle · bedava",
+  "id": "+5 gerakan · gratis"
+ },
+ "+3 drag · gratis": {
+  "en": "+3 moves · free",
+  "de": "+3 Züge · gratis",
+  "fr": "+3 coups · gratuit",
+  "es": "+3 tiros · gratis",
+  "it": "+3 mosse · gratis",
+  "pt": "+3 tiros · grátis",
+  "nl": "+3 zetten · gratis",
+  "da": "+3 træk · gratis",
+  "nb": "+3 trekk · gratis",
+  "fi": "+3 siirtoa · ilmaiseksi",
+  "pl": "+3 ruchy · za darmo",
+  "cs": "+3 tahy · zdarma",
+  "tr": "+3 hamle · bedava",
+  "id": "+3 gerakan · gratis"
+ },
+ "en gång per dag": {
+  "en": "once a day",
+  "de": "einmal am Tag",
+  "fr": "une fois par jour",
+  "es": "una vez al día",
+  "it": "una volta al giorno",
+  "pt": "uma vez por dia",
+  "nl": "één keer per dag",
+  "da": "én gang om dagen",
+  "nb": "én gang om dagen",
+  "fi": "kerran päivässä",
+  "pl": "raz dziennie",
+  "cs": "jednou denně",
+  "tr": "günde bir kez",
+  "id": "sekali sehari"
+ },
+ "Du har {0} mynt": {
+  "en": "You have {0} coins",
+  "de": "Du hast {0} Münzen",
+  "fr": "Tu as {0} pièces",
+  "es": "Tienes {0} monedas",
+  "it": "Hai {0} monete",
+  "pt": "Você tem {0} moedas",
+  "nl": "Je hebt {0} munten",
+  "da": "Du har {0} mønter",
+  "nb": "Du har {0} mynter",
+  "fi": "Sinulla on {0} kolikkoa",
+  "pl": "Masz {0} monet",
+  "cs": "Máš {0} mincí",
+  "tr": "{0} altının var",
+  "id": "Kamu punya {0} koin"
+ },
+ "+5 drag och en regnbåge": {
+  "en": "+5 moves and a Rainbow",
+  "de": "+5 Züge und ein Farbjoker",
+  "fr": "+5 coups et un Joker",
+  "es": "+5 tiros y un Arcoíris",
+  "it": "+5 mosse e un Jolly",
+  "pt": "+5 tiros e um Arco-íris",
+  "nl": "+5 zetten en een Regenboog",
+  "da": "+5 træk og en Regnbue",
+  "nb": "+5 trekk og en Regnbue",
+  "fi": "+5 siirtoa ja Kirjo",
+  "pl": "+5 ruchów i Tęcza",
+  "cs": "+5 tahů a Duha",
+  "tr": "+5 hamle ve Gökkuşağı",
+  "id": "+5 gerakan dan Pelangi"
+ },
+ "Ge upp (−1 hjärta)": {
+  "en": "Give Up (−1 heart)",
+  "de": "Aufgeben (−1 Herz)",
+  "fr": "Abandonner (−1 cœur)",
+  "es": "Rendirse (−1 corazón)",
+  "it": "Arrenditi (−1 cuore)",
+  "pt": "Desistir (−1 coração)",
+  "nl": "Opgeven (−1 hart)",
+  "da": "Giv op (−1 hjerte)",
+  "nb": "Gi opp (−1 hjerte)",
+  "fi": "Luovuta (−1 sydän)",
+  "pl": "Poddaj się (−1 serce)",
+  "cs": "Vzdát to (−1 srdce)",
+  "tr": "Pes Et (−1 kalp)",
+  "id": "Menyerah (−1 hati)"
+ },
+ "Börja om (−1 hjärta)": {
+  "en": "Restart (−1 heart)",
+  "de": "Neu starten (−1 Herz)",
+  "fr": "Recommencer (−1 cœur)",
+  "es": "Reiniciar (−1 corazón)",
+  "it": "Ricomincia (−1 cuore)",
+  "pt": "Recomeçar (−1 coração)",
+  "nl": "Opnieuw (−1 hart)",
+  "da": "Start forfra (−1 hjerte)",
+  "nb": "Start på nytt (−1 hjerte)",
+  "fi": "Aloita alusta (−1 sydän)",
+  "pl": "Od nowa (−1 serce)",
+  "cs": "Znovu (−1 srdce)",
+  "tr": "Yeniden Başla (−1 kalp)",
+  "id": "Ulangi (−1 hati)"
+ },
+ "8 hjärtan, dubbelt så snabbt": {
+  "en": "8 hearts, twice as fast",
+  "de": "8 Herzen, doppelt so schnell",
+  "fr": "8 cœurs, deux fois plus vite",
+  "es": "8 corazones, el doble de rápido",
+  "it": "8 cuori, due volte più veloce",
+  "pt": "8 corações, duas vezes mais rápido",
+  "nl": "8 harten, twee keer zo snel",
+  "da": "8 hjerter, dobbelt så hurtigt",
+  "nb": "8 hjerter, dobbelt så raskt",
+  "fi": "8 sydäntä, tuplasti nopeammin",
+  "pl": "8 serc, dwa razy szybciej",
+  "cs": "8 srdcí, dvakrát rychleji",
+  "tr": "8 kalp, iki kat hızlı",
+  "id": "8 hati, dua kali lebih cepat"
+ },
+ "Inga hjärtan kvar": {
+  "en": "No hearts left",
+  "de": "Keine Herzen mehr",
+  "fr": "Plus de cœurs",
+  "es": "Sin corazones",
+  "it": "Niente cuori",
+  "pt": "Sem corações",
+  "nl": "Geen harten meer",
+  "da": "Ingen hjerter tilbage",
+  "nb": "Ingen hjerter igjen",
+  "fi": "Sydämet loppuivat",
+  "pl": "Brak serc",
+  "cs": "Žádná srdce",
+  "tr": "Kalp kalmadı",
+  "id": "Hati habis"
+ },
+ "Alla fulla om {0}": {
+  "en": "All full in {0}",
+  "de": "Alle voll in {0}",
+  "fr": "Tous pleins dans {0}",
+  "es": "Todos llenos en {0}",
+  "it": "Tutti pieni tra {0}",
+  "pt": "Todos cheios em {0}",
+  "nl": "Allemaal vol over {0}",
+  "da": "Alle fulde om {0}",
+  "nb": "Alle fulle om {0}",
+  "fi": "Täynnä {0} päästä",
+  "pl": "Pełne za {0}",
+  "cs": "Všechna plná za {0}",
+  "tr": "Hepsi dolu: {0}",
+  "id": "Penuh dalam {0}"
+ },
+ "Hämta dagens gåva": {
+  "en": "Collect Daily Gift",
+  "de": "Geschenk abholen",
+  "fr": "Récupérer le cadeau",
+  "es": "Recoger el regalo",
+  "it": "Ritira il regalo",
+  "pt": "Pegar o presente",
+  "nl": "Cadeau ophalen",
+  "da": "Hent dagens gave",
+  "nb": "Hent dagens gave",
+  "fi": "Nouda päivän lahja",
+  "pl": "Odbierz prezent",
+  "cs": "Vyzvednout dárek",
+  "tr": "Hediyeyi Al",
+  "id": "Ambil Hadiah Harian"
+ },
+ "{0} hjärtan": {
+  "en": {
+   "one": "{0} heart",
+   "other": "{0} hearts"
+  },
+  "de": {
+   "one": "{0} Herz",
+   "other": "{0} Herzen"
+  },
+  "fr": {
+   "one": "{0} cœur",
+   "other": "{0} cœurs"
+  },
+  "es": {
+   "one": "{0} corazón",
+   "other": "{0} corazones"
+  },
+  "it": {
+   "one": "{0} cuore",
+   "other": "{0} cuori"
+  },
+  "pt": {
+   "one": "{0} coração",
+   "other": "{0} corações"
+  },
+  "nl": {
+   "one": "{0} hart",
+   "other": "{0} harten"
+  },
+  "da": {
+   "one": "{0} hjerte",
+   "other": "{0} hjerter"
+  },
+  "nb": {
+   "one": "{0} hjerte",
+   "other": "{0} hjerter"
+  },
+  "fi": {
+   "one": "{0} sydän",
+   "other": "{0} sydäntä"
+  },
+  "pl": {
+   "one": "{0} serce",
+   "few": "{0} serca",
+   "many": "{0} serc",
+   "other": "{0} serca"
+  },
+  "cs": {
+   "one": "{0} srdce",
+   "few": "{0} srdce",
+   "many": "{0} srdce",
+   "other": "{0} srdcí"
+  },
+  "tr": {
+   "one": "{0} kalp",
+   "other": "{0} kalp"
+  },
+  "id": {
+   "other": "{0} hati"
+  }
+ }
+}
