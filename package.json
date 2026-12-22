@@ -1,0 +1,9 @@
+{
+  "name": "bubble-shooter-pixel-ducks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bubble Shooter Pixel: Ducks (io.eightbitcat.bubbleducks)",
+  "scripts": { "serve": "node tools/serve.mjs", "test": "node tools/prov.mjs" },
+  "devDependencies": { "playwright": "1.65.2" }
+}

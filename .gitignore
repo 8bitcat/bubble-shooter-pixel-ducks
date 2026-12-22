@@ -1,5 +1,7 @@
-.vscode/
 node_modules/
-dist/
-build/
-*.ipa
+.vscode/
+app/node_modules/
+app/www/
+app/ios/App/App/public/
+shots/
+*.log

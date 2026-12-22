@@ -1,0 +1,322 @@
+// Rutorna. Allt som öppnas går genom samma kö och visas en i taget (K9); rutorna glider in och tonas ut (K16).
+// Varje ruta har ✕ uppe till höger (K7) eller en tydlig knapp ut.
+import { V, K, hits, panel, button, iconButton, bar, dim, text, tw, para, paraH, wrap } from './ui.js';
+import { icon, bigStar, duckling, bubble } from './gfx.js';
+import { save, persist, hearts, maxHearts, nextHeartIn, refillHearts, totStars, resetSave } from './save.js';
+import { PRODUCTS, ORDER, owns } from './kop.js';
+import { buy, restore, priceText, canBuy, offerLeft } from './store.js';
+import { nextItem, ITEMS, itemIcon } from './pond.js';
+import { VIK, PER_VIK, VIKAR, ANTAL } from './levels.js';
+import { GAVOR, giftReady, claimGift, streakNext } from './gift.js';
+import { LJUD, setLjud, sfx } from './sfx.js';
+import { t, tn, LANGS, LANG, setLang } from './i18n.js';
+import { fx } from './fx.js';
+import { fmtTid } from './home.js';
+import { APP_STORE_ID, BUNDLE, VERSION, WEB } from './conf.js';
+import { MORE_RESERV } from './more.js';
+
+const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
+const ease = (k) => 1 - (1 - k) * (1 - k);
+export function makeDialogs(G) {
+  const D = { open: null, arg: null, t: 0, closing: 0, queue: [], scroll: 0 };
+  const close = (then) => { if (D.closing) return; D.closing = 0.15; D.after = then; };
+  const S8 = (fn, ...a) => { try { window.stats8?.[fn]?.(...a); } catch { /* ok */ } };
+  let moreList = null, moreImgs = {};
+
+  const R = {};
+  // ---------- vinst ----------
+  R.win = (ctx, a) => {
+    const w = Math.min(176, V.W - 16), h = 214, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2 - 10);
+    const p = panel(ctx, x, y, w, h, t('Bana {0} klar!', a.n));
+    // stjärnorna tänds en i taget
+    for (let i = 0; i < 3; i++) {
+      const on = i < a.stars && D.t > 0.35 + i * 0.35;
+      if (i < a.stars && !a['s' + i] && D.t > 0.35 + i * 0.35) { a['s' + i] = 1; sfx('stjarna', i); fx.glitter(x + w / 2 - 30 + i * 30, p.y + 14, 5); }
+      const im = bigStar(on), yy = p.y + 4 + (i === 1 ? -4 : 0);
+      ctx.drawImage(im, Math.round(x + w / 2 - 41 + i * 30), Math.round(yy));
+    }
+    // belöningarna flyger till räknarna i rutan
+    const ry = p.y + 36;
+    if (!a.flog && D.t > 1.4) {
+      a.flog = 1; a.fjShown = 0; a.myntShown = 0;
+      for (let i = 0; i < 6; i++) fx.fly({ ikon: 'feather', from: [x + w / 2, p.y + 10], to: [x + 26, ry + 6], dur: 0.6, delay: i * 0.07, onArrive: () => { a.fjShown = Math.min(a.fj, a.fjShown + Math.ceil(a.fj / 6)); a.bumpF = 0.15; sfx('fjader'); } });
+      for (let i = 0; i < 4; i++) fx.fly({ ikon: 'coin', from: [x + w / 2, p.y + 10], to: [x + w - 52, ry + 6], dur: 0.6, delay: 0.3 + i * 0.07, onArrive: () => { a.myntShown = Math.min(a.mynt, a.myntShown + Math.ceil(a.mynt / 4)); sfx('mynt'); } });
+      save.feathers += a.fj; save.coins += a.mynt; persist();
+    }
+    const fjS = a.flog ? a.fjShown : 0, myS = a.flog ? a.myntShown : 0;
+    ctx.drawImage(icon('feather'), x + 20, ry); text(ctx, `+${fjS}`, x + 34, ry + 3, { bold: true, color: K.ink });
+    ctx.drawImage(icon('coin'), x + w - 58, ry); text(ctx, `+${myS}`, x + w - 44, ry + 3, { bold: true, color: K.ink });
+    if (a.bonus) text(ctx, t('Dagens bonus: dubbla fjädrar!'), x + w / 2, ry + 18, { align: 'center', color: K.rod2 });
+    // nästa mål (K10)
+    const it = nextItem(), gy = ry + 34;
+    if (it) {
+      const have = save.feathers - (a.flog ? a.fj - fjS : 0);
+      ctx.drawImage(itemIcon(it.id), x + 4, gy - 10);
+      text(ctx, t('Nästa: {0}', t(it.namn)), x + 58, gy, { color: K.ink });
+      bar(ctx, x + 58, gy + 12, w - 72, Math.min(1, have / it.kost), 8, K.gul);
+      text(ctx, `${Math.min(have, it.kost)}/${it.kost}`, x + 58, gy + 23, { color: K.brun2 });
+      if (have >= it.kost) text(ctx, t('Redo att bygga!'), x + w - 12, gy + 23, { align: 'right', bold: true, color: K.gron2 });
+    }
+    const by = y + h - 64;
+    button(ctx, x + 12, by, w - 24, 28, a.n >= ANTAL ? t('Dammen') : t('Nästa bana'), () => close(() => { if (a.n >= ANTAL) G.goto('home'); else G.play(save.lvl); G.afterRound(); }), { stil: 'gron' });
+    button(ctx, x + 12, by + 32, w - 24, 22, t('Till dammen'), () => close(() => { G.goto('home'); G.afterRound(); }), { stil: 'tra', ikon: 'duck' });
+    G.targets.dammen = [x + 12, by + 32, w - 24, 22];
+  };
+  // ---------- slut på drag (K11, K20, K22) ----------
+  R.lose = (ctx, S) => {
+    const w = Math.min(176, V.W - 16), visKop = canBuy() && save.sessions >= 2 && S.n >= 8, h = visKop ? 196 : 168, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, t('Slut på drag!'));
+    const kvar = S.total - S.freed;
+    ctx.drawImage(bubble('duck'), x + w / 2 - 8, p.y);
+    text(ctx, tn(kvar, '{0} ankunge kvar', '{0} ankungar kvar'), x + w / 2, p.y + 20, { align: 'center', bold: true, color: K.ink });
+    para(ctx, t('Tips: skjut mot kanten så studsar bubblan bakom de andra.'), p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
+    let by = p.y + 62;
+    const ok = save.coins >= EXTRA_DRAG_MYNT;
+    button(ctx, x + 12, by, w - 24, 24, t('+5 drag · {0}', EXTRA_DRAG_MYNT), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'extra_drag' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= EXTRA_DRAG_MYNT; persist(); sfx('mynt'); close(() => S.more(5)); G.st8('extra_drag_mynt'); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
+    by += 30;
+    if (visKop) {
+      const pr = priceText('raddning');
+      button(ctx, x + 12, by, w - 24, 24, t('Rädda banan · {0}', pr || '…'), async () => { const r = await buy('raddning', 'slut_pa_drag'); if (r === 'ok') { close(() => S.more(5)); } }, { stil: 'bla', ikon: 'regn', disabled: !pr });
+      if (!D.arg.visad) { D.arg.visad = 1; G.st8('erbjudande_visat', { plats: 'radda_banan' }); }
+      by += 30;
+    }
+    button(ctx, x + 12, by, w - 24, 22, t('Ge upp'), () => close(() => { G.loseHeart(); G.dlg.show('lost', S.n); }), { stil: 'tra' });
+  };
+  R.lost = (ctx, n) => {
+    const w = Math.min(170, V.W - 16), h = 140, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const p = panel(ctx, x, y, w, h, t('Banan förlorad'));
+    ctx.drawImage(icon('heart'), x + w / 2 - 6, p.y + 2 - Math.round(Math.max(0, 0.5 - D.t) * 20));
+    const hn = hearts();
+    text(ctx, t('Hjärtan: {0}/{1}', hn, maxHearts()), x + w / 2, p.y + 18, { align: 'center', color: K.ink });
+    if (hn < maxHearts()) text(ctx, t('Nästa hjärta om {0}', fmtTid(nextHeartIn())), x + w / 2, p.y + 30, { align: 'center', color: K.brun2 });
+    button(ctx, x + 12, y + h - 58, w - 24, 26, t('Försök igen'), () => close(() => G.play(n)), { stil: 'gron' });
+    button(ctx, x + 12, y + h - 28, w - 24, 20, t('Till dammen'), () => close(() => G.goto('home')), { stil: 'tra' });
+  };
+  // ---------- hjärtan ----------
+  R.hearts = (ctx) => {
+    const w = Math.min(176, V.W - 16), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3, h = visKop ? 176 : 148, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const p = panel(ctx, x, y, w, h, t('Hjärtan'), () => close());
+    const hn = hearts(), mx = maxHearts();
+    for (let i = 0; i < mx; i++) { ctx.globalAlpha = i < hn ? 1 : 0.3; ctx.drawImage(icon('heart'), Math.round(x + w / 2 - mx * 7 + i * 14), p.y + 2); }
+    ctx.globalAlpha = 1;
+    text(ctx, hn >= mx ? t('Alla hjärtan är fulla!') : t('Nästa hjärta om {0}', fmtTid(nextHeartIn())), x + w / 2, p.y + 20, { align: 'center', color: K.ink });
+    para(ctx, t('Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut.', owns('hjartverk') ? 10 : 20), p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
+    let by = y + h - (visKop ? 84 : 56);
+    const ok = save.coins >= HJARTAN_MYNT;
+    button(ctx, x + 12, by, w - 24, 24, t('Fyll på · {0}', HJARTAN_MYNT), () => { if (hn >= mx) return; if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjartan' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= HJARTAN_MYNT; refillHearts(); sfx('stjarna', 2); close(); }, { stil: 'gul', ikon: 'coin', disabled: hn >= mx });
+    by += 30;
+    if (visKop) { const pr = priceText('hjartverk'); button(ctx, x + 12, by, w - 24, 24, t('Hjärtverkstaden · {0}', pr || '…'), async () => { if ((await buy('hjartverk', 'hjartan')) === 'ok') close(() => D.bought('hjartverk')); }, { stil: 'bla', ikon: 'heart', disabled: !pr }); by += 30; }
+    button(ctx, x + 12, by, w - 24, 20, t('Vänta'), () => close(), { stil: 'tra' });
+  };
+  // ---------- hjälpmedlen när de är slut (K22) ----------
+  const BOOSTNAMN = { bomb: 'Bomb', regn: 'Regnbåge', sikte: 'Sikte' };
+  const BOOSTTEXT = { bomb: 'Spränger alla bubblor runt där den landar.', regn: 'Blir samma färg som bubblorna den träffar.', sikte: 'Visar hela banan och var bubblan fastnar, i fem skott.' };
+  R.boost = (ctx, a) => {
+    const w = Math.min(176, V.W - 16), h = 168, x = (V.W - w) / 2, y = (V.H - h) / 2, k = a.k;
+    const p = panel(ctx, x, y, w, h, t(BOOSTNAMN[k]), () => close());
+    ctx.drawImage(icon(k === 'sikte' ? 'aim' : k), x + w / 2 - 6, p.y);
+    para(ctx, t(BOOSTTEXT[k]), p.x, p.y + 16, p.w, { align: 'center', color: K.ink });
+    text(ctx, t('Gratis: i dagens gåva vid dammen.'), x + w / 2, p.y + 46, { align: 'center', color: K.brun2 });
+    const pris = BOOST_MYNT[k], ok = save.coins >= pris;
+    button(ctx, x + 12, y + h - 60, w - 24, 24, t('Köp 1 · {0}', pris), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjalpmedel' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= pris; save.boost[k] = (save.boost[k] || 0) + 1; persist(); sfx('mynt'); close(); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
+    button(ctx, x + 12, y + h - 30, w - 24, 20, t('Stäng'), () => close(), { stil: 'tra' });
+  };
+  // ---------- butiken (K24): erbjudandet, det bästa köpet, paketen, mynten; allt syns utan rullning ----------
+  R.shop = (ctx) => {
+    const off = offerLeft(), rows = (off ? ['ankpaket'] : []).concat(ORDER.filter((k) => !(PRODUCTS[k].once && owns(k))));
+    const rh = 30, w = Math.min(196, V.W - 8), h = 54 + rows.length * rh + 28, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, t('Butik'), () => close());
+    ctx.drawImage(icon('coin'), p.x, p.y); text(ctx, String(save.coins), p.x + 14, p.y + 3, { bold: true, color: K.ink });
+    if (!canBuy()) text(ctx, t('Köp finns i appen'), x + w - 10, p.y + 3, { align: 'right', color: K.brun2 });
+    rows.forEach((k, i) => {
+      const P = PRODUCTS[k], ry = p.y + 16 + i * rh;
+      ctx.fillStyle = k === 'ankpaket' ? 'rgba(246,208,80,0.35)' : i % 2 ? 'rgba(200,164,104,0.18)' : 'rgba(0,0,0,0)'; ctx.fillRect(p.x - 3, ry - 2, p.w + 6, rh - 2);
+      const ik = k === 'ankpaket' ? 'duck' : k === 'hjartverk' ? 'heart' : k === 'dammkung' ? 'star' : 'coin';
+      ctx.drawImage(icon(ik), p.x, ry + 6);
+      text(ctx, t(P.namn), p.x + 15, ry + 1, { bold: true, color: K.ink });
+      const rad = wrap(t(P.text), p.w - 70)[0] + (wrap(t(P.text), p.w - 70).length > 1 ? '…' : '');
+      text(ctx, rad, p.x + 15, ry + 13, { color: K.brun2 });
+      if (P.tag) { const tw0 = tw(t(P.tag)) + 6; ctx.fillStyle = K.rod2; ctx.fillRect(p.x + p.w - 58 - tw0 - 4 + 2, ry - 1, tw0, 11); text(ctx, t(P.tag), p.x + p.w - 58 - tw0 / 2 - 2 + 2, ry + 1, { align: 'center', color: K.cream }); }
+      if (k === 'ankpaket') text(ctx, t('{0} h kvar', Math.ceil(off / 3600e3)), p.x + p.w - 60, ry + 13, { align: 'right', color: K.rod2 });
+      const pr = priceText(k);
+      button(ctx, p.x + p.w - 54, ry, 54, 24, pr || (canBuy() ? '…' : P.usd), async () => { const r = await buy(k, D.arg || 'butik'); if (r === 'ok') close(() => D.bought(k)); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
+    });
+    button(ctx, x + 12, y + h - 30, w - 24, 20, t('Återställ köp'), async () => { const n = await restore(); G.flash = { s: typeof n === 'number' ? t('Köpen är återställda') : t('Köp finns i appen'), life: 2 }; }, { stil: 'tra' });
+  };
+  // startpaketet (K23): en gång efter första riktiga vinsten, från pass 3, gäller i 72 h
+  R.offer = (ctx) => {
+    const w = Math.min(176, V.W - 16), h = 190, x = (V.W - w) / 2, y = (V.H - h) / 2, P = PRODUCTS.ankpaket;
+    const p = panel(ctx, x, y, w, h, t(P.namn), () => close());
+    ctx.drawImage(duckling(Math.floor(V.t * 6) % 2, 0, 'guld'), x + w / 2 - 6, p.y);
+    const items = [['regn', '×3'], ['bomb', '×3'], ['coin', '1 000']];
+    items.forEach(([ik, s], i) => { const ix = x + 26 + i * 44; ctx.drawImage(icon(ik), ix, p.y + 20); text(ctx, s, ix + 6, p.y + 34, { align: 'center', bold: true, color: K.ink }); });
+    para(ctx, t('och en gyllene ankunge till dammen. Bara nu, för nya dammvaktare.'), p.x, p.y + 50, p.w, { align: 'center', color: K.brun2 });
+    text(ctx, t('{0} h kvar', Math.ceil(offerLeft() / 3600e3)), x + w / 2, p.y + 76, { align: 'center', bold: true, color: K.rod2 });
+    const pr = priceText('ankpaket');
+    button(ctx, x + 12, y + h - 58, w - 24, 26, pr ? t('Köp · {0}', pr) : t('Köp'), async () => { const r = await buy('ankpaket', 'startpaket'); if (r === 'ok') close(() => D.bought('ankpaket')); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
+    button(ctx, x + 12, y + h - 28, w - 24, 20, t('Inte nu'), () => close(), { stil: 'tra' });
+  };
+  // tack efter ett köp, med en knapp som använder det nya (K12)
+  R.reward = (ctx, a) => {
+    const w = Math.min(170, V.W - 16), h = 130, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const p = panel(ctx, x, y, w, h, a.title);
+    ctx.drawImage(icon(a.ikon || 'star'), x + w / 2 - 6, p.y);
+    para(ctx, a.text, p.x, p.y + 16, p.w, { align: 'center', color: K.ink });
+    button(ctx, x + 12, y + h - 32, w - 24, 24, a.knapp || t('Toppen!'), () => close(a.go), { stil: 'gron' });
+    if (!a.fl) { a.fl = 1; fx.confetti(V.W, V.H * 0.6); sfx('vinst'); }
+  };
+  // ---------- dagens gåva ----------
+  R.gift = (ctx) => {
+    const w = Math.min(190, V.W - 8), h = 160, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const p = panel(ctx, x, y, w, h, t('Dagens gåva'), () => close());
+    const ready = giftReady(), n = ready ? streakNext() : save.streak, idx = (n - 1) % 7;
+    text(ctx, tn(n, '{0} dag i rad', '{0} dagar i rad'), x + w / 2, p.y, { align: 'center', bold: true, color: K.ink });
+    const cw = Math.floor((p.w + 2) / 7);
+    GAVOR.forEach((g, i) => {
+      const cx0 = p.x + i * cw, cy0 = p.y + 14, cur = i === idx, done = i < idx || (!ready && i === idx);
+      ctx.fillStyle = cur ? K.gul : done ? 'rgba(134,192,74,0.5)' : 'rgba(200,164,104,0.35)'; ctx.fillRect(cx0, cy0, cw - 2, 40);
+      text(ctx, String(i + 1), cx0 + (cw - 2) / 2, cy0 + 2, { align: 'center', color: K.brun2 });
+      const ik = g.bomb ? 'bomb' : g.regn ? 'regn' : 'coin', shake = cur && ready ? Math.round(Math.sin(V.t * 18) * (Math.sin(V.t * 2) > 0.6 ? 1 : 0)) : 0;
+      ctx.drawImage(icon(done && !cur ? 'check' : ik), Math.round(cx0 + (cw - 14) / 2) + shake, cy0 + 13);
+      text(ctx, g.coins ? String(g.coins) : '×1', cx0 + (cw - 2) / 2, cy0 + 28, { align: 'center', color: K.ink });
+    });
+    para(ctx, t('Kom tillbaka i morgon – gåvan växer för varje dag i rad.'), p.x, p.y + 60, p.w, { align: 'center', color: K.brun2 });
+    if (ready) button(ctx, x + 12, y + h - 32, w - 24, 26, t('Hämta'), () => {
+      const r = claimGift(); if (!r) return;
+      const from = [p.x + idx * cw + cw / 2, p.y + 34];
+      fx.glitter(from[0], from[1], 6);
+      if (r.g.coins) for (let i = 0; i < 5; i++) fx.fly({ ikon: 'coin', from, to: [V.W - 50, V.safeT + 12], dur: 0.7, delay: 0.1 + i * 0.06, onArrive: () => sfx('mynt') });
+      for (const b of ['bomb', 'regn', 'sikte']) if (r.g[b]) fx.fly({ ikon: b === 'sikte' ? 'aim' : b, from, to: [V.W / 2, V.H - 40], dur: 0.8, onArrive: () => sfx('stjarna', 1) });
+      G.st8('gava_hamtad'); G.guide.event('gava');
+      close();
+    }, { stil: 'gron', pulse: true });
+    else button(ctx, x + 12, y + h - 30, w - 24, 22, t('Stäng'), () => close(), { stil: 'tra' });
+    G.targets.hamta = [x + 12, y + h - 32, w - 24, 26];
+  };
+  // ---------- dammen: alla tolv byggen ----------
+  R.dammen = (ctx) => {
+    const w = Math.min(196, V.W - 8), h = Math.min(V.H - V.safeT - V.safeB - 30, 300), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, t('Dammen'), () => close());
+    text(ctx, t('Fjädrar: {0}', save.feathers), p.x, p.y, { bold: true, color: K.ink });
+    const rh = 22, nx = nextItem();
+    ITEMS.forEach((it, i) => {
+      const col = i % 2, row = Math.floor(i / 2), ix = p.x + col * (p.w / 2), iy = p.y + 14 + row * rh * 1.6;
+      if (iy > y + h - 30) return;
+      const built = save.built.includes(it.id);
+      ctx.globalAlpha = built || it === nx ? 1 : 0.55;
+      ctx.drawImage(itemIcon(it.id), Math.round(ix - 14), Math.round(iy - 10), 56, 44);
+      ctx.globalAlpha = 1;
+      text(ctx, t(it.namn), ix + 40, iy + 2, { color: K.ink });
+      if (built) ctx.drawImage(icon('check'), ix + 40, iy + 12);
+      else { ctx.drawImage(icon('feather'), ix + 40, iy + 12); text(ctx, String(it.kost), ix + 54, iy + 15, { color: it === nx ? K.ink : K.gra }); }
+    });
+    if (nx) para(ctx, t('Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar.', Math.max(0, nx.kost - save.feathers), t(nx.namn)), p.x, y + h - 30, p.w, { color: K.brun2 });
+  };
+  // ---------- banorna (kartan): vikarna som flikar, 40 banor per vik ----------
+  R.banor = (ctx) => {
+    const w = Math.min(196, V.W - 8), h = 236, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, t('Banor'), () => close());
+    D.vik ??= Math.min(VIKAR - 1, Math.floor((save.lvl - 1) / PER_VIK));
+    text(ctx, `${t('Stjärnor')}: ${totStars()}`, p.x, p.y, { color: K.ink });
+    const tabW = Math.floor(p.w / VIKAR);
+    for (let v = 0; v < VIKAR; v++) {
+      const open = save.lvl > v * PER_VIK; const tx = p.x + v * tabW;
+      button(ctx, tx, p.y + 12, tabW - 2, 20, String(v + 1), () => { if (open) D.vik = v; }, { stil: D.vik === v ? 'gul' : open ? 'papper' : 'gra', disabled: !open, onDisabled: () => { G.flash = { s: t('Klara bana {0} först', v * PER_VIK), life: 2 }; } });
+    }
+    text(ctx, t(VIK[D.vik].namn), x + w / 2, p.y + 38, { align: 'center', bold: true, color: K.ink });
+    const cw = Math.floor(p.w / 8);
+    for (let i = 0; i < PER_VIK; i++) {
+      const n = D.vik * PER_VIK + i + 1, cx0 = p.x + (i % 8) * cw, cy0 = p.y + 52 + Math.floor(i / 8) * 31, open = n <= save.lvl;
+      const st = save.stars[n] || 0;
+      button(ctx, cx0, cy0, cw - 2, 22, open ? String(n) : '', () => close(() => G.play(n)), { stil: n === save.lvl ? 'gron' : open ? 'papper' : 'gra', disabled: !open, sound: 'klick', onDisabled: () => { G.flash = { s: t('Klara bana {0} först', save.lvl), life: 1.6 }; } });
+      if (!open) ctx.drawImage(icon('lock'), cx0 + (cw - 14) / 2, cy0 + 4);
+      for (let s = 0; s < 3; s++) { ctx.fillStyle = s < st ? K.gul : 'rgba(42,28,30,0.25)'; ctx.fillRect(cx0 + (cw - 2) / 2 - 5 + s * 4, cy0 + 24, 3, 3); }
+    }
+  };
+  // ---------- paus (K8) och meny ----------
+  const toggle = (lab, on, f) => [lab + ': ' + (on ? t('På') : t('Av')), f];
+  R.pause = (ctx, S) => {
+    const rows = [[t('Fortsätt'), () => close(), 'gron'], toggle(t('Ljud'), LJUD.ljud, () => setLjud('ljud', !LJUD.ljud)), toggle(t('Musik'), LJUD.musik, () => setLjud('musik', !LJUD.musik)),
+      [t('Guide'), () => close(() => G.guide.replay())], [t('Språk'), () => G.dlg.swap('lang')], [S && S.shots ? t('Lämna banan (−1 hjärta)') : t('Startmenyn'), () => close(() => { if (S && S.shots && !S.over) G.loseHeart(); G.goto('home'); }), 'rod']];
+    list(ctx, t('Paus'), rows);
+  };
+  R.meny = (ctx) => {
+    const rows = [toggle(t('Ljud'), LJUD.ljud, () => setLjud('ljud', !LJUD.ljud)), toggle(t('Musik'), LJUD.musik, () => setLjud('musik', !LJUD.musik))];
+    if (G.notes.available()) rows.push(toggle(t('Påminnelser'), G.notes.on(), () => G.notes.set(!G.notes.on())));
+    rows.push([t('Språk'), () => G.dlg.swap('lang')], [t('Guide'), () => close(() => G.guide.replay())], [t('Fler spel från 8bitcat'), () => G.dlg.swap('more')]);
+    if (APP_STORE_ID) rows.push([t('Betygsätt spelet'), () => { S8('betyg', 'knapp'); window.open(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`, '_blank'); }]);
+    rows.push([t('Integritet'), () => window.open(WEB + 'privacy.html', '_blank')]);
+    list(ctx, t('Meny'), rows, `v${VERSION}`);
+  };
+  function list(ctx, title, rows, foot) {
+    const rh = 26, w = Math.min(170, V.W - 16), h = 26 + rows.length * rh + (foot ? 10 : 0), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, title, () => close());
+    rows.forEach(([lab, f, stil], i) => button(ctx, p.x, p.y + 2 + i * rh, p.w, 22, lab, f, { stil: stil || 'papper' }));
+    if (foot) text(ctx, foot, x + w / 2, y + h - 12, { align: 'center', color: K.papper4 });
+  }
+  R.lang = (ctx) => {
+    const rh = 19, w = Math.min(190, V.W - 8), rowsN = Math.ceil(LANGS.length / 2), h = 30 + rowsN * rh, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, t('Språk'), () => close());
+    LANGS.forEach(([id, namn], i) => button(ctx, p.x + (i % 2) * (p.w / 2 + 1), p.y + Math.floor(i / 2) * rh, p.w / 2 - 1, 17, namn, () => { setLang(id); persist(); close(); }, { stil: id === LANG ? 'gul' : 'papper' }));
+  };
+  // ---------- notisfrågan (K26): egen ruta med ett konkret löfte ----------
+  R.notis = (ctx) => {
+    const w = Math.min(170, V.W - 16), h = 140, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const p = panel(ctx, x, y, w, h, t('Påminnelser'));
+    ctx.drawImage(icon('heart'), x + w / 2 - 6, p.y);
+    para(ctx, t('Ska jag säga till när hjärtana är fulla och dagens gåva väntar?'), p.x, p.y + 16, p.w, { align: 'center', color: K.ink });
+    button(ctx, x + 12, y + h - 58, w - 24, 26, t('Ja, gärna'), () => close(() => G.notes.yes()), { stil: 'gron' });
+    button(ctx, x + 12, y + h - 28, w - 24, 20, t('Inte nu'), () => close(() => G.notes.no()), { stil: 'tra' });
+  };
+  // ---------- Fler spel från 8bitcat ----------
+  R.more = (ctx) => {
+    if (!moreList) { moreList = MORE_RESERV.slice(); window.flerspel8?.hamta({ app: 'bubbleducks', bundle: BUNDLE, reserv: MORE_RESERV }).then((l) => { if (l?.length) moreList = l; }).catch(() => {}); }
+    const rh = 22, w = Math.min(190, V.W - 8), h = Math.min(V.H - V.safeT - V.safeB - 40, 30 + Math.min(10, moreList.length) * rh), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const p = panel(ctx, x, y, w, h, t('Fler spel'), () => close());
+    const n = Math.floor((p.h + 4) / rh);
+    moreList.slice(0, n).forEach((m, i) => {
+      const ry = p.y + i * rh;
+      if (m.ikon && !moreImgs[m.id]) { const im = new Image(); im.onload = () => { moreImgs[m.id] = im; }; im.src = m.ikon; moreImgs[m.id] = 0; }
+      if (moreImgs[m.id]) ctx.drawImage(moreImgs[m.id], p.x, ry, 18, 18); else { ctx.fillStyle = K.papper3; ctx.fillRect(p.x, ry, 18, 18); }
+      text(ctx, m.namn.length > 26 ? m.namn.slice(0, 25) + '…' : m.namn, p.x + 22, ry + 5, { color: K.ink });
+      hits.add(p.x - 2, ry - 2, p.w + 4, rh, () => { S8('flerSpel', String(m.id)); window.open(m.url || `https://apps.apple.com/app/id${m.id}?pt=129555837&ct=bubbleducks-flerspel&mt=8`, '_blank'); });
+    });
+  };
+  // ---------- tips (K14): en rad om vad det nya är ----------
+  R.tip = (ctx, a) => {
+    const w = Math.min(176, V.W - 16), th = paraH(a.text, w - 16), h = 70 + th, x = (V.W - w) / 2, y = (V.H - h) / 2;
+    const p = panel(ctx, x, y, w, h, a.title);
+    if (a.bubbla) ctx.drawImage(bubble(a.bubbla, 1, a.is ? 1 : 0), x + w / 2 - 8, p.y);
+    para(ctx, a.text, p.x, p.y + 20, p.w, { align: 'center', color: K.ink });
+    button(ctx, x + 12, y + h - 30, w - 24, 22, t('Okej'), () => close(), { stil: 'gron' });
+  };
+
+  // ---------- kön ----------
+  Object.assign(D, {
+    show(name, arg) { if (D.open === name && name !== 'tip') return; if (D.open) { if (!D.queue.some((q) => q[0] === name)) D.queue.push([name, arg]); return; } D.open = name; D.arg = arg; D.t = 0; D.closing = 0; if (name === 'shop') S8('butik', arg || 'start'); },
+    swap(name, arg) { D.open = name; D.arg = arg; D.t = 0; },
+    back: () => close(),
+    autoOpen() { if (giftReady() && save.guide.klar && save.wins > 0) D.show('gift'); },   // högst en ruta av sig själv per start (K9)
+    bought(k) {
+      const P = PRODUCTS[k];
+      const a = k === 'ankpaket' ? { title: t('Tack!'), text: t('Regnbågar, bomber och mynt är dina, och en gyllene ankunge simmar i dammen.'), ikon: 'duck', knapp: t('Till dammen'), go: () => G.goto('home') }
+        : k === 'hjartverk' ? { title: t(P.namn), text: t('Nu har du 8 hjärtan och de fylls på dubbelt så fort.'), ikon: 'heart' }
+          : k === 'dammkung' ? { title: t(P.namn), text: t('Allt är ditt: hjärtverkstaden, mynten, hjälpmedlen och guldbåthuset i dammen.'), ikon: 'star' }
+            : k === 'raddning' ? null : { title: t('Tack!'), text: t('{0} mynt har lagts till.', P.coins), ikon: 'coin' };
+      if (a) D.show('reward', a);
+    },
+    draw(ctx, dt) {
+      if (!D.open) return;
+      D.t += dt;
+      let a = Math.min(1, D.t / 0.2);
+      if (D.closing) { D.closing -= dt; a = Math.max(0, D.closing / 0.15); if (D.closing <= 0) { const f = D.after, was = D.open; D.open = null; D.after = null; D.closing = 0; D.vik = was === 'banor' ? D.vik : D.vik; f?.(); if (!D.open && D.queue.length) { const [n, ar] = D.queue.shift(); D.show(n, ar); } return; } }
+      ctx.globalAlpha = a; dim(ctx, 0.55); hits.block();
+      ctx.save(); ctx.translate(0, Math.round((1 - ease(Math.min(1, D.t / 0.2))) * 16) * (D.closing ? 0 : 1));
+      const was = D.open;
+      if (D.closing) { const ga = ctx.globalAlpha; R[was]?.(ctx, D.arg); ctx.globalAlpha = ga; hits.begin(); hits.block(); } else R[was]?.(ctx, D.arg);
+      ctx.restore(); ctx.globalAlpha = 1;
+    },
+  });
+  void resetSave; void ANTAL;
+  return D;
+}

@@ -1,0 +1,242 @@
+// Spelskärmen: bubbeltaket med ankungarna, slungan, sikte med prickad linje (studs mot kanterna), hjälpmedlen och
+// dammremsan nertill dit de räddade ankungarna flaxar. Logiken ligger i grid.js; här är ritning, inmatning och känsla.
+import { V, K, hits, iconButton, text, tw, counter } from './ui.js';
+import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
+import { css, PAL, hash } from './px.js';
+import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get } from './grid.js';
+import { level, VIK } from './levels.js';
+import { save, persist } from './save.js';
+import { sfx } from './sfx.js';
+import { fx } from './fx.js';
+import { t } from './i18n.js';
+
+const DEG = Math.PI / 180, SPEED = 470;
+export function makePlay(G, n) {
+  const L = level(n), g = clone(L.grid);
+  const S = { n, L, g, left: L.drag, total: L.ducks, freed: 0, shots: 0, over: false, scroll: 0, scrollV: 0, extra: 0, used: { bomb: 0, regn: 0, sikte: 0 } };
+  const first = (L.first || []).slice();
+  const pal = () => { const c = colorsLeft(g); return c.length ? c : (L.palette || [0, 1, 2, 3].slice(0, L.colors)); };
+  const ny = () => (first.length ? first.shift() : pal()[Math.floor(Math.random() * pal().length)]);
+  let cur = ny(), nxt = ny(), special = null, sikte = 0;
+  let aim = null, ball = null, swapT = 0, shake = 0, pops = [], falls = [], thaw = [], bump = 0, dangerT = 0, idleT = 0;
+  // layouten räknas om varje bildruta (telefonens storlek och säkra yta)
+  const lay = () => {
+    const bx = Math.round((V.W - BW) / 2), top = V.safeT + 40;
+    const shotY = Math.min(SHOT_Y, V.H - V.safeB - top - 84);
+    return { bx, top, shotY, sx: bx + BW / 2, sy: top + shotY };
+  };
+  const targetScroll = (ly) => Math.max(0, cy(Math.max(0, lowestRow(g))) + SHOT_GAP - ly.shotY);
+  S.scroll = targetScroll(lay());
+  const toScreen = (ly, x, y) => [ly.bx + x, ly.top + y - Math.round(S.scroll)];
+  const shooterBoard = (ly) => [BW / 2, ly.shotY + S.scroll];
+  const angleTo = (ly, x, y) => { let a = Math.atan2(ly.sy - y, x - ly.sx); a = Math.max(8 * DEG, Math.min(172 * DEG, a < -Math.PI / 2 ? Math.PI : a < 0 ? 0 : a)); return a; };
+  const shotKind = () => special || 'b';
+  const fixColors = () => { const p = pal(); if (!special && !p.includes(cur)) cur = p[Math.floor(Math.random() * p.length)]; if (!p.includes(nxt)) nxt = p[Math.floor(Math.random() * p.length)]; };
+
+  function fire(ang) {
+    const ly = lay(), [x0, y0] = shooterBoard(ly);
+    const tr = trace(g, x0, y0, ang);
+    if (!tr.cell) return;
+    ball = { tr, k: shotKind(), c: cur, d: 0, len: pathLen(tr.path), bounced: 0 };
+    S.shots++; S.left--; aim = null; idleT = 0;
+    sfx('skott');
+    if (special) { S.used[special === 'bomb' ? 'bomb' : 'regn']++; special = null; }
+    else { cur = nxt; nxt = ny(); }
+    if (sikte > 0) sikte--;
+    G.guide?.event('skott');
+  }
+  const pathLen = (p) => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+  const posAt = (p, d) => { for (let i = 1; i < p.length; i++) { const s = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (d <= s) { const k = s ? d / s : 0; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k, i]; } d -= s; } const e = p[p.length - 1]; return [e[0], e[1], p.length]; };
+
+  function land(b) {
+    const [r, c] = b.tr.cell;
+    const res = resolve(g, r, c, { c: b.c, typ: b.k === 'bomb' ? 'bomb' : b.k === 'regn' ? 'regn' : 'b' });
+    if (b.k === 'bomb') { sfx('bomb'); shake = 0.35; }
+    const ly = lay();
+    const at = (p) => toScreen(ly, cx(p.r, p.c), cy(p.r));
+    const vis = (v) => (v.k === 'b' ? bubble('b', v.c, 0) : bubble(v.k, 0, 0));
+    if (!res.popped.length && !res.freed.length && b.k === 'b') sfx('fast');
+    res.popped.forEach((p, i) => { const [x, y] = at(p); pops.push({ x, y, im: p.v.k === 'bomb' ? null : vis(p.v), t: -i * 0.035, c: p.v.k === 'b' ? RAMP[p.v.c][1] : PAL.sten[1], i }); });
+    res.fell.forEach((p, i) => { const [x, y] = at(p); falls.push({ x, y, im: vis(p.v), vx: (hash(p.r, p.c, 1) - 0.5) * 40, vy: -30 - i * 2, t: -0.1 - i * 0.012 }); });
+    res.thawed.forEach((p) => { const [x, y] = at(p); fx.burst(x, y, 0xe8f8ff, 5, 40); sfx('is'); });
+    if (res.chain) sfx('aska');
+    res.freed.forEach((p, i) => freeDuck(at(p), i));
+    const big = res.popped.length + res.fell.length;
+    if (big >= 10) setTimeout(() => fx.rise(t('Plums!'), V.W / 2, V.H * 0.4, K.gul), 200);
+    else if (big >= 6) setTimeout(() => fx.rise(t('Bra!'), V.W / 2, V.H * 0.4, K.cream), 200);
+    if (res.popped.length || res.freed.length) G.guide?.event('pop');
+    fixColors();
+    persist();
+    setTimeout(check, 900);
+  }
+  function freeDuck([x, y], i) {
+    S.freed++;
+    sfx('kvack');
+    const dest = () => [Math.round(V.W * (0.2 + ((S.freed * 37) % 60) / 100)), V.H - Math.max(6, V.safeB - 2)];
+    fx.fly({ from: [x, y], to: dest, dur: 1.1, delay: i * 0.15, arc: -24, img: (tt) => duckling(Math.floor(tt * 12) % 2 ? 1 : 2), onArrive: () => { sfx('plask'); const [dx, dy] = dest(); fx.burst(dx, dy - 2, PAL.vatten[0], 6, 30); bump = 0.25; pond.push({ x: dx, t: 0 }); } });
+    G.guide?.event('anka');
+  }
+  const pond = [];   // ankungar som landat i remsan nertill (simmar en stund)
+  function check() {
+    if (S.over) return;
+    if (S.freed >= S.total) { S.over = true; setTimeout(() => G.win(S), 500); return; }
+    if (S.left <= 0 && !ball) { S.over = true; sfx('forlust'); setTimeout(() => G.lose(S), 300); }
+  }
+  // «Rädda banan» eller +5 drag för mynt: spelet fortsätter
+  S.more = (k = 5) => { S.left += k; S.extra += k; S.over = false; fixColors(); };
+
+  // ---------- hjälpmedlen ----------
+  function boost(k) {
+    if (ball || S.over) return;
+    if ((save.boost[k] || 0) <= 0) { G.dlg.show('boost', { k, play: S }); return; }
+    if (k === 'sikte') { if (sikte > 0) return; save.boost.sikte--; sikte = 5; S.used.sikte++; sfx('stjarna', 1); persist(); return; }
+    if (special === k) { special = null; return; }   // tryck igen = ångra (inget dras)
+    special = k; save.boost[k]--; persist(); sfx('klick');
+    G.st8?.('hjalpmedel_' + k);
+  }
+  function swap() { if (ball || special) return; [cur, nxt] = [nxt, cur]; swapT = 0.2; sfx('klick'); G.guide?.event('byt'); }
+
+  // ---------- ritning ----------
+  const SKY = css(PAL.vatten[0]), MOLN = '#fff8ec';
+  function draw(ctx, dt) {
+    const ly = lay();
+    // kameran följer den lägsta raden
+    const ts = targetScroll(ly); S.scroll += (ts - S.scroll) * Math.min(1, dt * 6);
+    let sh = 0; if (shake > 0) { shake -= dt; sh = Math.round(Math.sin(V.t * 70) * 2); }
+    ctx.save(); ctx.translate(sh, 0);
+    // himlen, molnen och trädraden längst bak
+    ctx.fillStyle = SKY; ctx.fillRect(0, 0, V.W, V.H);
+    for (let i = 0; i < 3; i++) { const x = Math.round(((V.t * (3 + i) + i * 80) % (V.W + 60)) - 40), y = ly.top + 30 + i * 60; ctx.fillStyle = MOLN; ctx.fillRect(x, y, 22, 4); ctx.fillRect(x + 4, y - 3, 12, 3); ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(x + 2, y + 4, 18, 1); }
+    // sidostolparna (bollen studsar mot dem) och bjälken i taket
+    const T = PAL.tra.map(css), bw = ly.bx;
+    for (const x0 of [0, ly.bx + BW]) {
+      ctx.fillStyle = T[2]; ctx.fillRect(x0, 0, bw, V.H);
+      ctx.fillStyle = T[1]; ctx.fillRect(x0 + (x0 ? 1 : 0), 0, bw - 1, V.H);
+      ctx.fillStyle = T[0]; ctx.fillRect(x0 + (x0 ? 1 : 0), 0, 1, V.H);
+      ctx.fillStyle = T[3]; ctx.fillRect(x0 ? x0 : bw - 1, 0, 1, V.H);
+      for (let y = (-Math.round(S.scroll) % 24 + 24) % 24; y < V.H; y += 24) { ctx.fillStyle = T[3]; ctx.fillRect(x0 + 2, y, bw - 4, 1); ctx.fillRect(x0 + 4, y + 10, 1, 1); }
+    }
+    const beamY = ly.top - Math.round(S.scroll) - 6;
+    if (beamY > -8) { ctx.fillStyle = K.ink; ctx.fillRect(ly.bx - 2, beamY - 1, BW + 4, 8); ctx.fillStyle = T[1]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 5); ctx.fillStyle = T[0]; ctx.fillRect(ly.bx - 2, beamY, BW + 4, 1); ctx.fillStyle = T[3]; ctx.fillRect(ly.bx - 2, beamY + 5, BW + 4, 1); }
+    // bubblorna
+    ctx.save(); ctx.beginPath(); ctx.rect(ly.bx, 0, BW, ly.sy - 6); ctx.clip();
+    const wob = (r, c) => (Math.sin(V.t * 2 + r * 0.7 + c) > 0.97 ? 1 : 0);
+    each(g, (v, r, c) => {
+      const [x, y] = toScreen(ly, cx(r, c), cy(r)); if (y < -10 || y > V.H) return;
+      const im = v.k === 'b' ? bubble('b', v.c, v.is) : bubble(v.k, 0, 0);
+      ctx.drawImage(im, Math.round(x - 8), Math.round(y - 8 + (v.k === 'duck' ? wob(r, c) : 0)));
+    });
+    // det som spricker och faller
+    for (let i = pops.length - 1; i >= 0; i--) {
+      const p = pops[i]; p.t += dt;
+      if (p.t < 0) { if (p.im) ctx.drawImage(p.im, p.x - 8, p.y - 8); continue; }
+      if (!p.done) { p.done = 1; sfx('pop', p.i); fx.burst(p.x, p.y, p.c, 6, 55); }
+      if (p.t < 0.08 && p.im) { ctx.drawImage(p.im, p.x - 9, p.y - 9, 18, 18); continue; }
+      pops.splice(i, 1);
+    }
+    ctx.restore();
+    for (let i = falls.length - 1; i >= 0; i--) {
+      const f = falls[i]; f.t += dt;
+      if (f.t > 0) { f.vy += 420 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
+      if (f.y > V.H + 20) { falls.splice(i, 1); continue; }
+      ctx.drawImage(f.im, Math.round(f.x - 8), Math.round(f.y - 8));
+    }
+    // siktet
+    if (aim && !ball) {
+      const [x0, y0] = shooterBoard(ly), tr = trace(g, x0, y0, aim.a, sikte > 0 ? 2000 : 150 + 0);
+      let acc = 0; ctx.fillStyle = sikte > 0 ? K.gul : '#fff8ec';
+      const p = tr.path; let shownBounce = false;
+      for (let i = 1; i < p.length; i++) {
+        const s = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+        for (let d = (6 - acc % 6) % 6; d < s; d += 6) { const k = d / s, [sx, sy] = toScreen(ly, p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k); if (sy < ly.sy - 10) { ctx.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 2, 2); } }
+        acc += s; if (i > 1) shownBounce = true;
+      }
+      void shownBounce;
+      if (sikte > 0 && tr.cell) { const [gx, gy] = toScreen(ly, cx(tr.cell[0], tr.cell[1]), cy(tr.cell[0])); ctx.globalAlpha = 0.45; ctx.drawImage(bubble(special || 'b', cur), Math.round(gx - 8), Math.round(gy - 8)); ctx.globalAlpha = 1; }
+    }
+    // bollen i luften
+    if (ball) {
+      const before = posAt(ball.tr.path, ball.d)[2];
+      ball.d += SPEED * dt;
+      const [bx, by, seg] = posAt(ball.tr.path, Math.min(ball.d, ball.len));
+      if (seg > before && seg < ball.tr.path.length) sfx('studs');
+      const [x, y] = toScreen(ly, bx, by);
+      ctx.drawImage(bubble(ball.k === 'b' ? 'b' : ball.k, ball.c), Math.round(x - 8), Math.round(y - 8));
+      if (ball.d >= ball.len) { const b = ball; ball = null; land(b); }
+    }
+    // marken, slungan, dammvaktaren och nästa bubbla
+    const gy = ly.sy + 14;
+    ctx.fillStyle = css(PAL.gras[3]); ctx.fillRect(0, gy - 1, V.W, 1);
+    ctx.fillStyle = css(PAL.gras[1]); ctx.fillRect(0, gy, V.W, V.H - gy);
+    for (let i = 0; i < 24; i++) { const x = Math.floor(hash(i, 5, 2) * V.W), y = gy + 3 + Math.floor(hash(i, 6, 2) * 30); ctx.fillStyle = css(i % 4 ? PAL.gras[3] : PAL.gras[0]); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1); ctx.fillRect(x + 1, y - 1, 1, 1); }
+    const sl = sling(); ctx.drawImage(sl, ly.sx - 12, ly.sy - 8);
+    // gummibandet och bubblan i slungan
+    const pull = aim ? 3 : 0;
+    ctx.fillStyle = css(PAL.rod[2]); ctx.fillRect(ly.sx - 9, ly.sy - 4, 7, 1); ctx.fillRect(ly.sx + 3, ly.sy - 4, 7, 1);
+    if (!ball) {
+      const k = special || 'b', im = bubble(k, cur), sc = swapT > 0 ? 1 - swapT * 2 : 1;
+      if (swapT > 0) swapT -= dt;
+      const w = Math.max(2, Math.round(16 * sc)); ctx.drawImage(im, ly.sx - (w >> 1), ly.sy - 8 + pull + (8 - (w >> 1)), w, w);
+      if (special) { const a = 0.35 + 0.35 * Math.sin(V.t * 8); ctx.globalAlpha = a; ctx.drawImage(icon(special === 'bomb' ? 'bomb' : 'regn'), ly.sx - 6, ly.sy - 22); ctx.globalAlpha = 1; }
+    }
+    const kp = keeper(Math.floor(V.t * 2) % 2 && !aim ? 1 : 0); ctx.drawImage(kp, ly.sx - 44, ly.sy - 14);
+    // nästa bubbla (tryck = byt) med ordet «Byt» under (K3)
+    const nx = ly.sx + 30, ny0 = ly.sy - 2;
+    ctx.fillStyle = 'rgba(42,28,30,0.35)'; ctx.fillRect(nx - 9, ny0 + 7, 18, 3);
+    ctx.drawImage(bubble('b', nxt), nx - 8, ny0 - 7);
+    text(ctx, t('Byt'), nx, ny0 + 12, { align: 'center', color: K.cream, outline: K.ink });
+    hits.add(nx - 13, ny0 - 13, 26, 34, swap, { sound: false });
+    G.targets.byt = [nx - 13, ny0 - 13, 26, 34];
+    // hjälpmedlen nertill
+    const by = ly.sy + 22, bxs = [V.W / 2 - 54, V.W / 2 - 12, V.W / 2 + 30];
+    [['bomb', t('Bomb')], ['regn', t('Regnbåge')], ['sikte', t('Sikte')]].forEach(([k, lab], i) => {
+      const on = (k === 'sikte' && sikte > 0) || special === k;
+      iconButton(ctx, bxs[i], by, k === 'regn' ? 'regn' : k === 'bomb' ? 'bomb' : 'aim', on && k === 'sikte' ? t('{0} kvar', sikte) : lab, () => boost(k), { badge: save.boost[k] || '+', stil: on ? 'gul' : 'papper' });
+      G.targets['boost_' + k] = [bxs[i] - 4, by - 2, 32, 37];
+    });
+    // dammremsan längst ner: vattnet och ankungarna som landat
+    const wy = V.H - Math.max(8, V.safeB);
+    ctx.fillStyle = css(PAL.vatten[2]); ctx.fillRect(0, wy, V.W, V.H - wy);
+    ctx.fillStyle = css(PAL.vatten[1]); ctx.fillRect(0, wy, V.W, 1);
+    for (let i = 0; i < 8; i++) { const x = Math.floor((i * 29 + V.t * 6) % V.W); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x, wy + 3 + (i % 3), 3, 1); }
+    for (const d of pond) { d.t += dt; d.x += Math.sin(d.t * 0.8) * 0.15; ctx.drawImage(duckling(0, 1), Math.round(d.x - 6), wy - 6 + (Math.floor(d.t * 2) % 2)); }
+    ctx.restore();
+    // HUD: paus, banan, ankorna kvar och dragen
+    hud(ctx, ly, dt);
+    // tips om spelaren står still länge (K14: dolda gester)
+    idleT += dt;
+  }
+  function hud(ctx, ly, dt) {
+    const y = V.safeT + 3;
+    ctx.fillStyle = 'rgba(42,28,30,0.0)';
+    iconButton(ctx, 6, y, 'pause', t('Paus'), () => G.dlg.show('pause', S));
+    const vik = t(VIK[L.vik].namn);
+    text(ctx, t('Bana {0}', n), 36, y + 3, { bold: true, color: K.cream, outline: K.ink });
+    text(ctx, vik, 36, y + 15, { color: K.cream, outline: K.ink });
+    // ankor kvar
+    if (bump > 0) bump -= dt;
+    const kvar = S.total - S.freed, ax = V.W - 86;
+    counter(ctx, ax, y + 1, 'duck', `${kvar}`, null, { minW: 30, bump: bump > 0 ? -1 : 0 });
+    text(ctx, t('Ankor'), ax + 15, y + 18, { align: 'center', color: K.cream, outline: K.ink });
+    // dragen (röda och pulserande de sista tre)
+    const low = S.left <= 3, dx = V.W - 46, s = String(Math.max(0, S.left));
+    ctx.fillStyle = K.ink; ctx.fillRect(dx, y, 40, 18); ctx.fillStyle = low ? (Math.sin(V.t * 10) > 0 ? K.rod : K.rod2) : K.brun; ctx.fillRect(dx + 1, y + 1, 38, 16);
+    text(ctx, s, dx + 20, y + 5, { align: 'center', bold: true, color: K.cream });
+    text(ctx, t('Drag'), dx + 20, y + 21, { align: 'center', color: K.cream, outline: K.ink });
+    G.targets.drag = [dx, y, 40, 30];
+  }
+
+  // ---------- inmatning ----------
+  return {
+    S, draw,
+    down(x, y) { const ly = lay(); if (ball || S.over || y > ly.sy - 4) return; aim = { a: angleTo(ly, x, y) }; },
+    move(x, y) { if (!aim) return; const ly = lay(); aim.a = angleTo(ly, x, y); G.guide?.event('sikta'); },
+    up(x, y) { if (!aim) return; const ly = lay(); if (y == null || y > ly.sy - 4) { aim = null; return; } aim.a = angleTo(ly, x, y); const a = aim.a; aim = null; fire(a); },
+    cancel() { aim = null; },
+    info: () => ({ left: S.left, freed: S.freed, total: S.total, cur, nxt, special, sikte, ball: !!ball, shooter: (() => { const ly = lay(); return [ly.sx, ly.sy]; })() }),
+    // proven: skjut i en vinkel (grader)
+    testShoot(deg) { if (!ball && !S.over) fire(deg * DEG); },
+    ducksLeft: () => count(g, (v) => v.k === 'duck'),
+    grid: g, get: (r, c) => get(g, r, c), R, D,
+  };
+}
