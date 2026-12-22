@@ -1,5 +1,5 @@
 // Sparningen (localStorage 'ankor.save'): banor och stjärnor, fjädrar, mynt, hjärtan, hjälpmedel, dammens byggen,
-// räddade ankungar, guiden, dagbelöningen och serien. Köpen sparas för sig (store.js), så «Börja om» aldrig tar dem.
+// räddade ankungar, guiden, dagbelöningen och serien, och metaspelet (se meta.js). Köpen sparas för sig (store.js), så «Börja om» aldrig tar dem.
 const KEY = 'ankor.save';
 const ny = () => ({
   v: 1, lvl: 1, stars: {}, feathers: 0, coins: 150, hearts: 5, heartT: 0,
@@ -8,6 +8,9 @@ const ny = () => ({
   bonusDay: -1, offers: {}, sent: {}, lang: '', firstWinAt: 0,
   // «Slut på drag»: första räddningen bjuder dammvaktaren på (p6), sedan +3 drag gratis en gång per dag (u7)
   gratisForst: 0, gratisDag: -1,
+  // metaspelet (meta.js): Stjärnkistan (s1), Dagens bana (s2), Vinstserien (s3), Ankboken (s4), Veckans ankjakt (s6),
+  // rutan före banan (s7) och Ankbanken (p9)
+  kista: 0, kistor: 0, dag: null, serie: 0, bok: {}, bokSett: {}, jakt: null, foreAv: false, bank: 0, bankSist: 0,
 });
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...ny(), ...s, boost: { ...ny().boost, ...(s.boost || {}) } } : ny(); } catch { return ny(); } }
 export const save = read();

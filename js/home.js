@@ -1,6 +1,6 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
-import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit } from './ui.js';
+import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit, reddot } from './ui.js';
 import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH } from './pond.js';
 import { save, persist, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
@@ -11,6 +11,7 @@ import { icon, duckling } from './gfx.js';
 import { t, tn } from './i18n.js';
 import { giftReady } from './gift.js';
 import { offerLeft } from './store.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaBild } from './meta.js';
 
 // Räknarna visar ett eget värde som följer save.coins och save.feathers (a5): när talet ökar (gåvan, köp, vinst) väntar
 // räknaren tills mynten har flugit fram och ingen ruta är öppen, och räknas sedan upp med en studs på 1 bildpunkt.
@@ -86,6 +87,19 @@ export function makeHome(G) {
     G.st8('bygge', { plats: it.id }); if (save.built.length === 1) G.st8Once('forsta_bygge');
     G.guide.event('bygg');
   }
+  // en sak på stranden: bilden (18×16) på dammens plats (sx, sy), en rad text under och en tryckyta på 26×30
+  function sak(ctx, L, sx, sy, im, s, f, o = {}) {
+    const x = L.px + sx, y = L.py + sy, hopp = o.full ? -Math.round(Math.abs(Math.sin(V.t * 4)) * 2) : 0, d = hits.isHeld(x - 4, y - 4, 26, 30) ? 1 : 0;
+    ctx.drawImage(im, x, y + hopp + d);
+    text(ctx, s, x + 9, y + 17, { align: 'center', color: K.cream, outline: K.ink });
+    if (o.full) { reddot(ctx, x + 15, y - 2); if (Math.random() < 0.03) fx.glitter(x + 9, y + 4, 2); }
+    hits.add(x - 4, y - 4, 26, 30, f);
+  }
+  function strand(ctx, L) {
+    if (!save.guide.klar) return;
+    sak(ctx, L, 58, 22, kistaBild(0), `${kistaVisat()}/${KISTA_MAL}`, () => G.dlg.show('kista', {}), { full: kistaFull() });
+    G.targets.kista = [L.px + 54, L.py + 18, 26, 30];
+  }
   return {
     draw(ctx, dt) {
       const L = lay();
@@ -129,6 +143,8 @@ export function makeHome(G) {
         }
         if (anim.t > 1.4) anim = null;
       }
+      // på stranden ovanför vattnet (fri gräsremsa mellan bänken och bron): Stjärnkistan (s1)
+      strand(ctx, L);
       // HUD
       const y = V.safeT + 4, hn = hearts();
       const hw = counter(ctx, 6, y, 'heart', `${hn}/${maxHearts()}`, () => G.dlg.show('hearts'));

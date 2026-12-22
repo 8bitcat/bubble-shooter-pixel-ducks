@@ -1,6 +1,6 @@
 // Rutorna. Allt som öppnas går genom samma kö och visas en i taget (K9); rutorna glider in och tonas ut (K16).
 // Varje ruta har ✕ uppe till höger (K7) eller en tydlig knapp ut.
-import { V, K, hits, panel, button, iconButton, bar, dim, text, tw, para, paraH, wrap, fit } from './ui.js';
+import { V, K, hits, panel, button, iconButton, bar, dim, text, tw, para, paraH, wrap, fit, reddot } from './ui.js';
 import { icon, bigStar, duckling, bubble } from './gfx.js';
 import { save, persist, hearts, maxHearts, nextHeartIn, fullHeartsAt, refillHearts, totStars, resetSave, dayNo } from './save.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
@@ -15,6 +15,8 @@ import { fmtTid } from './home.js';
 import { APP_STORE_ID, BUNDLE, VERSION, WEB } from './conf.js';
 import { MORE_RESERV } from './more.js';
 import { bild, PAL } from './px.js';
+import { metaRutor } from './metarutor.js';
+import { KISTA_MAL, kistaVisat, kistaFull, kistaIkon } from './meta.js';
 
 const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -364,6 +366,11 @@ export function makeDialogs(G) {
     const p = panel(ctx, x, y, w, h, t('Banor'), () => close());
     D.vik ??= Math.min(VIKAR - 1, Math.floor((save.lvl - 1) / PER_VIK));
     text(ctx, `${t('Stjärnor')}: ${totStars()}`, p.x, p.y, { color: K.ink });
+    // s1: Stjärnkistan till höger på samma rad (ikonen, stapeln och 12/20); trycket öppnar kistan
+    { const s = `${kistaVisat()}/${KISTA_MAL}`, sw = tw(s), kx = p.x + p.w - sw - 52;
+      ctx.drawImage(kistaIkon(), kx, p.y - 3); bar(ctx, kx + 14, p.y, 34, kistaVisat() / KISTA_MAL, 6, K.gul); text(ctx, s, p.x + p.w, p.y, { align: 'right', color: K.ink });
+      if (kistaFull()) reddot(ctx, kx + 9, p.y - 5);
+      hits.add(kx - 2, p.y - 9, p.x + p.w - kx + 4, 20, () => G.dlg.swap('kista', {})); }
     const tabW = Math.floor(p.w / VIKAR), kort = vikKort();
     for (let v = 0; v < VIKAR; v++) {
       const open = save.lvl > v * PER_VIK, tx = p.x + v * tabW, ty = p.y + 12, stil = D.vik === v ? 'gul' : open ? 'papper' : 'gra';
@@ -445,6 +452,8 @@ export function makeDialogs(G) {
     para(ctx, a.text, p.x, p.y + 20, p.w, { align: 'center', color: K.ink });
     button(ctx, x + 12, y + h - 30, w - 24, 22, t('Okej'), () => close(), { stil: 'gron' });
   };
+
+  metaRutor(G, D, R, close);
 
   // ---------- kön ----------
   Object.assign(D, {
