@@ -2,7 +2,7 @@
 // Varje ruta har ✕ uppe till höger (K7) eller en tydlig knapp ut.
 import { V, K, hits, panel, button, iconButton, bar, dim, text, tw, para, paraH, wrap, fit } from './ui.js';
 import { icon, bigStar, duckling, bubble } from './gfx.js';
-import { save, persist, hearts, maxHearts, nextHeartIn, refillHearts, totStars, resetSave } from './save.js';
+import { save, persist, hearts, maxHearts, nextHeartIn, fullHeartsAt, refillHearts, totStars, resetSave, dayNo } from './save.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
 import { buy, restore, priceText, canBuy, offerLeft } from './store.js';
 import { nextItem, ITEMS, itemIcon } from './pond.js';
@@ -84,28 +84,41 @@ export function makeDialogs(G) {
     G.targets.dammen = [x + 12, by + 32, w - 24, 22];
   };
   // ---------- slut på drag (K11, K20, K22) ----------
+  // Första gången dragen tar slut (bana 3–7) bjuder dammvaktaren på 5 drag (p6). Sedan +3 drag gratis en gång per dag
+  // (u7), +5 drag för mynt och från bana 8 Rädda banan. Räcker inte mynten blir Rädda banan den stora gula knappen och
+  // myntknappen den lilla under (p2). «Ge upp» säger vad det kostar.
   R.lose = (ctx, S) => {
-    const w = Math.min(176, V.W - 16), visKop = canBuy() && save.sessions >= 2 && S.n >= 8, ok = save.coins >= EXTRA_DRAG_MYNT;
-    const tips = t('Tips: skjut mot kanten så studsar bubblan bakom de andra.'), tipsH = paraH(tips, w - 16);
-    const bh0 = ok ? 24 : 30, h = 70 + tipsH + bh0 + 6 + (visKop ? 30 : 0) + 30, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
+    const w = Math.min(176, V.W - 16), idag = dayNo(), ok = save.coins >= EXTRA_DRAG_MYNT, bw = w - 24;
+    const forst = !save.gratisForst && S.n >= 3 && S.n <= 7, dagens = !forst && save.gratisDag !== idag;
+    const visKop = !forst && canBuy() && save.sessions >= 2 && S.n >= 8, raddaForst = visKop && !ok;
+    const tips = forst ? t('Den här gången bjuder dammvaktaren på 5 drag.') : t('Tips: skjut mot kanten så studsar bubblan bakom de andra.'), tipsH = paraH(tips, w - 16);
+    const gratis = (n) => () => { save.gratisDag = idag; if (n === 5) save.gratisForst = 1; persist(); sfx('stjarna', 1); G.st8('gratis_drag', { plats: n === 5 ? 'forsta' : 'dag' }); close(() => S.more(n)); };
+    // utan mynt: butiken, och sedan tillbaka till «Slut på drag!» (p1: förut stod banan still med 0 drag efter köpet)
+    const mynt = () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'extra_drag' }); close(() => { G.dlg.show('shop', 'mynt'); G.dlg.queue.push(['lose', S]); }); return; } save.coins -= EXTRA_DRAG_MYNT; persist(); sfx('mynt'); close(() => S.more(5)); G.st8('extra_drag_mynt'); };
+    const radda = async () => { const r = await buy('raddning', 'slut_pa_drag'); if (r === 'ok') close(() => S.more(5)); };
+    const pr = visKop ? priceText('raddning') : '';
+    const K2 = [];   // [höjd, rita(by)]
+    if (forst) K2.push([30, (by) => button(ctx, x + 12, by, bw, 30, t('+5 drag · gratis'), gratis(5), { stil: 'gron', pulse: true })]);
+    else {
+      if (dagens) K2.push([30, (by) => button(ctx, x + 12, by, bw, 30, t('+3 drag · gratis'), gratis(3), { stil: 'gron', sub: t('en gång per dag') })]);
+      const myntKnapp = (by, liten) => button(ctx, x + 12, by, bw, liten ? 20 : ok ? 24 : 30, t('+5 drag · {0}', EXTRA_DRAG_MYNT), mynt, { stil: liten ? 'papper' : 'gul', ikon: 'coin', sub: liten || ok ? null : t('Du har {0} mynt', save.coins) });
+      const raddaKnapp = (by, stor) => button(ctx, x + 12, by, bw, stor ? 30 : 24, fit(t('Rädda banan · {0}', pr || '…'), bw - 20, { bold: true }), radda, { stil: stor ? 'gul' : 'bla', ikon: 'regn', disabled: !pr, sub: stor ? fit(t('+5 drag och en regnbåge'), bw - 6) : null });
+      if (raddaForst) { K2.push([30, (by) => raddaKnapp(by, true)]); K2.push([20, (by) => myntKnapp(by, true)]); }
+      else { K2.push([ok ? 24 : 30, (by) => myntKnapp(by, false)]); if (visKop) K2.push([24, (by) => raddaKnapp(by, false)]); }
+    }
+    K2.push([22, (by) => button(ctx, x + 12, by, bw, 22, t('Ge upp (−1 hjärta)'), () => close(() => { const fore = hearts(); G.loseHeart(); G.dlg.show('lost', { n: S.n, fore }); }), { stil: 'tra' })]);
+    const h = 53 + tipsH + K2.reduce((s, [kh]) => s + kh + 6, 0) + 4, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Slut på drag!'));
     const kvar = S.total - S.freed;
     ctx.drawImage(bubble('duck'), x + w / 2 - 8, p.y);
     text(ctx, tn(kvar, '{0} ankunge kvar', '{0} ankungar kvar'), x + w / 2, p.y + 20, { align: 'center', bold: true, color: K.ink });
-    para(ctx, tips, p.x, p.y + 34, p.w, { align: 'center', color: K.brun2 });
+    para(ctx, tips, p.x, p.y + 34, p.w, { align: 'center', color: forst ? K.gron2 : K.brun2 });
     let by = p.y + 38 + tipsH;
-    // utan mynt: butiken, och sedan tillbaka till «Slut på drag!» (förut stod banan still med 0 drag efter köpet)
-    button(ctx, x + 12, by, w - 24, bh0, t('+5 drag · {0}', EXTRA_DRAG_MYNT), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'extra_drag' }); close(() => { G.dlg.show('shop', 'mynt'); G.dlg.queue.push(['lose', S]); }); return; } save.coins -= EXTRA_DRAG_MYNT; persist(); sfx('mynt'); close(() => S.more(5)); G.st8('extra_drag_mynt'); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
-    by += bh0 + 6;
-    if (visKop) {
-      const pr = priceText('raddning');
-      button(ctx, x + 12, by, w - 24, 24, t('Rädda banan · {0}', pr || '…'), async () => { const r = await buy('raddning', 'slut_pa_drag'); if (r === 'ok') { close(() => S.more(5)); } }, { stil: 'bla', ikon: 'regn', disabled: !pr });
-      if (!D.arg.visad) { D.arg.visad = 1; G.st8('erbjudande_visat', { plats: 'radda_banan' }); }
-      by += 30;
-    }
-    button(ctx, x + 12, by, w - 24, 22, t('Ge upp'), () => close(() => { G.loseHeart(); G.dlg.show('lost', S.n); }), { stil: 'tra' });
+    for (const [kh, rita] of K2) { rita(by); by += kh + 6; }
+    if (visKop && !D.arg.visad) { D.arg.visad = 1; G.st8('erbjudande_visat', { plats: raddaForst ? 'radda_banan_forst' : 'radda_banan' }); }
   };
-  R.lost = (ctx, n) => {
+  R.lost = (ctx, a) => {
+    const n = a.n;
     const w = Math.min(170, V.W - 16), h = 140, x = (V.W - w) / 2, y = (V.H - h) / 2;
     const p = panel(ctx, x, y, w, h, t('Banan förlorad'));
     ctx.drawImage(icon('heart'), x + w / 2 - 6, p.y + 2 - Math.round(Math.max(0, 0.5 - D.t) * 20));

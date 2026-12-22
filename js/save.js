@@ -6,6 +6,8 @@ const ny = () => ({
   boost: { bomb: 1, regn: 1, sikte: 1 }, built: [], ducks: 0, raser: { gul: 0 },
   guide: { steg: 0, klar: false }, tips: {}, days: [], streak: 0, giftDay: -1, sessions: 0, wins: 0, losses: 0,
   bonusDay: -1, offers: {}, sent: {}, lang: '', firstWinAt: 0,
+  // «Slut på drag»: första räddningen bjuder dammvaktaren på (p6), sedan +3 drag gratis en gång per dag (u7)
+  gratisForst: 0, gratisDag: -1,
 });
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...ny(), ...s, boost: { ...ny().boost, ...(s.boost || {}) } } : ny(); } catch { return ny(); } }
 export const save = read();
