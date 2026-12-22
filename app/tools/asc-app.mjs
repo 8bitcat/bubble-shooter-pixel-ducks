@@ -44,6 +44,8 @@ async function call(method, p, body, forsok = 0) {
   const v = senast + 2000 - Date.now(); if (v > 0) await sov(v); senast = Date.now();
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 429 && forsok < 40) { console.log('ASC svarar 429 (för många anrop) – väntar 60 s och försöker igen'); await sov(60000); return call(method, p, body, forsok + 1); }
+  // Apple svarar ibland 401 mitt i en lång körning fast token är ny (22 dec, bilduppladdningen) – ny token och försök igen
+  if (r.status === 401 && forsok < 3) { console.log('ASC svarar 401 – väntar 20 s och försöker igen med ny token'); await sov(20000); return call(method, p, body, forsok + 1); }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
   return j;
