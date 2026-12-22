@@ -36,7 +36,7 @@ export function makeGuide(G) {
     persist();
   }
   function skip() { save.guide.klar = true; save.guide.steg = STEG.length; persist(); G.st8Once('guide_hoppad'); tip = null; }
-  const tipOnce = (id, o) => { if (save.tips[id]) return false; save.tips[id] = 1; persist(); tip = { id, ...o, t: 0 }; return true; };
+  const tipOnce = (id, o) => { if (save.tips[id] || tip) return false; tip = { id, ...o, t: 0 }; return true; };
   const obstacleTip = (n) => {
     const L = level(n); const has = (k) => { let f = false; for (const row of L.grid.rows) for (const v of row) if (v && (v.k === k || (k === 'is' && v.is))) f = true; return f; };
     const TIPS = { is: ['Is', 'Frusna bubblor tinar första gången de spricker. Spräck dem en gång till!', 'b'], sten: ['Stenar', 'Stenar spricker inte, men faller när det de hänger i försvinner.', 'sten'], mask: ['Maskrosor', 'När bubblor spricker bredvid en maskros blåser den bort allt runt omkring.', 'mask'], aska: ['Åska', 'Spräck bubblor bredvid åskbubblan så tar blixten hela raden.', 'aska'] };
@@ -81,6 +81,8 @@ export function makeGuide(G) {
         hits.add(0, -50, V.W, V.H + 100, () => { vantat = true; wait = 0; }, { sound: false });
         return;
       }
+      // ett tips väntar tills ingen ruta är öppen eller står i kön (u2)
+      if (!s && (G.dlg.open || G.dlg.queue.length)) return;
       const cur = s ? { text: t(s.text), mal: s.mal, i: save.guide.steg } : tip;
       if (!cur) return;
       if (tip) tip.t += dt;
@@ -128,8 +130,12 @@ export function makeGuide(G) {
         lay.bub = [x, bubY, w, h0]; lay.knapp = [skX, skY, skW, 22];
         return;
       }
-      // engångstipsen: bubblan med Okej i hörnet
-      let bubY;
+      // engångstipsen (u2): bubblan ovanför slangbellan med Okej inne i bubblan, så att Byt, hjälpmedlen och
+      // slangbellan går att trycka på. Tipset räknas som sett först när det har visats.
+      if (!tip.sett) { tip.sett = 1; save.tips[tip.id] = 1; persist(); }
+      const okW = Math.max(40, tw(t('Okej'), { bold: true }) + 12), txW = w - 20 - okW, th = paraH(cur.text, txW), h0 = Math.max(32, th + 14);
+      const sh = G.sceneName === 'play' && G.scene?.info?.().shooter;
+      let under = sh ? sh[1] - 26 : Math.round(V.H * 0.34) + h0;
       if (m) {
         const [mx, my, mw, mh] = m;
         const a = 0.5 + 0.5 * Math.sin(V.t * 7);
@@ -137,12 +143,13 @@ export function makeGuide(G) {
         const above = my > V.H * 0.5, hy = above ? my - 18 - bob : my + mh + 2 + bob;
         const h = hand();
         if (above) { ctx.save(); ctx.translate(mx + mw / 2 - 7, hy + 17); ctx.scale(1, -1); ctx.drawImage(h, 0, 0); ctx.restore(); } else ctx.drawImage(h, mx + mw / 2 - 7, hy);
-        bubY = above ? Math.max(V.safeT + 30, my - 80) : Math.min(V.H - 90, my + mh + 26);
-      } else bubY = Math.round(V.H * 0.34);
-      const th = paraH(cur.text, w - 16), h0 = th + 34;
+        under = above ? Math.min(under, my - 24) : my + mh + 24 + h0;
+      }
+      const bubY = Math.max(V.safeT + 30, under - h0), okX = x + w - okW - 5, okY = bubY + Math.round((h0 - 22) / 2) - 1;
       bubbla(ctx, x, bubY, w, h0);
-      para(ctx, cur.text, x + 8, bubY + 8, w - 16, { color: K.ink, align: 'center' });
-      button(ctx, x + w - 72, bubY + h0 - 6, 68, 22, t('Okej'), () => { tip = null; }, { stil: 'papper', sound: 'stang' });
+      para(ctx, cur.text, x + 7, bubY + Math.round((h0 - 2 - th) / 2), txW, { color: K.ink, align: 'center' });
+      button(ctx, okX, okY, okW, 22, t('Okej'), () => { tip = null; }, { stil: 'gron', sound: 'stang' });
+      lay = { bub: [x, bubY, w, h0], knapp: [okX, okY, okW, 22] };
     },
     get lay() { return lay; },
   };
