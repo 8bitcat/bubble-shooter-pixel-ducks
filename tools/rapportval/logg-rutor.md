@@ -1,3 +1,4 @@
 # Logg – agenten «rutor» (rapportvalet 22 dec)
 
 - **u3** Vinstrutan: «Redo att bygga!» på en egen rad under «40/40» (kortad med fit), byggets bild 8 px längre ner och klippt till sin ruta, så bonusraden är fri. Provat: vinstrutan bana 3 med dagens bonus och 40/40 i 390×844 och 430×932 (sv), shot.mjs --scen rutor utan konsolfel.
+- **u9** Ankpaketet: «71 h kvar» på egen rad under texten, rutans höjd följer textens rader på språket (även 1 000 skrivs på språkets sätt). Dammen: långa namn på två rader (delas vid mellanslag, bindestreck eller stavelse med bindestreck: «Näckro-/sorna», «Blomra-/batten», «Kliv-/stenarna», «Fågel-/tornet»), cellerna 75 px när skärmen räcker, annars som förut med … . «Näckrosorna är byggd!» ritas i home.js (agenten «damm»), inget i dialogs.js. Provat: sv 390×844 och 430×932, en/de/fr/fi/cs 390×844 (fr har tre rader fot och får … på 390), inga konsolfel.

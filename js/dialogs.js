@@ -17,6 +17,26 @@ import { MORE_RESERV } from './more.js';
 
 const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600, BOOST_MYNT = { bomb: 300, regn: 400, sikte: 200 };
 const ease = (k) => 1 - (1 - k) * (1 - k);
+// ett namn på högst två rader: delas vid mellanslag, bindestreck eller mellan stavelser (konsonant före vokal,
+// med bindestreck), så jämnt som möjligt. Får inget ställe plats kortas raderna med … (u9)
+const VOKAL = /[aeiouyæøœı]/i, BOKSTAV = /\p{L}/u;
+const bas1 = (c) => (c || '').normalize('NFD')[0] || '';
+export function tvaRader(s, maxW) {
+  if (tw(s) <= maxW) return [s];
+  const ch = [...s]; let best = null;
+  for (let i = 2; i <= ch.length - 2; i++) {
+    const fore = ch.slice(0, i).join(''), efter = ch.slice(i).join('');
+    let a, b, bonus = 0;
+    if (ch[i - 1] === ' ') { a = fore.trimEnd(); b = efter; bonus = 40; }
+    else if (ch[i - 1] === '-') { a = fore; b = efter; bonus = 40; }
+    else if (BOKSTAV.test(ch[i - 1]) && BOKSTAV.test(ch[i]) && !VOKAL.test(bas1(ch[i])) && VOKAL.test(bas1(ch[i + 1]))) { a = fore + '-'; b = efter; }
+    else continue;
+    const wa = tw(a), wb = tw(b), ryms = wa <= maxW && wb <= maxW;
+    const poang = (ryms ? 0 : 1000) + Math.max(wa, wb) - bonus;
+    if (!best || poang < best[0]) best = [poang, [a, b]];
+  }
+  return best ? best[1].map((r) => fit(r, maxW)) : [fit(s, maxW)];
+}
 export function makeDialogs(G) {
   const D = { open: null, arg: null, t: 0, closing: 0, queue: [], scroll: 0 };
   const close = (then) => { if (D.closing) return; D.closing = 0.15; D.after = then; };
@@ -150,13 +170,15 @@ export function makeDialogs(G) {
   };
   // startpaketet (K23): en gång efter första riktiga vinsten, från pass 3, gäller i 72 h
   R.offer = (ctx) => {
-    const w = Math.min(176, V.W - 16), h = 190, x = (V.W - w) / 2, y = (V.H - h) / 2, P = PRODUCTS.ankpaket;
+    // tiden på en egen rad under texten, hur många rader texten än blir på språket (u9, p5)
+    const w = Math.min(176, V.W - 16), txt = t('och en gyllene ankunge till dammen. Bara nu, för nya dammvaktare.'), th = paraH(txt, w - 16);
+    const h = 142 + th, x = (V.W - w) / 2, y = (V.H - h) / 2, P = PRODUCTS.ankpaket;
     const p = panel(ctx, x, y, w, h, t(P.namn), () => close());
     ctx.drawImage(duckling(Math.floor(V.t * 6) % 2, 0, 'guld'), x + w / 2 - 6, p.y);
-    const items = [['regn', '×3'], ['bomb', '×3'], ['coin', '1 000']];
+    const items = [['regn', '×3'], ['bomb', '×3'], ['coin', t('{0}', 1000)]];
     items.forEach(([ik, s], i) => { const ix = x + 26 + i * 44; ctx.drawImage(icon(ik), ix, p.y + 20); text(ctx, s, ix + 6, p.y + 34, { align: 'center', bold: true, color: K.ink }); });
-    para(ctx, t('och en gyllene ankunge till dammen. Bara nu, för nya dammvaktare.'), p.x, p.y + 50, p.w, { align: 'center', color: K.brun2 });
-    text(ctx, t('{0} h kvar', Math.ceil(offerLeft() / 3600e3)), x + w / 2, p.y + 76, { align: 'center', bold: true, color: K.rod2 });
+    para(ctx, txt, p.x, p.y + 50, p.w, { align: 'center', color: K.brun2 });
+    text(ctx, t('{0} h kvar', Math.ceil(offerLeft() / 3600e3)), x + w / 2, p.y + 52 + th, { align: 'center', bold: true, color: K.rod2 });
     const pr = priceText('ankpaket');
     button(ctx, x + 12, y + h - 58, w - 24, 26, pr ? t('Köp · {0}', pr) : t('Köp'), async () => { const r = await buy('ankpaket', 'startpaket'); if (r === 'ok') close(() => D.bought('ankpaket')); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
     button(ctx, x + 12, y + h - 28, w - 24, 20, t('Inte nu'), () => close(), { stil: 'tra' });
@@ -203,11 +225,12 @@ export function makeDialogs(G) {
     // tre kolumner × fyra rader: bilden, namnet under och priset (eller bocken) under namnet
     const nx = nextItem(), w = Math.min(204, V.W - 6), x = (V.W - w) / 2;
     const foot = nx ? t('Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar.', Math.max(0, nx.kost - save.feathers), t(nx.namn)) : t('Hela dammen är byggd!');
-    // på låga skärmar (iPhone SE) tas namnen bort och bara bild + pris visas
-    const footH = paraH(foot, w - 16), compact = V.H - V.safeT - V.safeB - 50 - footH < 4 * 66, ch = compact ? 57 : 66, h = 40 + 4 * ch + footH, y = Math.max(V.safeT + 12, Math.min(Math.max(V.safeT + 22, (V.H - h) / 2), V.H - V.safeB - h - 2));
+    // långa namn på två rader (u9) när skärmen räcker till; på låga skärmar (iPhone SE) tas namnen bort och bara bild + pris visas
+    const cw = Math.floor((w - 16) / 3), rader = ITEMS.map((it) => tvaRader(t(it.namn), cw - 2)), tva = rader.some((r) => r.length > 1);
+    const footH = paraH(foot, w - 16), rum = V.H - V.safeT - V.safeB - 50 - footH, compact = rum < 4 * 66, hog = tva && rum >= 4 * 75;
+    const ch = compact ? 57 : hog ? 75 : 66, h = 40 + 4 * ch + footH, y = Math.max(V.safeT + 12, Math.min(Math.max(V.safeT + 22, (V.H - h) / 2), V.H - V.safeB - h - 2));
     const p = panel(ctx, x, y, w, h, t('Dammen'), () => close());
     ctx.drawImage(icon('feather'), p.x, p.y - 1); text(ctx, String(save.feathers), p.x + 14, p.y + 2, { bold: true, color: K.ink });
-    const cw = Math.floor(p.w / 3);
     ITEMS.forEach((it, i) => {
       const cx0 = p.x + (i % 3) * cw, cy0 = p.y + 14 + Math.floor(i / 3) * ch, mx = cx0 + cw / 2;
       const built = save.built.includes(it.id), cur = it === nx;
@@ -215,8 +238,10 @@ export function makeDialogs(G) {
       ctx.globalAlpha = built || cur ? 1 : 0.5;
       ctx.drawImage(itemIcon(it.id), Math.round(mx - 28), cy0);
       ctx.globalAlpha = 1;
-      if (!compact) text(ctx, fit(t(it.namn), cw - 2), mx, cy0 + 44, { align: 'center', color: K.ink });
-      const ky = cy0 + (compact ? 43 : 52);
+      const r = rader[i];
+      if (hog) r.forEach((s, j) => text(ctx, s, mx, cy0 + (r.length > 1 ? 43 + j * 10 : 48), { align: 'center', color: K.ink }));
+      else if (!compact) text(ctx, fit(t(it.namn), cw - 2), mx, cy0 + 44, { align: 'center', color: K.ink });
+      const ky = cy0 + (compact ? 43 : hog ? 62 : 52);
       if (built) ctx.drawImage(icon('check'), Math.round(mx - 6), ky);
       else { const s = String(it.kost), ww = 14 + tw(s); ctx.drawImage(icon('feather'), Math.round(mx - ww / 2), ky); text(ctx, s, Math.round(mx - ww / 2) + 14, ky + 3, { color: cur ? K.ink : K.gra }); }
     });
