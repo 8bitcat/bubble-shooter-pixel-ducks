@@ -47,17 +47,18 @@ export function makeDialogs(G) {
     ctx.drawImage(icon('feather'), x + 20, ry); text(ctx, `+${fjS}`, x + 34, ry + 3, { bold: true, color: K.ink });
     ctx.drawImage(icon('coin'), x + w - 58, ry); text(ctx, `+${myS}`, x + w - 44, ry + 3, { bold: true, color: K.ink });
     if (a.bonus) text(ctx, t('Dagens bonus: dubbla fjädrar!'), x + w / 2, ry + 18, { align: 'center', color: K.rod2 });
-    // nästa mål (K10)
-    const it = nextItem(), gy = ry + 34;
+    // nästa mål (K10): bilden under bonusraden och klippt till sin ruta, «Redo att bygga!» på en egen rad (u3)
+    const it = nextItem(), gy = ry + 34, by = y + h - 64;
     if (it) {
       const have = save.feathers - (a.flog ? a.fj - fjS : 0);
-      ctx.drawImage(itemIcon(it.id), x + 4, gy - 10);
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 4, gy - 4, 56, by - 4 - (gy - 4)); ctx.clip();
+      ctx.drawImage(itemIcon(it.id), x + 4, gy - 2);
+      ctx.restore();
       text(ctx, fit(t('Nästa: {0}', t(it.namn)), w - 66), x + 58, gy, { color: K.ink });
       bar(ctx, x + 58, gy + 12, w - 72, Math.min(1, have / it.kost), 8, K.gul);
       text(ctx, `${Math.min(have, it.kost)}/${it.kost}`, x + 58, gy + 23, { color: K.brun2 });
-      if (have >= it.kost) text(ctx, t('Redo att bygga!'), x + w - 12, gy + 23, { align: 'right', bold: true, color: K.gron2 });
+      if (have >= it.kost) text(ctx, fit(t('Redo att bygga!'), w - 66, { bold: true }), x + 58, gy + 35, { bold: true, color: K.gron2 });
     }
-    const by = y + h - 64;
     button(ctx, x + 12, by, w - 24, 28, a.n >= ANTAL ? t('Dammen') : t('Nästa bana'), () => close(() => { if (a.n >= ANTAL) G.goto('home'); else G.play(save.lvl); G.afterRound(); }), { stil: 'gron' });
     button(ctx, x + 12, by + 32, w - 24, 22, t('Till dammen'), () => close(() => { G.goto('home'); G.afterRound(); }), { stil: 'tra', ikon: 'duck' });
     G.targets.dammen = [x + 12, by + 32, w - 24, 22];
