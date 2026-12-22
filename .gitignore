@@ -10,3 +10,4 @@ app/out/
 bygg-*.log
 __pycache__/
 .claude/
+tools/out/

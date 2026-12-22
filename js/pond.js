@@ -8,7 +8,8 @@ import { duckling, RASER } from './gfx.js';
 import { save, persist } from './save.js';
 import { owns } from './kop.js';
 import { PER_VIK, VIK } from './levels.js';
-import { PW, PH, inWater, djup, STRANDER_NYA, SNOGUBBE } from './strand.js';
+import { PW, PH, STRANDER_NYA, SNOGUBBE, VASS } from './strand.js';
+import { damm, bakgrund } from './rita.js';
 import { vinterNu } from './sasong.js';
 
 export { PW, PH };
@@ -26,104 +27,17 @@ export const ITEMS = [
   { id: 'batus', namn: 'Båthuset', kost: 230, x: 158, y: 56 },
   { id: 'fagel', namn: 'Fågeltornet', kost: 270, x: 180, y: 146 },
 ];
-const G = PAL.gras, J = PAL.jord, T = PAL.tra, V = PAL.vatten, S = PAL.sten;
-
-function mark(P) {
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-    if (inWater(x, y)) {
-      const dx = (x - 100) / 80, dy = (y - 92) / 50, d = Math.sqrt(dx * dx + dy * dy);
-      P.px(x, y, d > 0.93 ? V[1] : d > 0.7 ? V[2] : V[3]);
-    } else {
-      const h = hash(x >> 1, y >> 1, 3);
-      P.px(x, y, h < 0.06 ? G[0] : h > 0.95 ? G[2] : G[1]);
-    }
-  }
-  // strandkanten: olivbrun ytterkant och varmvitt skum innanför
-  for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
-    if (!inWater(x, y)) continue;
-    const kant = !inWater(x - 1, y) || !inWater(x + 1, y) || !inWater(x, y - 1) || !inWater(x, y + 1);
-    if (kant) P.px(x, y, 0x8a7a3e);
-    else if (!inWater(x, y - 2) || !inWater(x - 2, y) || !inWater(x + 2, y)) P.px(x, y, hash(x, y, 5) < 0.5 ? 0xf0e4cc : V[1]);
-  }
-  // tuvor och blomprickar i gräset
-  for (let i = 0; i < 90; i++) {
-    const x = Math.floor(hash(i, 1, 7) * PW), y = Math.floor(hash(i, 2, 7) * PH); if (inWater(x, y) || inWater(x, y + 2)) continue;
-    if (i % 5 === 0) { P.px(x, y, [0xfff8ec, PAL.gul[1], PAL.rosa[1]][i % 3]); continue; }
-    P.px(x, y, G[3]); P.px(x + 1, y - 1, G[0]); P.px(x + 2, y, G[3]);
-  }
-  // vågstreck
-  for (let i = 0; i < 26; i++) { const x = 40 + Math.floor(hash(i, 3, 8) * 120), y = 55 + Math.floor(hash(i, 4, 8) * 75); if (inWater(x - 3, y) && inWater(x + 4, y)) { P.px(x, y, V[1]); P.px(x + 1, y, V[1]); P.px(x + 2, y, V[0]); } }
-}
-// ---------- byggena (varje med kontur och markskugga) ----------
-const RITA = {
-  brygga(P, x, y) {
-    for (let j = -30; j <= 16; j += 3) { P.rect(x - 6, y + j, 13, 2, T[1]); P.rect(x - 6, y + j, 13, 1, T[0]); P.px(x - 6 + (j & 3), y + j + 1, T[2]); }
-    P.rect(x - 6, y - 30, 1, 48, T[2]); P.rect(x + 6, y - 30, 1, 48, T[3]);
-    for (const [px, py] of [[-7, -30], [6, -30], [-7, -12], [6, -12]]) P.rect(x + px, y + py, 2, 5, T[3]);
-  },
-  nackros(P, x, y) {
-    for (const [dx, dy, r] of [[0, 0, 6], [14, -14, 5], [-10, 10, 4], [20, 4, 4]]) {
-      P.ellips(x + dx, y + dy, r, Math.max(2, r - 2), G[2]); P.ellips(x + dx - 1, y + dy - 1, r - 2, Math.max(1, r - 4), G[1]); P.px(x + dx + r - 1, y + dy, V[3]);
-    }
-    for (const [dx, dy] of [[0, -1], [14, -15]]) { P.rect(x + dx - 1, y + dy - 2, 3, 2, PAL.rosa[1]); P.px(x + dx, y + dy - 3, PAL.rosa[0]); P.px(x + dx, y + dy - 1, PAL.gul[1]); }
-  },
-  vass(P, x, y) {
-    for (const [bx, by] of [[0, 0], [146, 50], [10, 14]]) for (let i = 0; i < 6; i++) {
-      const sx = x + bx + i * 2 - 5, h = 10 + (i * 7) % 6, top = y + by - h;
-      P.linje(sx, y + by, sx + (i & 1), top, G[i & 1 ? 2 : 3]);
-      if (i % 2 === 0) { P.rect(sx, top - 4, 2, 4, J[3]); P.px(sx, top - 4, J[2]); }
-    }
-  },
-  ankhus(P, x, y) {
-    P.rect(x - 11, y + 7, 22, 3, T[2]); P.rect(x - 11, y + 7, 22, 1, T[1]);   // flotten
-    P.rect(x - 8, y - 4, 16, 11, T[1]); P.rect(x - 8, y - 4, 2, 11, T[0]); P.rect(x + 6, y - 4, 2, 11, T[2]);
-    for (let j = 0; j < 8; j++) { P.linje(x - 10 + j, y - 4 - j, x + 9 - j, y - 4 - j, PAL.tak[j < 2 ? 2 : j < 5 ? 1 : 0]); }
-    P.rect(x - 2, y + 1, 5, 6, J[4]); P.ellips(x, y + 1, 2, 2, J[4]);
-  },
-  blommor(P, x, y) {
-    P.rect(x - 16, y - 4, 32, 9, J[2]); P.rect(x - 16, y - 4, 32, 1, J[1]); P.rect(x - 16, y + 4, 32, 1, J[3]);
-    for (let i = 0; i < 8; i++) { const fx = x - 14 + i * 4, fy = y - 6 - (i % 2) * 2, c = [PAL.rod, PAL.gul, PAL.lila, PAL.rosa][i % 4]; P.linje(fx, y - 3, fx, fy + 2, G[3]); P.rect(fx - 1, fy, 3, 3, c[1]); P.px(fx, fy + 1, PAL.gul[0]); P.px(fx - 1, fy, c[0]); }
-  },
-  bank(P, x, y) {
-    P.rect(x - 10, y - 6, 20, 3, T[1]); P.rect(x - 10, y - 6, 20, 1, T[0]); P.rect(x - 10, y - 1, 20, 3, T[1]); P.rect(x - 10, y - 1, 20, 1, T[0]);
-    P.rect(x - 9, y + 2, 2, 5, T[3]); P.rect(x + 7, y + 2, 2, 5, T[3]);
-  },
-  lykta(P, x, y) {
-    P.rect(x - 1, y - 18, 2, 22, S[3]); P.rect(x - 1, y - 18, 1, 22, S[2]); P.rect(x - 3, y + 3, 6, 2, S[3]);
-    P.rect(x - 3, y - 24, 6, 7, PAL.gul[1]); P.rect(x - 2, y - 23, 2, 2, PAL.gul[0]); P.rect(x - 4, y - 26, 8, 2, S[4]); P.px(x, y - 27, S[3]);
-  },
-  stenar(P, x, y) { for (const [dx, dy] of [[0, 0], [10, 4], [21, 2], [32, 6]]) { P.ellips(x + dx, y + dy, 4, 2, S[2]); P.ellips(x + dx - 1, y + dy - 1, 2, 1, S[1]); P.px(x + dx - 2, y + dy - 1, S[0]); } },
-  bat(P, x, y) {
-    for (let j = 0; j < 6; j++) P.rect(x - 7 + (j >> 1), y - 14 + j, 14 - (j >> 1) * 2, 1, j < 2 ? T[1] : T[2]);
-    P.ellips(x, y - 4, 6, 11, T[2]); P.ellips(x, y - 4, 4, 9, T[3]); P.rect(x - 4, y - 6, 9, 2, T[1]);
-    P.linje(x + 5, y - 13, x + 14, y - 22, T[3]);
-  },
-  bro(P, x, y) {
-    for (let i = -14; i <= 14; i++) { const h = Math.round(Math.cos(i / 14 * 1.3) * 5); P.rect(x + i, y - h, 1, 5, (i & 3) ? T[1] : T[2]); P.px(x + i, y - h - 4, T[3]); }
-    P.rect(x - 14, y - 9, 1, 9, T[3]); P.rect(x + 14, y - 9, 1, 9, T[3]); P.rect(x - 1, y - 13, 2, 5, T[3]);
-  },
-  batus(P, x, y) {
-    P.rect(x - 16, y - 8, 32, 16, T[2]); for (let i = 0; i < 32; i += 4) P.rect(x - 16 + i, y - 8, 1, 16, T[3]); P.rect(x - 16, y - 8, 2, 16, T[1]);
-    for (let j = 0; j < 12; j++) P.linje(x - 19 + j, y - 8 - j, x + 18 - j, y - 8 - j, PAL.skiffer[j < 3 ? 3 : j < 7 ? 2 : 1]);
-    P.rect(x - 8, y - 2, 16, 10, V[4]); P.rect(x - 8, y - 2, 16, 1, T[4]); P.rect(x + 9, y - 6, 4, 3, PAL.gul[0]); P.rect(x + 10, y - 6, 1, 3, T[3]);
-  },
-  fagel(P, x, y) {
-    P.linje(x - 7, y + 6, x - 3, y - 18, T[3]); P.linje(x + 7, y + 6, x + 3, y - 18, T[3]); P.linje(x - 5, y - 4, x + 5, y - 4, T[2]);
-    P.rect(x - 7, y - 26, 14, 9, T[1]); P.rect(x - 7, y - 26, 14, 1, T[0]); P.rect(x - 4, y - 23, 8, 3, J[4]);
-    for (let j = 0; j < 5; j++) P.linje(x - 9 + j, y - 27 - j, x + 8 - j, y - 27 - j, PAL.tak[j < 2 ? 2 : 1]);
-  },
-};
-const SKUGGA = { brygga: 0, nackros: 0, vass: 0, ankhus: [0, 10, 12, 2], blommor: [0, 6, 18, 3], bank: [0, 7, 12, 2], lykta: [0, 5, 5, 2], stenar: 0, bat: 0, bro: 0, batus: [0, 9, 18, 3], fagel: [0, 7, 9, 2] };
+const SKUGGA = { brygga: 0, nackros: 0, vass: 0, ankhus: 0, blommor: [0, 7, 19, 2], bank: [0, 7, 14, 2], lykta: [0, 5, 6, 2], stenar: 0, bat: 0, bro: 0, batus: [0, 8, 20, 3], fagel: [0, 7, 10, 2] };
 // Bryggan, roddbåten, ankhuset, lyktan och vassen står i eller vid vattnet: en ankunge som simmar bakom dem (högre upp i
 // bilden än sakens fot) ritas före saken, som sedan läggs ovanpå, så att den simmar under bryggan och bakom båten (a13).
 const I_VATTNET = ['brygga', 'bat', 'ankhus', 'lykta', 'vass'];
-for (const it of ITEMS) Object.assign(it, { rita: RITA[it.id], skugga: SKUGGA[it.id], vatten: I_VATTNET.includes(it.id) });
+for (const it of ITEMS) Object.assign(it, { rita: VASS[it.id], skugga: SKUGGA[it.id], vatten: I_VATTNET.includes(it.id) });
 
 // ---------- stränderna (s5) ----------
 // Vassviken är strand 0; de andra följer vikarna. Priserna stiger jämnt från 30 till ungefär 90 fjädrar i köpordning
 // (Isviken först): med provspelarens drag ger en bana i snitt ~22 fjädrar (dagens bonus inräknad), så Vassviken är
 // byggd vid ungefär bana 70 och de 48 nya byggena (~2 800 fjädrar) räcker till ungefär bana 200.
-export const STRANDER = [{ vik: 0, mark, items: ITEMS }, ...STRANDER_NYA];
+export const STRANDER = [{ vik: 0, typ: 'gras', mark: (P) => damm(P, 'gras'), items: ITEMS }, ...STRANDER_NYA];
 STRANDER_NYA.flatMap((s) => s.items).forEach((it, k) => { it.kost = Math.round((28 + k * 1.3) / 5) * 5; });
 STRANDER.forEach((st, s) => st.items.forEach((it) => { it.s = s; it.vatten ??= false; }));
 SNOGUBBE.s = 0; SNOGUBBE.extra = true;
@@ -151,6 +65,8 @@ export const builtAll = () => !nextItem();
 // skärmens färg runt dammen (marken på stranden som visas, snö på vintern)
 const BAKGRUND = [PAL.gras[1], PAL.vitt[0], PAL.sand[1], PAL.gras[1], PAL.gras[3]];
 export const dammFarg = (s = vy()) => (vinterNu() ? PAL.vitt[0] : BAKGRUND[s]);
+// hela skärmen runt dammen (w×h, dammen i ox, oy): samma mark, skogsbryn överst och en häck nertill
+export const dammBakgrund = (w, h, ox, oy, s = vy()) => bakgrund(STRANDER[s].typ, vinterNu(), w, h, ox, oy);
 // rubriken på rutan Dammen: strandens namn när flera stränder är öppna
 export const dammTitel = () => (oppnaStrander().length > 1 ? strandNamn() : 'Dammen');
 // banan där nästa strand öppnas (0 = alla är öppna)
@@ -163,15 +79,6 @@ export function build(id) {
 
 // ---------- vintern (s8) ----------
 const W = PAL.vitt;
-// snö på marken (lite gräs och sten sticker upp) och is i strandkanten
-function snoa(P) {
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-    const i = y * PW + x;
-    if (inWater(x, y)) { if (djup(x, y) > 0.86) P.d[i] = hash(x >> 1, y, 62) < 0.55 ? W[0] : V[0]; continue; }
-    if (hash(x >> 1, y >> 1, 63) < 0.04) continue;
-    const h = hash(x >> 2, y >> 2, 61); P.d[i] = h < 0.2 ? W[1] : hash(x, y, 64) < 0.03 ? W[2] : W[0];
-  }
-}
 // snö ovanpå allt som står upp (översta bildpunkten i varje kolumn av saken)
 function snotak(L) {
   const src = L.d.slice();
@@ -183,7 +90,7 @@ export function pondImage(built = save.built, guldbat = owns('guldbat'), s = vy(
   const st = STRANDER[s], vinter = vinterNu(), saker = st.items.filter((it) => built.includes(it.id));
   if (s === 0 && built.includes('snogubbe')) saker.push(SNOGUBBE);
   return bild(`damm:${s}:${vinter ? 'v' : ''}:` + saker.map((it) => it.id).join(',') + (guldbat ? ':g' : ''), PW, PH, (P) => {
-    st.mark(P); if (vinter && s !== 1) snoa(P);
+    if (vinter) damm(P, 'is'); else st.mark(P);
     for (const it of saker) {
       const L = Pix(PW, PH);
       const sk = it.skugga; if (sk) P.skugga(it.x + sk[0], it.y + sk[1], sk[2], sk[3]);

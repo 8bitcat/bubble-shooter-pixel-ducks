@@ -1,7 +1,7 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit, reddot } from './ui.js';
-import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammFarg, vy, strandItems } from './pond.js';
+import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammBakgrund, vy, strandItems } from './pond.js';
 import { inWater } from './strand.js';
 import { vinterOppen } from './vinter.js';
 import { dammVal } from './dammval.js';
@@ -145,7 +145,7 @@ export function makeHome(G) {
   return {
     draw(ctx, dt) {
       const L = lay();
-      ctx.fillStyle = css(dammFarg()); ctx.fillRect(0, 0, V.W, V.H);
+      ctx.drawImage(dammBakgrund(V.W, V.H, L.px, L.py), 0, 0);
       // dammen; ett nytt bygge växer upp ur marken på 0,3 s (från 0,15 s, när dammolnet tätnat) med en liten studs (a6)
       const vaxer = anim && anim.t < 0.6;
       ctx.drawImage(pondImage(vaxer ? save.built.filter((b) => b !== anim.it.id) : save.built), L.px, L.py);
