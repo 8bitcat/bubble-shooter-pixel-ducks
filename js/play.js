@@ -190,7 +190,7 @@ export function makePlay(G, n) {
     hits.add(nx - 13, ny0 - 13, 26, 34, swap, { sound: false });
     G.targets.byt = [nx - 13, ny0 - 13, 26, 34];
     // hjälpmedlen nertill
-    const by = ly.sy + 22, bxs = [V.W / 2 - 54, V.W / 2 - 12, V.W / 2 + 30];
+    const by = ly.sy + 22, bxs = [V.W / 2 - 64, V.W / 2 - 12, V.W / 2 + 40];   // luft mellan orden (Farbjoker, Tähtäin)
     [['bomb', t('Bomb')], ['regn', t('Regnbåge')], ['sikte', t('Sikte')]].forEach(([k, lab], i) => {
       const on = (k === 'sikte' && sikte > 0) || special === k;
       iconButton(ctx, bxs[i], by, k === 'regn' ? 'regn' : k === 'bomb' ? 'bomb' : 'aim', on && k === 'sikte' ? t('{0} kvar', sikte) : lab, () => boost(k), { badge: save.boost[k] || '+', stil: on ? 'gul' : 'papper' });

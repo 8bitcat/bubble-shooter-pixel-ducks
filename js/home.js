@@ -1,6 +1,6 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
-import { V, K, hits, button, iconButton, counter, bar, text, panel, plank, fit } from './ui.js';
+import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit } from './ui.js';
 import { pondImage, drawDucks, nextItem, build, itemIcon, ITEMS, PW, PH } from './pond.js';
 import { save, hearts, maxHearts, nextHeartIn } from './save.js';
 import { VIK, vikOf, ANTAL } from './levels.js';
@@ -59,14 +59,15 @@ export function makeHome(G) {
       if (it) {
         ctx.drawImage(itemIcon(it.id), inner.x - 14, inner.y - 13 + 2);
         const tx = inner.x + 38;
-        text(ctx, fit(t('Nästa: {0}', t(it.namn)), cx + cw - 56 - tx, { bold: true }), tx, inner.y - 1, { bold: true, color: K.ink });
+        const bw = Math.max(44, tw(t('Bygg'), { bold: true }) + 12), bx = cx + cw - bw - 8;
+        // bara namnet (bilden och stapeln visar att det är nästa sak), kortat så att knappen får plats
+        text(ctx, fit(t(it.namn), bx - 4 - tx, { bold: true }), tx, inner.y - 1, { bold: true, color: K.ink });
         bar(ctx, tx, inner.y + 11, 62, save.feathers / it.kost, 8, K.gul);
         ctx.drawImage(icon('feather'), tx + 63, inner.y + 9);
         text(ctx, `${Math.min(save.feathers, it.kost)}/${it.kost}`, tx, inner.y + 21, { color: K.brun2 });
         const ok = save.feathers >= it.kost;
-        const bx = cx + cw - 52;
-        button(ctx, bx, inner.y + 1, 44, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
-        G.targets.bygg = [bx, inner.y - 1, 44, 26];
+        button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
+        G.targets.bygg = [bx, inner.y - 1, bw, 26];
       } else text(ctx, t('Dammen är klar! Fler saker kommer snart.'), inner.x + 2, inner.y + 6, { color: K.ink });
       // Spela
       const n = save.lvl, py = cy + 48;

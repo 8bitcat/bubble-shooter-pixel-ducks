@@ -52,7 +52,7 @@ export function makeDialogs(G) {
     if (it) {
       const have = save.feathers - (a.flog ? a.fj - fjS : 0);
       ctx.drawImage(itemIcon(it.id), x + 4, gy - 10);
-      text(ctx, t('Nästa: {0}', t(it.namn)), x + 58, gy, { color: K.ink });
+      text(ctx, fit(t('Nästa: {0}', t(it.namn)), w - 66), x + 58, gy, { color: K.ink });
       bar(ctx, x + 58, gy + 12, w - 72, Math.min(1, have / it.kost), 8, K.gul);
       text(ctx, `${Math.min(have, it.kost)}/${it.kost}`, x + 58, gy + 23, { color: K.brun2 });
       if (have >= it.kost) text(ctx, t('Redo att bygga!'), x + w - 12, gy + 23, { align: 'right', bold: true, color: K.gron2 });
