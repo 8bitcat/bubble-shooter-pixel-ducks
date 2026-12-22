@@ -1,6 +1,6 @@
 // Spelskärmen: bubbeltaket med ankungarna, slungan, sikte med prickad linje (studs mot kanterna), hjälpmedlen och
 // dammremsan nertill dit de räddade ankungarna flaxar. Logiken ligger i grid.js; här är ritning, inmatning och känsla.
-import { V, K, hits, iconButton, text, tw, counter } from './ui.js';
+import { V, K, hits, iconButton, text, tw, counter, plank } from './ui.js';
 import { bubble, duckling, sling, keeper, icon, RAMP, CSS } from './gfx.js';
 import { css, PAL, hash } from './px.js';
 import { trace, resolve, clone, colorsLeft, count, each, cx, cy, BW, D, R, SHOT_GAP, SHOT_Y, lowestRow, get, neighbors } from './grid.js';
@@ -8,7 +8,7 @@ import { level, VIK } from './levels.js';
 import { save, persist } from './save.js';
 import { sfx } from './sfx.js';
 import { fx } from './fx.js';
-import { t } from './i18n.js';
+import { t, tn } from './i18n.js';
 
 const DEG = Math.PI / 180, SPEED = 470;
 export function makePlay(G, n) {
@@ -38,6 +38,11 @@ export function makePlay(G, n) {
   };
   const targetScroll = (ly) => Math.max(0, cy(Math.max(0, lowestRow(g))) + SHOT_GAP - ly.shotY);
   S.scroll = targetScroll(lay());
+  // banans början (a15): kameran glider över taket (0,8 s), ankungarna vinkar och «Rädda N ankungar» syns innan slungan
+  // laddas. Ett tryck hoppar direkt till spel. Bana 1 med guiden får ingen början (guidens första steg ska inte störas).
+  let intro = !save.guide.klar && n === 1 ? null : { t: 0, dur: 1.5, from: S.scroll > 0 ? 0 : null, to: S.scroll };
+  if (intro?.from === 0) S.scroll = 0;
+  function endIntro() { if (!intro) return; intro = null; load = { t: 0, dur: 0.24, fran: 'byt' }; dropT = 0.3; }
   const toScreen = (ly, x, y) => [ly.bx + x, ly.top + y - Math.round(S.scroll)];
   const shooterBoard = (ly) => [BW / 2, ly.shotY + S.scroll];
   const angleTo = (ly, x, y) => { let a = Math.atan2(ly.sy - y, x - ly.sx); a = Math.max(8 * DEG, Math.min(172 * DEG, a < -Math.PI / 2 ? Math.PI : a < 0 ? 0 : a)); return a; };
@@ -153,6 +158,7 @@ export function makePlay(G, n) {
 
   // ---------- hjälpmedlen ----------
   function boost(k) {
+    endIntro();
     if (ball || S.over) return;
     if ((save.boost[k] || 0) <= 0) { G.dlg.show('boost', { k, play: S }); return; }
     if (k === 'sikte') { if (sikte > 0) return; save.boost.sikte--; sikte = 5; S.used.sikte++; sfx('stjarna', 1); persist(); return; }
@@ -160,7 +166,7 @@ export function makePlay(G, n) {
     special = k; save.boost[k]--; persist(); sfx('klick');
     G.st8?.('hjalpmedel_' + k);
   }
-  function swap() { if (ball || special || load) return; [cur, nxt] = [nxt, cur]; swapT = SWAP; sfx('klick'); G.guide?.event('byt'); }
+  function swap() { if (intro) { endIntro(); load = null; dropT = 0; } if (ball || special || load) return; [cur, nxt] = [nxt, cur]; swapT = SWAP; sfx('klick'); G.guide?.event('byt'); }
 
   // ---------- ritning ----------
   const SKY = css(PAL.vatten[0]), MOLN = '#fff8ec';
@@ -169,7 +175,10 @@ export function makePlay(G, n) {
     for (let i = timers.length - 1; i >= 0; i--) { const tm = timers[i]; tm.t -= dt; if (tm.t <= 0) { timers.splice(i, 1); tm.f(); } }
     if (settle > 0) { settle -= dt; if (settle <= 0) { if (glass.length || flyers.length) settle = 0.05; else check(); } }
     // kameran följer den lägsta raden
-    const ts = targetScroll(ly); S.scroll += (ts - S.scroll) * Math.min(1, dt * 6);
+    const ts = targetScroll(ly);
+    if (intro && !G.dlg.open) { intro.t += dt; if (intro.t >= intro.dur) endIntro(); }
+    if (intro && intro.from != null) { const k = Math.max(0, Math.min(1, (intro.t - 0.1) / 0.8)); S.scroll = intro.from + (ts - intro.from) * ease(k); }
+    else S.scroll += (ts - S.scroll) * Math.min(1, dt * 6);
     let sh = 0; if (shake > 0) { shake -= dt; sh = Math.round(Math.sin(V.t * 70) * 3); }
     ctx.save(); ctx.translate(sh, 0);
     // himlen, molnen och trädraden längst bak
@@ -198,7 +207,12 @@ export function makePlay(G, n) {
       if (nd?.glide) { const k = Math.max(0, nd.t / nd.dur); x += nd.ox * (1 - k); y += nd.oy * (1 - k); }
       else if (nd && nd.t > 0) { const a = Math.sin((nd.t / nd.dur) * Math.PI); x += Math.round(nd.dx * a); y += Math.round(nd.dy * a); }
       const im = v.k === 'b' ? bubble('b', v.c, v.is) : bubble(v.k, 0, 0);
-      ctx.drawImage(im, Math.round(x - 8), Math.round(y - 8 + (v.k === 'duck' ? wob(r, c) : 0)));
+      const wave = intro && v.k === 'duck' && Math.floor(intro.t * 6 + c) % 2, X = Math.round(x - 8), Y = Math.round(y - 8 + (v.k === 'duck' ? wob(r, c) : 0));
+      ctx.drawImage(im, X, Y);
+      if (wave) {   // vingen uppe: tre bildpunkter som vinkar ovanför ryggen
+        ctx.fillStyle = css(PAL.gul[0]); ctx.fillRect(X + 4, Y + 6, 1, 1); ctx.fillRect(X + 5, Y + 7, 2, 1);
+        ctx.fillStyle = css(PAL.gul[1]); ctx.fillRect(X + 6, Y + 8, 1, 1); ctx.fillStyle = css(0xb8862c); ctx.fillRect(X + 3, Y + 5, 1, 1);
+      }
     });
     // ankungar i glas som väntar på att grannen ska spricka
     for (let i = glass.length - 1; i >= 0; i--) {
@@ -300,8 +314,11 @@ export function makePlay(G, n) {
     }
     if (dropT > 0) { dropT -= dt; if (dropT > 0.15) visN = false; else np = [P1[0], P1[1] - 10 * Math.max(0, dropT) / 0.15]; }   // ny bubbla faller ner vid Byt
     ctx.fillStyle = 'rgba(42,28,30,0.35)'; ctx.fillRect(nx - 9, ny0 + 7, 18, 3);
-    if (visN) ctx.drawImage(bubble('b', nxt), Math.round(np[0] - 8), Math.round(np[1] - 8));
-    ctx.drawImage(bubble(special || 'b', cur), Math.round(cp[0] - 8), Math.round(cp[1] - 8));
+    if (intro) ctx.drawImage(bubble('b', cur), P1[0] - 8, P1[1] - 8);   // slungan laddas när början är klar
+    else {
+      if (visN) ctx.drawImage(bubble('b', nxt), Math.round(np[0] - 8), Math.round(np[1] - 8));
+      ctx.drawImage(bubble(special || 'b', cur), Math.round(cp[0] - 8), Math.round(cp[1] - 8));
+    }
     if (special) { const a = 0.35 + 0.35 * Math.sin(V.t * 8); ctx.globalAlpha = a; ctx.drawImage(icon(special === 'bomb' ? 'bomb' : 'regn'), ly.sx - 6, ly.sy - 22); ctx.globalAlpha = 1; }
     text(ctx, t('Byt'), nx, ny0 + 12, { align: 'center', color: K.cream, outline: K.ink });
     hits.add(nx - 13, ny0 - 13, 26, 34, swap, { sound: false });
@@ -335,6 +352,14 @@ export function makePlay(G, n) {
     ctx.restore();
     // HUD: paus, banan, ankorna kvar och dragen
     hud(ctx, ly, dt);
+    if (intro && intro.t > 0.1) {
+      const s0 = tn(S.total, 'Rädda {0} ankunge', 'Rädda {0} ankungar', S.total), w = Math.min(V.W - 12, tw(s0, { bold: true }) + 34), x = Math.round((V.W - w) / 2);
+      const low = ly.top + cy(Math.max(0, lowestRow(g))) - Math.round(S.scroll) + 18, y = Math.round(Math.max(ly.top + 30, Math.min(ly.sy - 70, low)));
+      const k = Math.min(1, (intro.t - 0.1) / 0.15), out = Math.max(0, (intro.t - (intro.dur - 0.2)) / 0.2);
+      ctx.globalAlpha = Math.min(k, 1 - out); plank(ctx, x, y + Math.round((1 - k) * 6), w, 20);
+      ctx.drawImage(icon('duck'), x + 7, y + 4 + Math.round((1 - k) * 6));
+      text(ctx, s0, x + 23, y + 7 + Math.round((1 - k) * 6), { bold: true, color: K.cream, shadow: K.ink }); ctx.globalAlpha = 1;
+    }
     if (flashT > 0) { ctx.fillStyle = 'rgba(255,248,236,0.85)'; ctx.fillRect(0, 0, V.W, V.H); flashT -= dt; }
     // tips om spelaren står still länge (K14: dolda gester)
     idleT += dt;
@@ -362,11 +387,11 @@ export function makePlay(G, n) {
   // ---------- inmatning ----------
   return {
     S, draw,
-    down(x, y) { const ly = lay(); if (ball || S.over || S.left <= 0 || S.freed >= S.total || y > ly.sy - 4) return; aim = { a: angleTo(ly, x, y) }; },
+    down(x, y) { if (intro) { endIntro(); return; } const ly = lay(); if (ball || S.over || S.left <= 0 || S.freed >= S.total || y > ly.sy - 4) return; aim = { a: angleTo(ly, x, y) }; },
     move(x, y) { if (!aim) return; const ly = lay(); aim.a = angleTo(ly, x, y); G.guide?.event('sikta'); },
     up(x, y) { if (!aim) return; const ly = lay(); if (y == null || y > ly.sy - 4) { aim = null; return; } aim.a = angleTo(ly, x, y); const a = aim.a; aim = null; fire(a); },
     cancel() { aim = null; },
-    info: () => ({ left: S.left, freed: S.freed, total: S.total, cur, nxt, special, sikte, ball: !!ball, shooter: (() => { const ly = lay(); return [ly.sx, ly.sy]; })() }),
+    info: () => ({ intro: !!intro, left: S.left, freed: S.freed, total: S.total, cur, nxt, special, sikte, ball: !!ball, shooter: (() => { const ly = lay(); return [ly.sx, ly.sy]; })() }),
     // proven: skjut i en vinkel (grader)
     testShoot(deg) { if (!ball && !S.over) fire(deg * DEG); },
     ducksLeft: () => count(g, (v) => v.k === 'duck'),

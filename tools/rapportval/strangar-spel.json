@@ -1,0 +1,20 @@
+{
+  "Rädda {0} ankungar": {
+    "_plural_sv": { "one": "Rädda {0} ankunge", "other": "Rädda {0} ankungar" },
+    "_anvands": "tn(S.total, 'Rädda {0} ankunge', 'Rädda {0} ankungar', S.total) i js/play.js (a15, skylten i banans början). Pluralpost som '{0} ankungar kvar' i sprak-nycklar.json.",
+    "en": { "one": "Save {0} duckling", "other": "Save {0} ducklings" },
+    "de": { "one": "Rette {0} Entlein", "other": "Rette {0} Entlein" },
+    "fr": { "one": "Sauve {0} caneton", "other": "Sauve {0} canetons" },
+    "es": { "one": "Salva {0} patito", "other": "Salva {0} patitos" },
+    "it": { "one": "Salva {0} anatroccolo", "other": "Salva {0} anatroccoli" },
+    "pt": { "one": "Salve {0} patinho", "other": "Salve {0} patinhos" },
+    "nl": { "one": "Red {0} eendje", "other": "Red {0} eendjes" },
+    "da": { "one": "Red {0} ælling", "other": "Red {0} ællinger" },
+    "nb": { "one": "Redd {0} andunge", "other": "Redd {0} andunger" },
+    "fi": { "one": "Pelasta {0} ankanpoikanen", "other": "Pelasta {0} ankanpoikasta" },
+    "pl": { "one": "Uratuj {0} kaczuszkę", "few": "Uratuj {0} kaczuszki", "many": "Uratuj {0} kaczuszek", "other": "Uratuj {0} kaczuszki" },
+    "cs": { "one": "Zachraň {0} kachňátko", "few": "Zachraň {0} kachňátka", "many": "Zachraň {0} kachňátka", "other": "Zachraň {0} kachňátek" },
+    "tr": { "one": "{0} ördek yavrusunu kurtar", "other": "{0} ördek yavrusunu kurtar" },
+    "id": { "other": "Selamatkan {0} anak bebek" }
+  }
+}
