@@ -107,7 +107,7 @@ export function makeGuide(G) {
           const [mx, my, mw, mh] = m;
           // tona ner allt utom målet, och spärra tryck utanför (ett fel tryck syns, m4)
           ctx.fillStyle = 'rgba(42,28,30,0.55)';
-          ctx.fillRect(0, -50, V.W, my + 50); ctx.fillRect(0, my + mh, V.W, V.H - my - mh + 60); ctx.fillRect(0, my, mx, mh); ctx.fillRect(mx + mw, my, V.W - mx - mw, mh);
+          ctx.fillRect(-V.M, -50, V.W + 2 * V.M, my + 50); ctx.fillRect(-V.M, my + mh, V.W + 2 * V.M, V.H - my - mh + 60); ctx.fillRect(-V.M, my, mx + V.M, mh); ctx.fillRect(mx + mw, my, V.W + V.M - mx - mw, mh);
           hits.add(0, -50, V.W, my + 50, fel, { sound: 'fel' }); hits.add(0, my + mh, V.W, 2000, fel, { sound: 'fel' }); hits.add(0, my, mx, mh, fel, { sound: 'fel' }); hits.add(mx + mw, my, 999, mh, fel, { sound: 'fel' });
           const blink = missT > 0 && Math.floor((FEL - missT) * 10) % 2 === 0, a = blink ? 1 : 0.5 + 0.5 * Math.sin(V.t * 7);
           if (blink) { ctx.fillStyle = 'rgba(255,240,160,0.5)'; ctx.fillRect(mx + sx, my, mw, mh); ctx.fillStyle = K.gul; ctx.fillRect(mx - 4 + sx, my - 4, mw + 8, 2); ctx.fillRect(mx - 4 + sx, my + mh + 2, mw + 8, 2); ctx.fillRect(mx - 4 + sx, my - 2, 2, mh + 4); ctx.fillRect(mx + mw + 2 + sx, my - 2, 2, mh + 4); }

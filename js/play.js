@@ -281,7 +281,7 @@ export function makePlay(G, n) {
     ctx.save(); ctx.translate(sh, 0);
     // vikens landskap (rita.js): himlen, bergen eller kullarna, sjön, skogen, hitre stranden och dammremsan; molnen driver
     const wy = V.H - Math.max(8, V.safeB), mark = ly.sy + 14, vinter = vinterNu(), vik = L.vik | 0;
-    ctx.drawImage(banScen(vik, vinter, V.W, V.H, mark, wy), 0, 0);
+    ctx.drawImage(banScen(vik, vinter, V.W + 2 * V.M, V.H, mark, wy), -V.M, 0);
     for (let i = 0; i < 4; i++) ctx.drawImage(molnBild(vinter ? 1 : vik, i), Math.round(((V.t * (2 + i * 0.7) + i * 71 + 20) % (V.W + 90)) - 45), Math.round(ly.top - 26 + i * (mark - ly.top) * 0.19));
     // vintern och Isviken: glesa snöflingor bakom bubblorna. Åskviken: regn. Maskrosviken: frön som driver
     if (vinter || vik === 1) for (let i = 0; i < 26; i++) { const y = (V.t * (9 + i % 5 * 3) + i * 47) % mark, x = (i * 37 + Math.sin(V.t * 0.8 + i) * 5 + V.W) % V.W; ctx.fillStyle = i % 3 ? '#fff8ec' : '#dceef4'; ctx.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
@@ -399,7 +399,7 @@ export function makePlay(G, n) {
     }
     // marken, slungan, dammvaktaren och nästa bubbla
     // allt som faller stannar bakom markens kant: rita om marken från landskapet ovanpå
-    ctx.drawImage(banScen(vik, vinter, V.W, V.H, mark, wy), bw + 1, mark + 1, V.W - 2 * bw - 2, V.H - mark - 1, bw + 1, mark + 1, V.W - 2 * bw - 2, V.H - mark - 1);
+    ctx.drawImage(banScen(vik, vinter, V.W + 2 * V.M, V.H, mark, wy), V.M + bw + 1, mark + 1, V.W - 2 * bw - 2, V.H - mark - 1, bw + 1, mark + 1, V.W - 2 * bw - 2, V.H - mark - 1);
     ctx.fillStyle = 'rgba(30,26,20,0.26)'; for (const [x, w] of [[ly.sx - 46, 18], [ly.sx - 8, 16]]) { ctx.fillRect(x, mark, w, 3); ctx.fillRect(x + 2, mark - 1, w - 4, 5); }
     const sl = sling(); ctx.drawImage(sl, ly.sx - 12, ly.sy - 8);
     // gummibandet och bubblan i slungan
@@ -465,7 +465,7 @@ export function makePlay(G, n) {
       ctx.drawImage(L.mal === 'tak' ? takIkon() : icon(L.mal === 'fjader' ? 'feather' : 'duck'), x + 7, y + 4 + Math.round((1 - k) * 6));
       text(ctx, s0, x + 23, y + 7 + Math.round((1 - k) * 6), { bold, color: K.cream, shadow: K.ink }); ctx.globalAlpha = 1;
     }
-    if (flashT > 0) { ctx.fillStyle = 'rgba(255,248,236,0.85)'; ctx.fillRect(0, 0, V.W, V.H); flashT -= dt; }
+    if (flashT > 0) { ctx.fillStyle = 'rgba(255,248,236,0.85)'; ctx.fillRect(-V.M, 0, V.W + 2 * V.M, V.H); flashT -= dt; }
     // tips om spelaren står still länge (K14: dolda gester)
     idleT += dt;
   }

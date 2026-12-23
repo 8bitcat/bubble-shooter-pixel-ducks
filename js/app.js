@@ -43,12 +43,14 @@ function resize() {
   canvas.width = cw; canvas.height = ch; canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
   // telefoner: 1 bildpunkt = 2 pt på alla (375–440 pt ger 187–220 bildpunkter i bredd). Förut gav 430 och 440 pt skala 7
   // och bara 184–188 bildpunkter, så dammen (200) klipptes. Annars (iPad, dator, liggande): största skalan som ger
-  // minst 195 i bredd och 330 i höjd.
+  // minst 195 i bredd och 390 i höjd (344 på iPad 13 lade bänken och bron bakom räknarna).
   const p2 = Math.max(1, Math.round(2 * dpr));
   if (window.innerWidth <= 440 && cw / p2 >= 180 && ch / p2 >= 330) V.S = p2;
-  else V.S = Math.max(1, Math.floor(Math.min(cw / 195, ch / 330)));
+  else V.S = Math.max(1, Math.floor(Math.min(cw / 195, ch / 390)));
   V.W = Math.min(Math.floor(cw / V.S), 220); V.H = Math.ceil(ch / V.S);
   OX = Math.floor((cw - V.W * V.S) / 2);
+  // iPad och dator: V.M bildpunkter på var sida om spelytan. Bakgrunden, nedtoningen och himlen ritas även där.
+  V.M = OX > 0 ? Math.ceil((cw - V.W * V.S - OX) / V.S) : 0;
   const [a, b] = safe(); lastSafe = a + '/' + b;
   V.safeT = Math.ceil(a * dpr / V.S); V.safeB = Math.ceil(b * dpr / V.S);
 }
@@ -146,7 +148,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; V.t += dt;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#2a1c1e'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(V.S, 0, 0, V.S, OX, 0); ctx.imageSmoothingEnabled = false;
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, V.W, V.H); ctx.clip();
+  ctx.save(); ctx.beginPath(); ctx.rect(-V.M, 0, V.W + 2 * V.M, V.H); ctx.clip();
   hits.begin();
   G.scene?.draw(ctx, dt);
   armera(G);   // s3/s7: hjälpmedel som ska ligga i slungan när banan börjar
@@ -155,10 +157,8 @@ function frame(now) {
   G.guide.draw(ctx, dt);
   fx.draw(ctx, dt);
   if (G.flash) { G.flash.life -= dt; if (G.flash.life <= 0) G.flash = null; else { const w0 = tw(G.flash.s) + 14; ctx.fillStyle = K.ink; ctx.fillRect((V.W - w0) >> 1, V.H - V.safeB - 60, w0, 16); text(ctx, G.flash.s, V.W >> 1, V.H - V.safeB - 55, { align: 'center', color: K.cream }); } }
-  if (G.fade > 0) { G.fade -= dt; ctx.fillStyle = `rgba(42,28,30,${Math.max(0, G.fade / 0.22)})`; ctx.fillRect(0, 0, V.W, V.H); }
+  if (G.fade > 0) { G.fade -= dt; ctx.fillStyle = `rgba(42,28,30,${Math.max(0, G.fade / 0.22)})`; ctx.fillRect(-V.M, 0, V.W + 2 * V.M, V.H); }
   ctx.restore();
-  // iPad och dator: kanterna sträcks ut från mittkolumnen
-  if (OX > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); const Rr = OX + V.W * V.S; ctx.drawImage(canvas, OX, 0, 1, canvas.height, 0, 0, OX, canvas.height); if (Rr < canvas.width) ctx.drawImage(canvas, Rr - 1, 0, 1, canvas.height, Rr, 0, canvas.width - Rr, canvas.height); }
   requestAnimationFrame(frame);
 }
 // ---------- inmatning ----------

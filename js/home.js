@@ -146,7 +146,7 @@ export function makeHome(G) {
   return {
     draw(ctx, dt) {
       const L = lay();
-      ctx.drawImage(dammBakgrund(V.W, V.H, L.px, L.py), 0, 0);
+      ctx.drawImage(dammBakgrund(V.W + 2 * V.M, V.H, L.px + V.M, L.py), -V.M, 0);
       // dammen; ett nytt bygge växer upp ur marken på 0,3 s (från 0,15 s, när dammolnet tätnat) med en liten studs (a6)
       const vaxer = anim && anim.t < 0.6;
       ctx.drawImage(pondImage(vaxer ? save.built.filter((b) => b !== anim.it.id) : save.built), L.px, L.py);

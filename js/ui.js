@@ -6,7 +6,7 @@ import { icon } from './gfx.js';
 import { css, PAL, mix } from './px.js';
 import { sfx } from './sfx.js';
 
-export const V = { W: 195, H: 422, S: 6, safeT: 0, safeB: 0, t: 0 };
+export const V = { W: 195, H: 422, S: 6, safeT: 0, safeB: 0, t: 0, M: 0 };
 const c = (n) => css(n);
 export const K = {
   ink: '#2a1c1e', brun: '#5a3a26', brun2: '#7c4a2a', cream: '#fff8ec', papper: c(PAL.papper[1]), papper0: c(PAL.papper[0]), papper2: c(PAL.papper[2]), papper3: c(PAL.papper[3]), papper4: c(PAL.papper[4]),
@@ -31,7 +31,7 @@ export const hits = {
 };
 
 // ---------- rutor ----------
-export function dim(ctx, a = 0.55) { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(-10, -60, V.W + 20, V.H + 120); }
+export function dim(ctx, a = 0.55) { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(-10 - V.M, -60, V.W + 20 + 2 * V.M, V.H + 120); }
 // pergamentruta med hörnprydnader; titel på en träskylt överst. Ger den inre ytan.
 export function panel(ctx, x, y, w, h, title, onClose) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
