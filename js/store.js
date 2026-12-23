@@ -69,7 +69,7 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const np = NP(); if (!np) return;
   try { np.addListener?.('transactionUpdated', (tx) => { const k = boka(tx); if (k && !pagar) onBought?.(k); }); } catch { /* ok */ }
-  np.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' }).then((r) => {
+  np.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp', vantaTills: true }).then((r) => {
     for (const pr of r?.products || []) {
       const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (!PRODUCTS[k]) continue;
       if (pr.priceString) pris[k] = pr.priceString; const n = Number(pr.price); if (Number.isFinite(n) && n > 0) belopp[k] = n; if (pr.currencyCode) valuta[k] = String(pr.currencyCode);
