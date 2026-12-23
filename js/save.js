@@ -11,8 +11,10 @@ const ny = () => ({
   // metaspelet (meta.js): Stjärnkistan (s1), Dagens bana (s2), Vinstserien (s3), Ankboken (s4), Veckans ankjakt (s6),
   // rutan före banan (s7) och Ankbanken (p9)
   kista: 0, kistor: 0, dag: null, serie: 0, bok: {}, bokSett: {}, jakt: null, foreAv: false, bank: 0, bankSist: 0, jaktSett: 0, strand: 0, strandSett: 0,
+  // byggena i steg (pond.js): betalda fjädrar per påbörjat bygge, och hur många stränder som har kvar priserna från 1.1.0
+  bygg: {}, prisFast: 0,
 });
-function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...ny(), ...s, boost: { ...ny().boost, ...(s.boost || {}) } } : ny(); } catch { return ny(); } }
+function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...ny(), prisFast: s.wins > 0 ? Math.min(5, Math.floor(((s.lvl || 1) - 1) / 40) + 1) : 0, ...s, boost: { ...ny().boost, ...(s.boost || {}) } } : ny(); } catch { return ny(); } }
 export const save = read();
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full */ } }
 export function resetSave() { const keep = { sent: save.sent, offers: save.offers, sessions: save.sessions, lang: save.lang }; for (const k of Object.keys(save)) delete save[k]; Object.assign(save, ny(), keep); persist(); }

@@ -240,9 +240,6 @@
   "k": "Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut."
  },
  {
-  "k": "Du har {0} mynt"
- },
- {
   "k": "Du klarade alla tio vinterbanor. Snögubben står nu i dammen."
  },
  {
@@ -259,9 +256,6 @@
  },
  {
   "k": "Fjädrarna bygger dammen. Tryck på Bygg för att lägga ut bryggan."
- },
- {
-  "k": "Fjädrarna räcker till {0}. Tryck på Bygg vid dammen."
  },
  {
   "k": "Fler ankungar sitter fast. Tryck på Spela!"
@@ -486,9 +480,6 @@
   "k": "Plums!"
  },
  {
-  "k": "Populärast"
- },
- {
   "k": "På"
  },
  {
@@ -529,7 +520,7 @@
   "other": "Saknas {0} fjädrar – spela en bana"
  },
  {
-  "k": "Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar."
+  "k": "Saknas {0} fjädrar till nästa steg: {1}."
  },
  {
   "k": "Sidan är full – belöningen är hämtad."

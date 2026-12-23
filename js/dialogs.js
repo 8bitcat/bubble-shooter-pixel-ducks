@@ -4,8 +4,10 @@ import { V, K, hits, panel, button, iconButton, bar, dim, text, tw, para, paraH,
 import { icon, bigStar, duckling, bubble } from './gfx.js';
 import { save, persist, hearts, maxHearts, nextHeartIn, fullHeartsAt, refillHearts, totStars, resetSave, dayNo } from './save.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
-import { buy, restore, priceText, canBuy, offerLeft } from './store.js';
-import { nextItem, itemIcon, strandItems, dammTitel } from './pond.js';
+import { buy, restore, priceText, canBuy, offerLeft, pengar } from './store.js';
+import { erbjud } from './erbjud.js';
+import { stegBar } from './stegbar.js';
+import { nextItem, stegKost, betalt, itemIcon, strandItems, dammTitel } from './pond.js';
 import { vinstTitel, vinterRuta, nastaVinterbana } from './vinter.js';
 import { VIK, PER_VIK, VIKAR, ANTAL } from './levels.js';
 import { GAVOR, giftReady, claimGift, streakNext } from './gift.js';
@@ -20,6 +22,8 @@ import { metaRutor } from './metarutor.js';
 import { KISTA_MAL, kistaVisat, kistaFull, kistaIkon, dagensOppen, BOOST_MYNT } from './meta.js';
 
 const EXTRA_DRAG_MYNT = 900, HJARTAN_MYNT = 600;
+// en lång text kortas före priset, så att priset alltid syns helt
+const prisText = (s, pr, w) => (tw(s, { bold: true }) <= w || !s.endsWith(pr) ? fit(s, w, { bold: true }) : fit(s.slice(0, -pr.length).replace(/[\s·]+$/, ''), w - tw(' · ' + pr, { bold: true }), { bold: true }) + ' · ' + pr);
 const ease = (k) => 1 - (1 - k) * (1 - k);
 // ett namn på högst två rader: delas vid mellanslag, bindestreck eller mellan stavelser (konsonant före vokal,
 // med bindestreck), så jämnt som möjligt. Får inget ställe plats kortas raderna med … (u9)
@@ -70,6 +74,9 @@ export function makeDialogs(G) {
   let moreList = null, moreImgs = {};
 
   const R = {};
+  // vinstens fjädrar och mynt ges en gång: när de flyger i rutan, eller när rutan stängs innan dess (ett snabbt tryck på
+  // «Nästa bana» gav förut ingenting)
+  const vinstGe = (a) => { if (a.given) return; a.given = 1; save.feathers += a.fj; save.coins += a.mynt; persist(); };
   // ---------- vinst ----------
   R.win = (ctx, a) => {
     const w = Math.min(176, V.W - 16), h = 214, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2 - 10);
@@ -87,7 +94,7 @@ export function makeDialogs(G) {
       a.flog = 1; a.fjShown = 0; a.myntShown = 0;
       for (let i = 0; i < 6; i++) fx.fly({ ikon: 'feather', from: [x + w / 2, p.y + 10], to: [x + 26, ry + 6], dur: 0.6, delay: i * 0.07, onArrive: () => { a.fjShown = Math.min(a.fj, a.fjShown + Math.ceil(a.fj / 6)); a.bumpF = 0.15; sfx('fjader'); } });
       for (let i = 0; i < 4; i++) fx.fly({ ikon: 'coin', from: [x + w / 2, p.y + 10], to: [x + w - 52, ry + 6], dur: 0.6, delay: 0.3 + i * 0.07, onArrive: () => { a.myntShown = Math.min(a.mynt, a.myntShown + Math.ceil(a.mynt / 4)); sfx('mynt'); } });
-      save.feathers += a.fj; save.coins += a.mynt; persist();
+      vinstGe(a);
     }
     const fjS = a.flog ? a.fjShown : 0, myS = a.flog ? a.myntShown : 0;
     ctx.drawImage(icon('feather'), x + 20, ry); text(ctx, `+${fjS}`, x + 34, ry + 3, { bold: true, color: K.ink });
@@ -102,9 +109,9 @@ export function makeDialogs(G) {
       ctx.drawImage(itemIcon(it.id), x + 4, gy - 2);
       ctx.restore();
       text(ctx, fit(t('Nästa: {0}', t(it.namn)), w - 66), x + 58, gy, { color: K.ink });
-      bar(ctx, x + 58, gy + 12, w - 72, Math.min(1, have / it.kost), 8, K.gul);
-      text(ctx, `${Math.min(have, it.kost)}/${it.kost}`, x + 58, gy + 23, { color: K.brun2 });
-      if (have >= it.kost) text(ctx, fit(t('Redo att bygga!'), w - 66, { bold: true }), x + 58, gy + 35, { bold: true, color: K.gron2 });
+      stegBar(ctx, x + 58, gy + 12, w - 72, it, have);
+      text(ctx, `${Math.min(have, stegKost(it))}/${stegKost(it)}`, x + 58, gy + 23, { color: K.brun2 });
+      if (have >= stegKost(it)) text(ctx, fit(t('Redo att bygga!'), w - 66, { bold: true }), x + 58, gy + 35, { bold: true, color: K.gron2 });
     }
     const nv = nastaVinterbana(a.n);   // s8: efter en vinterbana kommer nästa vinterbana
     // rutorna efter rundan (kistan, ny anka …) först, sedan nästa bana (rutan före banan köas efter dem)
@@ -119,7 +126,7 @@ export function makeDialogs(G) {
   R.lose = (ctx, S) => {
     const w = Math.min(176, V.W - 16), idag = dayNo(), ok = save.coins >= EXTRA_DRAG_MYNT, bw = w - 24;
     const forst = !save.gratisForst && S.n >= 3 && S.n <= 7, dagens = !forst && save.gratisDag !== idag;
-    const visKop = !forst && canBuy() && save.sessions >= 2 && S.n >= 8, raddaForst = visKop && !ok;
+    const visKop = !forst && canBuy() && save.sessions >= 2 && S.n >= 8 && erbjud('raddning', D.t0), raddaForst = visKop && !ok;
     const tips = forst ? t('Den här gången bjuder dammvaktaren på 5 drag.') : t('Tips: skjut mot kanten så studsar bubblan bakom de andra.'), tipsH = paraH(tips, w - 16);
     const gratis = (n) => () => { save.gratisDag = idag; if (n === 5) save.gratisForst = 1; persist(); sfx('stjarna', 1); G.st8('gratis_drag', { plats: n === 5 ? 'forsta' : 'dag' }); close(() => S.more(n)); };
     // utan mynt: butiken, och sedan tillbaka till «Slut på drag!» (p1: förut stod banan still med 0 drag efter köpet)
@@ -130,10 +137,10 @@ export function makeDialogs(G) {
     if (forst) K2.push([30, (by) => button(ctx, x + 12, by, bw, 30, t('+5 drag · gratis'), gratis(5), { stil: 'gron', pulse: true })]);
     else {
       if (dagens) K2.push([30, (by) => button(ctx, x + 12, by, bw, 30, t('+3 drag · gratis'), gratis(3), { stil: 'gron', sub: t('en gång per dag') })]);
-      const myntKnapp = (by, liten) => button(ctx, x + 12, by, bw, liten ? 20 : ok ? 24 : 30, t('+5 drag · {0}', EXTRA_DRAG_MYNT), mynt, { stil: liten ? 'papper' : 'gul', ikon: 'coin', sub: liten || ok ? null : t('Du har {0} mynt', save.coins) });
-      const raddaKnapp = (by, stor) => button(ctx, x + 12, by, bw, stor ? 30 : 24, fit(t('Rädda banan · {0}', pr || '…'), bw - 20, { bold: true }), radda, { stil: stor ? 'gul' : 'bla', ikon: 'regn', disabled: !pr, sub: stor ? fit(t('+5 drag och en regnbåge'), bw - 6) : null });
-      if (raddaForst) { K2.push([30, (by) => raddaKnapp(by, true)]); K2.push([20, (by) => myntKnapp(by, true)]); }
-      else { K2.push([ok ? 24 : 30, (by) => myntKnapp(by, false)]); if (visKop) K2.push([24, (by) => raddaKnapp(by, false)]); }
+      const myntKnapp = (by, liten) => button(ctx, x + 12, by, bw, 30, t('+5 drag · {0}', EXTRA_DRAG_MYNT), mynt, { stil: liten ? 'papper' : 'gul', ikon: 'coin', sub: ok ? pengar(EXTRA_DRAG_MYNT) : `${save.coins}/${EXTRA_DRAG_MYNT}  ${pengar(EXTRA_DRAG_MYNT)}`.trim() });
+      const raddaKnapp = (by, stor) => button(ctx, x + 12, by, bw, stor ? 30 : 24, prisText(t('Rädda banan · {0}', pr || '…'), pr || '…', bw - 20), radda, { stil: stor ? 'gul' : 'bla', ikon: 'regn', disabled: !pr, sub: stor ? fit(t('+5 drag och en regnbåge'), bw - 6) : null });
+      if (raddaForst) { K2.push([30, (by) => raddaKnapp(by, true)]); K2.push([30, (by) => myntKnapp(by, true)]); }
+      else { K2.push([30, (by) => myntKnapp(by, false)]); if (visKop) K2.push([24, (by) => raddaKnapp(by, false)]); }
     }
     K2.push([22, (by) => button(ctx, x + 12, by, bw, 22, t('Ge upp (−1 hjärta)'), () => close(() => { G.st8('gav_upp', { plats: 'bana' + S.n }); const fore = hearts(); G.loseHeart(); G.dlg.show('lost', { n: S.n, fore }); }), { stil: 'tra' })]);
     const h = 53 + tipsH + K2.reduce((s, [kh]) => s + kh + 6, 0) + 4, x = (V.W - w) / 2, y = Math.max(V.safeT + 30, (V.H - h) / 2);
@@ -150,7 +157,7 @@ export function makeDialogs(G) {
   // Hjärtverkstaden visas när förlusten känns: högst ett hjärta kvar, minst 3 förluster och inte köpt (p7).
   // Efter köpet kommer tackrutan och sedan «Banan förlorad» igen, så banan aldrig står still utan ruta.
   R.lost = (ctx, a) => {
-    const n = a.n, hn = hearts(), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3 && hn <= 1;
+    const n = a.n, hn = hearts(), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3 && hn <= 1 && erbjud('hjartverk', D.t0);
     const w = Math.min(176, V.W - 16), h = 146 + (visKop ? VERK_H - 18 : 0), x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const p = panel(ctx, x, y, w, h, t('Banan förlorad'));
     // hjärtat brister (a14): hjärtana som en räknare; det förlorade lyfter ur raden till mitten, skakar, spricker i
@@ -199,9 +206,9 @@ export function makeDialogs(G) {
   R.hearts = (ctx) => {
     // utan hjärtan (m2): rubriken säger det, tiden tills alla är fulla och vägen via dagens gåva när den väntar
     const hn = hearts(), mx = maxHearts(), tom = hn <= 0, gava = tom && giftReady();
-    const w = Math.min(176, V.W - 16), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3, x = (V.W - w) / 2;
+    const w = Math.min(176, V.W - 16), visKop = canBuy() && !owns('hjartverk') && save.losses >= 3 && erbjud('hjartverk', D.t0), x = (V.W - w) / 2;
     const info = t('Du förlorar ett hjärta när en bana går förlorad. Ett nytt kommer var {0}:e minut.', owns('hjartverk') ? 10 : 20), infoH = paraH(info, w - 16), iy = tom ? 46 : 34;
-    const h = 15 + iy + infoH + 6 + (gava ? 30 : 0) + 30 + (visKop ? VERK_H + 2 : 0) + 20 + 8, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const h = 15 + iy + infoH + 6 + (gava ? 30 : 0) + 36 + (visKop ? VERK_H + 2 : 0) + 20 + 8, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     if (visKop && D.hvRuta !== D.t0) { D.hvRuta = D.t0; G.st8('erbjudande_visat', { plats: 'hjartan_hjartverk' }); }   // p3
     const p = panel(ctx, x, y, w, h, tom ? t('Inga hjärtan kvar') : t('Hjärtan'), () => close());
     for (let i = 0; i < mx; i++) { ctx.globalAlpha = i < hn ? 1 : 0.3; ctx.drawImage(icon('heart'), Math.round(x + w / 2 - mx * 7 + i * 14), p.y + 2); }
@@ -212,8 +219,8 @@ export function makeDialogs(G) {
     let by = p.y + iy + 6 + infoH;
     if (gava) { button(ctx, x + 12, by, w - 24, 24, t('Hämta dagens gåva'), () => close(() => G.dlg.show('gift')), { stil: 'gron', ikon: 'gift', pulse: true }); by += 30; }
     const ok = save.coins >= HJARTAN_MYNT;
-    button(ctx, x + 12, by, w - 24, 24, t('Fyll på · {0}', HJARTAN_MYNT), () => { if (hn >= mx) return; if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjartan' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= HJARTAN_MYNT; G.st8('mynt_hjartan'); refillHearts(); sfx('stjarna', 2); close(); }, { stil: 'gul', ikon: 'coin', disabled: hn >= mx });
-    by += 30;
+    button(ctx, x + 12, by, w - 24, 30, t('Fyll på · {0}', HJARTAN_MYNT), () => { if (hn >= mx) return; if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjartan' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= HJARTAN_MYNT; G.st8('mynt_hjartan'); refillHearts(); sfx('stjarna', 2); close(); }, { stil: 'gul', ikon: 'coin', disabled: hn >= mx, sub: pengar(HJARTAN_MYNT) });
+    by += 36;
     if (visKop) { verk(ctx, p.x, by, p.w, 'hjartan', () => D.bought('hjartverk')); by += VERK_H + 2; }
     button(ctx, x + 12, by, w - 24, 20, t('Vänta'), () => close(), { stil: 'tra' });
   };
@@ -225,9 +232,9 @@ export function makeDialogs(G) {
     const p = panel(ctx, x, y, w, h, t(BOOSTNAMN[k]), () => close());
     ctx.drawImage(icon(k === 'sikte' ? 'aim' : k), x + w / 2 - 6, p.y);
     para(ctx, t(BOOSTTEXT[k]), p.x, p.y + 16, p.w, { align: 'center', color: K.ink });
-    text(ctx, t('Gratis: i dagens gåva vid dammen.'), x + w / 2, p.y + 46, { align: 'center', color: K.brun2 });
+    para(ctx, t('Gratis: i dagens gåva vid dammen.'), p.x, p.y + 18 + paraH(t(BOOSTTEXT[k]), p.w), p.w, { align: 'center', color: K.brun2 });
     const pris = BOOST_MYNT[k], ok = save.coins >= pris;
-    button(ctx, x + 12, y + h - (ok ? 60 : 66), w - 24, ok ? 24 : 30, t('Köp 1 · {0}', pris), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjalpmedel' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= pris; G.st8('mynt_hjalpmedel', { plats: k }); save.boost[k] = (save.boost[k] || 0) + 1; persist(); sfx('mynt'); close(); }, { stil: 'gul', ikon: 'coin', sub: ok ? null : t('Köp mynt') });
+    button(ctx, x + 12, y + h - 66, w - 24, 30, t('Köp 1 · {0}', pris), () => { if (!ok) { G.st8('pengar_racker_inte', { plats: 'hjalpmedel' }); close(() => G.dlg.show('shop', 'mynt')); return; } save.coins -= pris; G.st8('mynt_hjalpmedel', { plats: k }); save.boost[k] = (save.boost[k] || 0) + 1; persist(); sfx('mynt'); close(); }, { stil: 'gul', ikon: 'coin', sub: ok ? pengar(pris) : `${t('Köp mynt')}  ${pengar(pris)}`.trim() });
     button(ctx, x + 12, y + h - 30, w - 24, 20, t('Stäng'), () => close(), { stil: 'tra' });
   };
   // ---------- butiken (K24): erbjudandet, det bästa köpet, paketen, mynten; allt syns utan rullning ----------
@@ -235,6 +242,7 @@ export function makeDialogs(G) {
   // kort = utan ordet «hjärtan» när raden inte räcker
   const innehall = (P, kort) => {
     const g = [];
+    if (P.drag) return [{ ik: ['regn'], s: t('+5 drag och en regnbåge') }];
     if (P.hjartan) g.push({ ik: ['heart'], s: kort ? String(P.hjartan) : P === PRODUCTS.hjartverk ? t('8 hjärtan, dubbelt så snabbt') : tn(P.hjartan, '{0} hjärta', '{0} hjärtan') });
     if (P.coins) g.push({ ik: ['coin'], s: t('{0}', P.coins) });
     const bo = ['bomb', 'regn', 'sikte'].filter((b) => P[b]);
@@ -251,7 +259,9 @@ export function makeDialogs(G) {
     }
   }
   R.shop = (ctx) => {
-    const off = offerLeft(), rows = (off ? ['ankpaket'] : []).concat(ORDER.filter((k) => !(PRODUCTS[k].once && owns(k))));
+    // kommer spelaren hit från «Slut på drag» finns Rädda banan överst, även när erbjudandet redan har visats i passet
+    const lose = D.queue.find((q) => q[0] === 'lose'), radd = lose && save.sessions >= 2 && lose[1].n >= 8;
+    const off = offerLeft(), rows = (radd ? ['raddning'] : []).concat(off ? ['ankpaket'] : []).concat(ORDER.filter((k) => !(PRODUCTS[k].once && owns(k))));
     // 42 px per rad: namn och pris, etiketten, innehållet. Räcker inte skärmen (iPhone SE) blir raderna 30 px och
     // etiketten och innehållet delar rad två. Allt syns utan rullning (K24).
     const fri = V.H - V.safeT - V.safeB - 24, hel = 74 + rows.length * 42 <= fri, rh = hel ? 42 : 30;
@@ -281,7 +291,7 @@ export function makeDialogs(G) {
         if (gw > rest) { g = innehall(P, true); gw = innehallW(g); }
         if (gw <= rest) ritaInnehall(ctx, g, lx, ry + 12, rest); else if (rest > 24) text(ctx, fit(t(P.text), rest), lx, ry + 14, { color: K.brun2 });
       }
-      button(ctx, p.x + p.w - bw, ry + (hel ? 3 : 0), bw, 24, lab, async () => { const r = await buy(k, D.arg || 'butik'); if (r === 'ok') close(() => D.bought(k)); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
+      button(ctx, p.x + p.w - bw, ry + (hel ? 3 : 0), bw, 24, lab, async () => { const r = await buy(k, D.arg || 'butik'); if (r === 'ok' && k === 'raddning') { D.queue.splice(D.queue.indexOf(lose), 1); close(() => lose[1].more(5)); } else if (r === 'ok') close(() => D.bought(k)); else if (r === 'web') G.flash = { s: t('Köp finns i appen'), life: 2 }; }, { stil: 'gul', disabled: canBuy() && !pr });
     });
     button(ctx, x + 12, y + h - 30, w - 24, 20, t('Återställ köp'), async () => { const n = await restore(); G.flash = { s: typeof n === 'number' ? t('Köpen är återställda') : t('Köp finns i appen'), life: 2 }; }, { stil: 'tra' });
   };
@@ -344,7 +354,7 @@ export function makeDialogs(G) {
     // tre kolumner × fyra rader: bilden, namnet under och priset (eller bocken) under namnet
     const nx = nextItem(), w = Math.min(204, V.W - 6), x = (V.W - w) / 2;
     // räcker fjädrarna står det att nästa sak kan byggas (förut stod det «Saknas 0 fjädrar till …»)
-    const foot = !nx ? t('Hela dammen är byggd!') : save.feathers >= nx.kost ? t('Fjädrarna räcker till {0}. Tryck på Bygg vid dammen.', t(nx.namn)) : t('Saknas {0} fjädrar till {1}. Varje klarad bana ger fjädrar.', nx.kost - save.feathers, t(nx.namn));
+    const foot = !nx ? t('Hela dammen är byggd!') : save.feathers >= stegKost(nx) ? `${t(nx.namn)}: ${t('Redo att bygga!')}` : t('Saknas {0} fjädrar till nästa steg: {1}.', stegKost(nx) - save.feathers, t(nx.namn));
     // långa namn på två rader (u9) när skärmen räcker till; på låga skärmar (iPhone SE) tas namnen bort och bara bild + pris visas
     const cw = Math.floor((w - 16) / 3), rader = strandItems().map((it) => tvaRader(t(it.namn), cw - 2)), tva = rader.some((r) => r.length > 1);
     const footH = paraH(foot, w - 16), rum = V.H - V.safeT - V.safeB - 50 - footH, compact = rum < 4 * 66, hog = tva && rum >= 4 * 75;
@@ -363,7 +373,7 @@ export function makeDialogs(G) {
       else if (!compact) text(ctx, fit(t(it.namn), cw - 2), mx, cy0 + 44, { align: 'center', color: K.ink });
       const ky = cy0 + (compact ? 43 : hog ? 62 : 52);
       if (built) ctx.drawImage(icon('check'), Math.round(mx - 6), ky);
-      else { const s = String(it.kost), ww = 14 + tw(s); ctx.drawImage(icon('feather'), Math.round(mx - ww / 2), ky); text(ctx, s, Math.round(mx - ww / 2) + 14, ky + 3, { color: cur ? K.ink : K.gra }); }
+      else { const s = betalt(it) ? `${betalt(it)}/${it.kost}` : String(it.kost), ww = 14 + tw(s); ctx.drawImage(icon('feather'), Math.round(mx - ww / 2), ky); text(ctx, s, Math.round(mx - ww / 2) + 14, ky + 3, { color: cur ? K.ink : K.gra }); }
     });
     para(ctx, foot, p.x, p.y + 16 + 4 * ch, p.w, { color: K.brun2 });
   };
@@ -499,7 +509,7 @@ export function makeDialogs(G) {
       }
       D.t += dt;
       let a = Math.min(1, D.t / 0.2);
-      if (D.closing) { D.closing -= dt; a = Math.max(0, D.closing / 0.15); if (D.closing <= 0) { const f = D.after; D.open = null; D.after = null; D.closing = 0; f?.(); if (!D.open && D.queue.length) { const [n, ar] = D.queue.shift(); D.show(n, ar); } D.draw(ctx, 0); return; } }
+      if (D.closing) { D.closing -= dt; a = Math.max(0, D.closing / 0.15); if (D.closing <= 0) { if (D.open === 'win') vinstGe(D.arg); const f = D.after; D.open = null; D.after = null; D.closing = 0; f?.(); if (!D.open && D.queue.length) { const [n, ar] = D.queue.shift(); D.show(n, ar); } D.draw(ctx, 0); return; } }
       D.dimA = Math.max(D.dimA, Math.min(1, D.t / 0.2));
       ctx.globalAlpha = D.dimA; dim(ctx, 0.55); hits.block(); ctx.globalAlpha = a;
       ctx.save(); ctx.translate(0, Math.round((1 - ease(Math.min(1, D.t / 0.2))) * 16) * (D.closing ? 0 : 1));

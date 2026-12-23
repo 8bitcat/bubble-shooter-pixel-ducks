@@ -35,11 +35,14 @@ const I_VATTNET = ['brygga', 'bat', 'ankhus', 'lykta', 'vass'];
 for (const it of ITEMS) Object.assign(it, { rita: VASS[it.id], skugga: SKUGGA[it.id], vatten: I_VATTNET.includes(it.id) });
 
 // ---------- stränderna (s5) ----------
-// Vassviken är strand 0; de andra följer vikarna. Priserna stiger jämnt från 30 till ungefär 90 fjädrar i köpordning
-// (Isviken först): med provspelarens drag ger en bana i snitt ~22 fjädrar (dagens bonus inräknad), så Vassviken är
-// byggd vid ungefär bana 70 och de 48 nya byggena (~2 800 fjädrar) räcker till ungefär bana 200.
+// Vassviken är strand 0; de andra följer vikarna.
 export const STRANDER = [{ vik: 0, typ: 'gras', mark: (P) => damm(P, 'gras'), items: ITEMS }, ...STRANDER_NYA];
-STRANDER_NYA.flatMap((s) => s.items).forEach((it, k) => { it.kost = Math.round((28 + k * 1.3) / 5) * 5; });
+// Varje strands priser går jämnt från det första till det sista talet, så att fjädrarna från vikens banor räcker precis:
+// då finns det alltid något kvar att bygga, och Åskvikens strand (den sista) blir klar kring bana 230.
+const PRISER = [null, [30, 60], [55, 85], [70, 105], [120, 200]];
+STRANDER.forEach((st, s) => { if (s) st.items.forEach((it, k) => { const [a, b] = PRISER[s]; it.kost = Math.round((a + (b - a) * k / 11) / 5) * 5; }); });
+// Den som redan har öppnat en strand behåller priserna som gällde då (save.prisFast = antal stränder med de gamla priserna)
+STRANDER_NYA.flatMap((s) => s.items).forEach((it, k) => { const ny = it.kost, gammal = Math.min(ny, Math.round((28 + k * 1.3) / 5) * 5); Object.defineProperty(it, 'kost', { get: () => (it.s < (save.prisFast | 0) ? gammal : ny) }); });
 STRANDER.forEach((st, s) => st.items.forEach((it) => { it.s = s; it.vatten ??= false; }));
 SNOGUBBE.s = 0; SNOGUBBE.extra = true;
 export const SNOGUBBE_ID = SNOGUBBE.id;
@@ -69,10 +72,23 @@ export const dammBakgrund = (w, h, ox, oy, s = vy()) => bakgrund(STRANDER[s].typ
 export const dammTitel = () => (oppnaStrander().length > 1 ? strandNamn() : 'Dammen');
 // banan där nästa strand öppnas (0 = alla är öppna)
 export function nastaStrandBana() { if (!NYTT) return 0; for (let s = 1; s < STRANDER.length; s++) if (!strandOppen(s)) return STRANDER[s].vik * PER_VIK + 1; return 0; }
-// bygget byter till sin strand, så att animationen syns där
+// ---------- byggena läggs i steg ----------
+// Priset betalas i lika stora steg om ungefär 25 fjädrar (en vinst), så att varje vinst räcker till något. save.bygg
+// {id: betalda fjädrar} minns det påbörjade. Bryggan (guiden) byggs i ett enda steg.
+export const STEG_FJADRAR = 25, STEG_MAX = 8;
+export const stegAntal = (it) => (it.id === 'brygga' ? 1 : Math.max(2, Math.min(STEG_MAX, Math.round(it.kost / STEG_FJADRAR))));
+export const betalt = (it) => Math.min(it.kost, save.bygg?.[it.id] || 0);
+export const byggKvar = (it) => it.kost - betalt(it);
+// hur många steg som är lagda, och vad nästa steg kostar (det sista tar resten)
+export const stegKlara = (it) => Math.min(stegAntal(it) - 1, Math.floor(betalt(it) / Math.ceil(it.kost / stegAntal(it)) + 1e-6));
+export const stegKost = (it) => Math.min(byggKvar(it), Math.ceil(it.kost / stegAntal(it)));
+// lägger ett steg → 'steg', 'klar' (bygget står färdigt) eller false. Bygget byter till sin strand, så att animationen syns där
 export function build(id) {
-  const it = ALLA.get(id); if (!it || it.extra || !strandOppen(it.s) || save.built.includes(id) || save.feathers < it.kost) return false;
-  save.feathers -= it.kost; save.built.push(id); if (it.s !== vy()) setVy(it.s); persist(); return true;
+  const it = ALLA.get(id); if (!it || it.extra || !strandOppen(it.s) || save.built.includes(id)) return false;
+  const k = stegKost(it); if (save.feathers < k) return false;
+  save.feathers -= k; const klar = byggKvar(it) <= k;
+  if (klar) { save.built.push(id); if (save.bygg) delete save.bygg[id]; } else save.bygg = { ...save.bygg, [id]: betalt(it) + k };
+  if (it.s !== vy()) setVy(it.s); persist(); return klar ? 'klar' : 'steg';
 }
 
 // ---------- vintern (s8) ----------

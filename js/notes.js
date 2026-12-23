@@ -22,7 +22,7 @@ export function plan(now = Date.now()) {
   if (save.hearts < maxHearts()) out.push({ id: IDS.hjartan, prio: 0, t: fullHeartsAt(), body: t('Hjärtana är fulla – ankungarna väntar i {0}', vik) });
   // dagens bana (meta.js, s2) finns när guiden är klar och spelaren nått bana 3
   if (save.guide.klar && save.lvl >= 3) out.push({ id: IDS.bonus, prio: 1, t: at(1, vanlig()), body: t('Dagens bana ger dubbla fjädrar i dag') });
-  if (save.streak >= 2 && !giftReady() && new Date(now).getHours() < 19) out.push({ id: IDS.serie, prio: 0, t: at(1, 19, 30), body: t('Din serie på {0} dagar går ut i kväll. Hämta dagens gåva vid dammen!', save.streak + 1) });
+  if (save.streak >= 2 && !giftReady() && new Date(now).getHours() < 19) out.push({ id: IDS.serie, prio: 0, t: at(2, 19, 30), body: t('Din serie på {0} dagar går ut i kväll. Hämta dagens gåva vid dammen!', save.streak) });
   out.push({ id: IDS.d3, prio: 2, t: at(3, 17), body: t('Ankungarna saknar dig. En gåva väntar vid dammen.') });
   out.push({ id: IDS.d7, prio: 3, t: at(7, 17, 30), body: t('Nya ankungar sitter fast i bubblorna. Kan du rädda dem?') });
   const perDag = new Map(), keep = [];

@@ -6,7 +6,8 @@
 - **Självuppdatering 1.0.2 är ute** till 1.0-appen: omritningen, knappfelet och iPad-rättningen, utan nytt innehåll.
 - **TestFlight:** bygge 6 är IN_BETA_TESTING och INSTALLED.
 - Butiksbilderna (15 språk, bytta 23 dec) och texterna hör till 1.1 och syns först när den är godkänd.
-- **Balansen** är mätt och inte i balans (BESLUT.md 23 dec). «balans fixaren» äger ekonomin. Mät igen:
+- **Balansen** är rättad i 1.1.1 på grenen `balans` och släpps när 1.1 är godkänd (BESLUT.md 23 dec kväll). Prov: `node tools/balansprov.mjs`.
+  «balans fixaren» äger ekonomin. Mät igen:
   `cd ../balansagenten && node agent.mjs bubbleducks --fron 3 --samtidigt 2`, sedan `node krav.mjs bubbleducks`.
 - GitHub `8bitcat/bubble-shooter-pixel-ducks`, pusha som 8bitcat (`gh auth token --user 8bitcat` som http-extraheader).
 
@@ -32,7 +33,7 @@
 - `node tools/omrit.mjs fore|efter [filter] [--w --h --lang --ut]`: 38 scener på ~20 s. `python tools/omrit-sida.py` gör tornsidan.
 - `node tools/shot.mjs <mapp> --scen start|rutor [--w 430 --h 932] [--lang de]`: skärmbilder och konsolfel. Startscenen
   vinner bana 1 med ett skott och missar ibland på 430, och då skrivs «saknar mål». Det är bara provet, inte spelet.
-- `node tools/sprak.mjs [--koll]` kollar språknycklarna (218 nycklar, alla 15 språk kompletta).
+- `node tools/sprak.mjs [--koll]` kollar språknycklarna (215 nycklar, alla 15 språk kompletta).
   `node tools/rapportval/las-in.mjs` läser in `strangar-*.json` i js/lang.
 - `node tools/banor.mjs` räknar banorna och dragen (`js/drag.js`). Utan `--alla` räknas bara banor som saknar drag.
 - `node tools/storebilder.mjs`, `tools/iapbild.mjs`, `tools/ikon.mjs` gör butiksbilder, köpbild och ikon.

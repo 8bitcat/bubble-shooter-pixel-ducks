@@ -2,7 +2,8 @@
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
 import { NYTT } from './conf.js';
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit, reddot } from './ui.js';
-import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammBakgrund, vy, strandItems } from './pond.js';
+import { stegBar } from './stegbar.js';
+import { pondImage, drawDucks, duckList, duckPos, nextItem, build, stegKost, stegAntal, stegKlara, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammBakgrund, vy, strandItems } from './pond.js';
 import { inWater } from './strand.js';
 import { vinterOppen } from './vinter.js';
 import { dammVal } from './dammval.js';
@@ -86,11 +87,18 @@ export function makeHome(G) {
     return { px, py, cardY: py + PH + (kort ? -14 : 4) };
   };
   function doBuild(it) {
-    if (!build(it.id)) return;
-    anim = { it, t: 0, done: false }; sfx('bygg');
+    const n = stegAntal(it), fore = stegKlara(it), r = build(it.id); if (!r) return;
+    anim = { it, t: 0, done: false, n, fran: fore / n, till: r === 'klar' ? 1 : (fore + 1) / n, steg: fore + 1, klar: r === 'klar' }; sfx('bygg');
+    if (r === 'steg') { G.st8('bygge_steg', { plats: it.id }); G.guide.event('bygg'); return; }
     G.st8('bygge', { plats: it.id }); if (save.built.length === 1) G.st8Once('forsta_bygge');
     if (!nextItem()) G.st8Once('dammen_klar_' + (save.strand | 0));   // p3: en strand helt byggd
     G.guide.event('bygg');
+  }
+  // ett bygge i steg: det som är lagt syns nerifrån och upp till andelen k, resten som en svag skugga av det färdiga bygget
+  function halvt(ctx, L, id, k) {
+    const lg = itemLayer(id), y = Math.max(lg.y0, Math.min(lg.y1 + 1, Math.round(lg.y1 + 1 - k * (lg.y1 - lg.y0 + 1))));
+    ctx.save(); ctx.globalAlpha *= 0.3; ctx.drawImage(lg.img, L.px, L.py); ctx.restore();
+    if (y <= lg.y1) ctx.drawImage(lg.img, 0, y, PW, PH - y, L.px, L.py + y, PW, PH - y);
   }
   // en sak på stranden: bilden (18×16) på dammens plats (sx, sy), en rad text under och en tryckyta på 26×30
   function sak(ctx, L, sx, sy, im, s, f, o = {}) {
@@ -150,7 +158,10 @@ export function makeHome(G) {
       // dammen; ett nytt bygge växer upp ur marken på 0,3 s (från 0,15 s, när dammolnet tätnat) med en liten studs (a6)
       const vaxer = anim && anim.t < 0.6;
       ctx.drawImage(pondImage(vaxer ? save.built.filter((b) => b !== anim.it.id) : save.built), L.px, L.py);
-      if (vaxer && anim.t >= 0.15) {
+      // påbörjade byggen på stranden; steget som just lades växer upp på 0,4 s
+      for (const it of strandItems()) if (save.bygg?.[it.id] && it !== anim?.it) halvt(ctx, L, it.id, stegKlara(it) / stegAntal(it));
+      if (anim && anim.n > 1 && (vaxer || !anim.klar)) halvt(ctx, L, anim.it.id, anim.fran + (anim.till - anim.fran) * Math.max(0, Math.min(1, (anim.t - 0.15) / 0.4)));
+      else if (vaxer && anim.t >= 0.15) {
         const lg = itemLayer(anim.it.id), bh = lg.y1 - lg.y0 + 1, k = Math.min(1, (anim.t - 0.15) / 0.3);
         const c1 = 2.2, e = 1 + (c1 + 1) * (k - 1) ** 3 + c1 * (k - 1) ** 2;   // easeOutBack: lite över, sedan på plats
         ctx.drawImage(vaxBild(lg, Math.round((1 - e) * Math.min(bh, 28))), L.px + lg.x0, L.py + lg.y0 - 3);
@@ -181,7 +192,7 @@ export function makeHome(G) {
         if (anim.t >= 0.45 && !anim.done) {
           anim.done = true; fx.glitter(x, y - 6, 8); sfx('stjarna', 2);
           // texten flyttas in så att den alltid syns hela (förut skars «Vassen är byggd!» av vid vänsterkanten)
-          const s = t('{0} – klart!', t(it.namn)), hw = Math.ceil(tw(s, { bold: true }) / 2) + 3;
+          const s = anim.klar ? t('{0} – klart!', t(it.namn)) : `${anim.steg}/${anim.n}`, hw = Math.ceil(tw(s, { bold: true }) / 2) + 3;
           fx.rise(s, Math.max(hw, Math.min(V.W - hw, x)), Math.max(L.py + 4, y - 16), K.gul, 1.4);
         }
         if (anim.t > 1.4) anim = null;
@@ -209,11 +220,11 @@ export function makeHome(G) {
         const bw = Math.max(44, tw(t('Bygg'), { bold: true }) + 12), bx = cx + cw - bw - 8;
         // bara namnet (bilden och stapeln visar att det är nästa sak), kortat så att knappen får plats
         text(ctx, fit(t(it.namn), bx - 4 - tx, { bold: true }), tx, inner.y - 1, { bold: true, color: K.ink });
-        bar(ctx, tx, inner.y + 11, 62, fj / it.kost, 8, K.gul);
+        stegBar(ctx, tx, inner.y + 11, 62, it, fj);
         ctx.drawImage(icon('feather'), tx + 63, inner.y + 9);
-        text(ctx, `${Math.min(fj, it.kost)}/${it.kost}`, tx, inner.y + 21, { color: K.brun2 });
-        const ok = save.feathers >= it.kost;
-        button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(it.kost - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
+        text(ctx, `${Math.min(fj, stegKost(it))}/${stegKost(it)}`, tx, inner.y + 21, { color: K.brun2 });
+        const ok = save.feathers >= stegKost(it);
+        button(ctx, bx, inner.y + 1, bw, 22, t('Bygg'), () => doBuild(it), { stil: ok ? 'gul' : 'gra', pulse: ok, disabled: !ok, onDisabled: () => G.flash = { s: tn(stegKost(it) - save.feathers, 'Saknas {0} fjäder – spela en bana', 'Saknas {0} fjädrar – spela en bana'), life: 2.2 } });
         G.targets.bygg = [bx, inner.y - 1, bw, 26];
       } else text(ctx, fit(nastaStrandBana() ? t('Ny strand vid bana {0}', nastaStrandBana()) : t('Hela dammen är byggd!'), inner.w - 4), inner.x + 2, inner.y + 6, { color: K.ink });
       // Spela. Är nästa bana dagens bana (s2) står det på knappen, med ×2-skylten i hörnet. Är dagens bana en äldre bana

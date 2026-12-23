@@ -3,6 +3,8 @@
 // så att samma köp aldrig ges två gånger. Webben har inga köp. ?testkop=1 låtsas köpa (proven).
 import { kop, persistKop, grantProduct, PRODUCTS } from './kop.js';
 import { save } from './save.js';
+import { LANG } from './i18n.js';
+import { hasGlyph } from './font.js';
 
 const PFX = 'io.eightbitcat.bubbleducks.';
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
@@ -11,6 +13,14 @@ const S8 = (fn, ...a) => { try { window.stats8?.[fn]?.(...a); } catch { /* ingen
 const pris = {}, belopp = {}, valuta = {};
 export const canBuy = () => !!NP() || TEST;
 export const priceText = (k) => pris[k] || (TEST ? PRODUCTS[k]?.usd : '') || '';
+// vad n mynt är värda i riktiga pengar («≈ $2.24»), räknat på Myntpungen i spelarens egen valuta. '' på webben eller innan
+// priset har kommit från App Store
+export function pengar(n) {
+  const v = belopp.mynt1 ?? (TEST ? usd('mynt1') : null), cur = valuta.mynt1 || (TEST ? 'USD' : null); if (!v || !cur) return '';
+  const x = v * n / PRODUCTS.mynt1.coins;
+  try { const s = new Intl.NumberFormat(LANG, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: x < 10 ? 2 : 0, minimumFractionDigits: x < 10 ? 2 : 0 }).format(x).replace(/[\u00a0\u202f\u2009]/g, ' '); if ([...s].every(hasGlyph)) return '≈ ' + s; } catch { /* okänd valuta */ }
+  return `≈ ${x < 10 ? x.toFixed(2) : Math.round(x)} ${cur}`;
+}
 const usd = (k) => Number(String(PRODUCTS[k]?.usd || '').replace(/[^0-9.]/g, '')) || undefined;
 let pagar = false;
 // startpaketet (Ankpaketet) gäller i 72 timmar från att det visades → ms kvar, 0 = inte aktivt

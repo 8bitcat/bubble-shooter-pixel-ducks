@@ -2,6 +2,19 @@
 
 Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning). Nyast överst.
 
+## 2026-12-23 kväll – balansen rättad i 1.1.1 (grenen `balans`, inte släppt)
+- **Stränderna kostar mer** (55–85, 70–105 och 120–200 fjädrar, förut 30–90) så att allt är upplåst dag 21–23 i stället för dag 14.
+  Den som redan öppnat en strand behåller de gamla priserna där (`prisFast` i js/save.js).
+- **Byggena betalas i steg** om ungefär 25 fjädrar, högst 8 steg. Bryggan i guiden är ett steg. Stegen sparas i `save.bygg`.
+- **Högst ett självvisande erbjudande per pass** (js/erbjud.js). «Populärast» är borttaget, och myntpriser visar också pengar.
+- Rättat på vägen: vinstens fjädrar och mynt försvann om man tryckte vidare inom 1,4 s.
+- **krav.mjs 23 dec 20:44 UTC: I BALANS, 19 av 22 mål klaras.** Tre mål är inte aktuella, eftersom inget byggs på tid.
+- **Så ska siffrorna läsas:**
+  - Tiden mellan köpen är 4,7 min när varje steg räknas som ett köp. Räknas bara hela byggen är den 14–17 min.
+  - Gratisandelen mynt är 37 % vid 28 dagar (mål 35–65), men 49 % vid 24 och 29 % vid 32. När allt är upplåst spelar boten om
+    gamla banor för tredje stjärnan, och varje försök räknas som behov. 28 dagar valdes för att alla köpare då får ett betyg.
+- **1.1.1 släpps först när 1.1 (bygge 6) och köpet ankbank är godkända**, eftersom `NYTT` är true.
+
 ## 2026-12-23 eftermiddag – 1.1 inskickad och balansen mätt
 - **1.1 bygge 6 inskickad** till App Review (reviewSubmission `39e67b1f`) med köpet ankbank, AFTER_APPROVAL. Inga priser ändrade, Kina av.
 - **Balansen (krav.mjs, 1.1.0): INTE I BALANS, 15 av 22 mål klaras.** Spelet är släppt, så missarna stoppar inte släppet och ekonomin ändras inte

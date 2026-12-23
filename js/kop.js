@@ -9,7 +9,7 @@ export const PRODUCTS = {
   ankpaket: { usd: '$1.99', regn: 3, bomb: 3, coins: 1000, ras: 'guld', namn: 'Ankpaketet', text: '3 regnbågsbubblor, 3 bomber, 1 000 mynt och en gyllene ankunge' },
   hjartverk: { once: true, usd: '$4.99', hjartan: 8, namn: 'Hjärtverkstaden', text: 'Max 8 hjärtan och dubbelt så snabb påfyllning, för alltid' },
   mynt1: { usd: '$2.99', coins: 1200, namn: 'Myntpung', text: '1 200 mynt' },
-  mynt2: { usd: '$5.99', coins: 3000, bomb: 2, namn: 'Myntkista', text: '3 000 mynt och 2 bomber', tag: 'Populärast' },
+  mynt2: { usd: '$5.99', coins: 3000, bomb: 2, namn: 'Myntkista', text: '3 000 mynt och 2 bomber' },
   mynt3: { usd: '$11.99', coins: 7000, bomb: 5, regn: 5, sikte: 5, namn: 'Myntskatt', text: '7 000 mynt och 5 av varje hjälpmedel', tag: 'Bäst värde' },
   // p9 Ankbanken: ger alla mynt som vinsterna lagt i bössan vid dammen (save.bank) och tömmer den. Står inte i butiken
   // (ORDER) utan säljs från bössan. Produkten måste skapas i App Store Connect (io.eightbitcat.bubbleducks.ankbank).

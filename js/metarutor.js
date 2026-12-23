@@ -9,7 +9,7 @@ import { sfx } from './sfx.js';
 import { fx } from './fx.js';
 import { t } from './i18n.js';
 import { KISTA_MAL, kistaFull, kistaVisat, kistaGava, oppnaKista, kistaBild, SIDOR, bokAntal, bokRedo, bokHamta, bokSett, ankSkugga, jaktOppen, jaktDagar, ritaGuldbubbla, BOOST_MYNT, BANK_MAX, BANK_MIN, BANK_VINST, bankBild } from './meta.js';
-import { buy, priceText, canBuy } from './store.js';
+import { buy, priceText, canBuy, pengar } from './store.js';
 import { tn } from './i18n.js';
 
 // en belöning som ikoner med antal på en rad, centrerad kring mx
@@ -151,7 +151,7 @@ export function metaRutor(G, D, R, close) {
     const gratis = (k) => (a.gratis || []).includes(k), har = (k) => (save.boost[k] || 0) > 0;
     const kostar = (k) => (gratis(k) || har(k) ? 0 : BOOST_MYNT[k]);
     const summa = () => Object.keys(a.val).filter((k) => a.val[k]).reduce((s, k) => s + kostar(k), 0);
-    const w = Math.min(186, V.W - 6), h = 178, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
+    const w = Math.min(186, V.W - 6), h = 188, x = (V.W - w) / 2, y = Math.max(V.safeT + 22, (V.H - h) / 2);
     const tillbaka = () => close(() => { if (G.sceneName === 'play') G.goto('home'); });
     const p = panel(ctx, x, y, w, h, a.jakt ? t('Veckans ankjakt') : banaTitel(a.n), tillbaka);
     G.targets.foreX = [Math.round(x + w) - 22, Math.round(y) - 8, 22, 22];
@@ -163,7 +163,7 @@ export function metaRutor(G, D, R, close) {
     text(ctx, `${t('Drag')}: ${L.drag}`, mx, p.y + 16, { align: 'center', color: K.brun2 });
     text(ctx, t('Börja med:'), mx, p.y + 32, { align: 'center', bold: true, color: K.ink });
     // tre rutor
-    const gap = 3, bw = Math.floor((p.w - 2 * gap) / 3), bh = 44, ty = p.y + 44;
+    const gap = 3, bw = Math.floor((p.w - 2 * gap) / 3), bh = 54, ty = p.y + 44;
     ['bomb', 'regn', 'sikte'].forEach((k, i) => {
       const tx = p.x + i * (bw + gap), on = !!a.val[k], pris = kostar(k);
       button(ctx, tx, ty, bw, bh, '', () => {
@@ -176,7 +176,7 @@ export function metaRutor(G, D, R, close) {
       const nm = tw(t(BNAMN[k]), { bold: true }) <= bw - 4; text(ctx, nm ? t(BNAMN[k]) : fit(t(BNAMN[k]), bw - 2), tx + bw / 2, ty + 20, { align: 'center', bold: nm, color: K.ink });
       if (gratis(k)) text(ctx, t('Gratis'), tx + bw / 2, ty + 31, { align: 'center', bold: true, color: K.gron2 });
       else if (har(k)) text(ctx, '×' + save.boost[k], tx + bw / 2, ty + 31, { align: 'center', bold: true, color: K.brun2 });
-      else { const s = String(pris), sw = tw(s, { bold: true }) + 14, sx = Math.round(tx + (bw - sw) / 2); ctx.drawImage(icon('coin'), sx, ty + 28); text(ctx, s, sx + 14, ty + 31, { bold: true, color: save.coins >= pris ? K.brun2 : K.rod2 }); }
+      else { const s = String(pris), sw = tw(s, { bold: true }) + 14, sx = Math.round(tx + (bw - sw) / 2); ctx.drawImage(icon('coin'), sx, ty + 28); text(ctx, s, sx + 14, ty + 31, { bold: true, color: save.coins >= pris ? K.brun2 : K.rod2 }); text(ctx, fit(pengar(pris), bw - 2), tx + bw / 2, ty + 41, { align: 'center', color: K.brun2 }); }
       if (on) { ctx.fillStyle = K.gron2; ctx.fillRect(tx + bw - 9, ty + 5, 2, 2); ctx.fillRect(tx + bw - 8, ty + 6, 2, 2); ctx.fillRect(tx + bw - 6, ty + 4, 2, 2); ctx.fillRect(tx + bw - 5, ty + 3, 2, 2); ctx.fillRect(tx + bw - 4, ty + 2, 2, 2); }
       G.targets['fore_' + k] = [tx, ty, bw, bh];
     });

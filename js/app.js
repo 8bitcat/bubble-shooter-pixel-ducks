@@ -20,6 +20,7 @@ import { duckling } from './gfx.js';
 import { nextItem } from './pond.js';
 import { kistaStjarnor, kistaFull, dagensVinst, dagensOppen, serieGava, armera, nyRas, ritaJakt, bankVinst } from './meta.js';
 import { arVinter } from './vinter.js';
+import { erbjud } from './erbjud.js';
 
 startUpdate();   // tidigt: självuppdateringen vill ha notifyAppReady inom 15 s
 const canvas = document.getElementById('game');
@@ -114,6 +115,7 @@ const G = {
     // p3: stjärnorna och dragen kvar följer med, och första gången en ny vik nås
     st8('bana_klar', { plats: 'bana' + n, stjarnor: stars, kvar: S.left });
     if (n % PER_VIK === 0 && n < ANTAL) G.st8Once('vik_' + (n / PER_VIK + 1));
+    if (n % 20 === 0 && n <= ANTAL) window.balans8?.niva(n);
     if (n <= 10) G.st8Once('bana_' + n + '_klar');
     G.dlg.show('win', { n, stars, fj, mynt, bonus, forst, left: S.left, jakt });
     G.afterWin = { n, stars };
@@ -130,7 +132,7 @@ const G = {
     if (kistaFull() && save.guide.klar) { G.dlg.show('kista', {}); return; }   // s1: kistan öppnas när den är full
     { const r = nyRas(); if (r) { G.dlg.show('nyras', { ras: r.ras }); return; } }   // s4: en ny ras visas första gången
     if (w.n >= 2 && G.notes.canAsk()) { G.dlg.show('notis'); return; }
-    if (w.stars === 3 && save.sessions >= 3 && !o.ankpaket && save.lvl >= 6) { o.ankpaket = Date.now(); persist(); G.dlg.show('offer'); st8('erbjudande_visat', { plats: 'ankpaket' }); return; }
+    if (w.stars === 3 && save.sessions >= 3 && !o.ankpaket && save.lvl >= 6 && erbjud('ankpaket')) { o.ankpaket = Date.now(); persist(); G.dlg.show('offer'); st8('erbjudande_visat', { plats: 'ankpaket' }); return; }
     if (w.stars === 3 && w.n >= 5) happyMoment('tre_stjarnor', save.days.length);
   },
   flash: null,
@@ -145,7 +147,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 // ---------- rita ----------
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now; V.t += dt;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; V.t += dt; if (!document.hidden) window.balans8?.tick(dt);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#2a1c1e'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(V.S, 0, 0, V.S, OX, 0); ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(-V.M, 0, V.W + 2 * V.M, V.H); ctx.clip();
