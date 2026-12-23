@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "title": "Bygg dammen steg för steg och se varje bygge växa fram",
-  "zip": "app-paket/bubbleducks-1.1.1.zip",
-  "sha256": "ee13fece903ffa7e4ccbe7b4648c8d7e028d055fc83830c855c92d62053cf6ad"
+  "version": "1.1.2",
+  "title": "Safer purchases",
+  "zip": "app-paket/bubbleducks-1.1.2.zip",
+  "sha256": "e8ff426f9131a54cdbb37bbd1c072a4ac1b1db7d7c265cd51d8b78ab22ce9868"
 }
