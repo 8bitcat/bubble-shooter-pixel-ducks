@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "title": "Ny grafik i hela spelet, snyggare på iPad",
-  "zip": "app-paket/bubbleducks-1.0.2.zip",
-  "sha256": "2310ee6376f64387dd13e9306d03839eea7007a8b748740b3df5383834d79b2e"
+  "version": "1.1.1",
+  "title": "Bygg dammen steg för steg och se varje bygge växa fram",
+  "zip": "app-paket/bubbleducks-1.1.1.zip",
+  "sha256": "ee13fece903ffa7e4ccbe7b4648c8d7e028d055fc83830c855c92d62053cf6ad"
 }
