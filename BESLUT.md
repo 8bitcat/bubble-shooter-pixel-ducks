@@ -2,6 +2,14 @@
 
 Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning). Nyast överst.
 
+## 2026-12-23
+
+- **Självuppdatering 1.0.1 och 1.0.2** till 1.0-appen: omritningen, rapportens rättningar och knappfelet. Det nya innehållet är avstängt där
+  (`NYTT` i js/conf.js), eftersom nytt innehåll och köpet Ankbanken ska via App Review. 1.0.2 rättar iPad, där marken blev ränder vid sidorna.
+- **iPad och dator:** skalan ger nu minst 390 bildpunkter i höjd (förut 330), så att bygget inte hamnar bakom räknarna. Landskapet ritas ända ut.
+- **Version 1.1** (inte 1.0.1, eftersom den har nytt innehåll): Virvelviken, fyra stränder, Vinterdammen, Ankboken, Stjärnkistan, ankjakten,
+  dagens bana, nya banmål, Ankbanken, ny appikon, nya butiksbilder och texter på 15 språk. Butiksbild 5 visar Isviken i stället för kartan.
+
 ## 2026-12-22
 
 - **Omritningen (OMRITNING.md, Opus 5.6):** all grafik omritad i Drömgården-stilen: marken, dammen, skogsbrynet, alla 61 byggen,

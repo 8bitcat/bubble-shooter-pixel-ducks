@@ -111,7 +111,8 @@ export function iconButton(ctx, x, y, ikon, label, onTap, o = {}) {
   f(mix(st[1], st[2], 0.45), x + 3, y + 19 + d, 18, 1); f(mix(st[1], st[2], 0.45), x + 21, y + 4 + d, 1, 15);
   for (const [a, b] of [[3, 3], [20, 3], [3, 18], [20, 18]]) f(mix(st[1], st[2], 0.7), x + a, y + b + d, 1, 1);
   ctx.drawImage(icon(ikon), x + 6, y + 5 + d);
-  if (label) text(ctx, label, x + 12, y + 27, { align: 'center', color: o.color || K.cream, outline: o.outline === undefined ? K.ink : o.outline });
+  // ordet hålls innanför skärmens kanter («Duraklat» på turkiska under pausknappen skars av)
+  if (label) text(ctx, label, Math.max(Math.ceil(tw(label) / 2) + 2, Math.min(V.W - Math.ceil(tw(label) / 2) - 2, x + 12)), y + 27, { align: 'center', color: o.color || K.cream, outline: o.outline === undefined ? K.ink : o.outline });
   if (o.dot) reddot(ctx, x + 19, y - 1);
   if (o.badge != null) { const s = String(o.badge), bw = tw(s) + 5; ctx.fillStyle = K.ink; ctx.fillRect(x + 24 - bw + 2, y + 15, bw, 10); ctx.fillStyle = K.rod2; ctx.fillRect(x + 25 - bw + 2, y + 16, bw - 2, 8); text(ctx, s, x + 26 - bw / 2, y + 17, { align: 'center', color: K.cream }); }
   if (onTap) hits.add(x - 4, y - 2, 32, 37, onTap, { sound: o.sound });
