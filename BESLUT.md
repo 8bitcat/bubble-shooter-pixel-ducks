@@ -2,6 +2,18 @@
 
 Rekommenderade val som togs utan att fråga (rules/appstore.md, autonom körning). Nyast överst.
 
+## 2026-12-23 eftermiddag – 1.1 inskickad och balansen mätt
+- **1.1 bygge 6 inskickad** till App Review (reviewSubmission `39e67b1f`) med köpet ankbank, AFTER_APPROVAL. Inga priser ändrade, Kina av.
+- **Balansen (krav.mjs, 1.1.0): INTE I BALANS, 15 av 22 mål klaras.** Spelet är släppt, så missarna stoppar inte släppet och ekonomin ändras inte
+  här (balansagenten/NYTT-SPEL.md steg 6). De är skickade till «balans fixaren»:
+  - nio av tio köp: 12 min efter det förra (mål 1–5 min)
+  - något nytt: 10 av 14 dagar
+  - allt upplåst dag 14 (mål tidigast dag 21)
+  - upp till 6 självvisande erbjudanden per pass i medianen (mål högst 1): «Rädda banan» vid varje förlust, Hjärtverkstaden och Ankpaketet
+  - «Populärast» på Myntkistan utan siffror, och priset i pengar syns inte vid köp för mynt
+- Alla åtta köp är provspelade: köparen kommer fram högst 1,1 gånger fortare.
+- Riktig genomspelning 9 min i 390×844: 3,6 s per skott (mätningen räknar 3,5), inga sidfel.
+
 ## 2026-12-23
 
 - **Självuppdatering 1.0.1 och 1.0.2** till 1.0-appen: omritningen, rapportens rättningar och knappfelet. Det nya innehållet är avstängt där

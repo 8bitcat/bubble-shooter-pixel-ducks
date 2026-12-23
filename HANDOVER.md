@@ -1,38 +1,28 @@
-# HANDOVER – Bubble Shooter Pixel: Ducks (2026-12-22 kväll)
+# HANDOVER – Bubble Shooter Pixel: Ducks (2026-12-23 eftermiddag)
 
 ## Läget nu
-- **App Store:** version 1.0 med **bygge 1** är inskickad till App Review sedan 22 dec (reviewSubmission `343d1731…`) med alla
-  7 köp. Status WAITING_FOR_REVIEW, släpps efter godkännandet (AFTER_APPROVAL). Apple ID 6850623860, bundle `io.eightbitcat.bubbleducks`.
-- **TestFlight:** byggena 1–5 är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. **Bygge 5** (22 dec 18:25, omritningen) är det senaste.
-- **Bygge 1 har ett knappfel som stoppar spelet:** ett fingertryck som varar längre än en bildruta går inte fram. Det är rättat i
-  bygge 2 och senare (dfc5132). Räkna med avslag på bygge 1.
-- **Omritningen är klar** (grenen omritning, mergad till master): all grafik och appikonen. Sidan med före och efter:
-  https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks-omritning/. Den ligger i **bygge 5** (TestFlight), inte i
-  inskicket. Butiksbilderna visar fortfarande den gamla grafiken och ska tas om i 1.0.1.
-- **Apprapporten:** https://kingensdator.taildec823.ts.net/rapport/bubble-shooter-pixel-ducks/. 47 av 49 delar är byggda och ligger i
-  bygge 4. En rad per del står i BESLUT.md och en logg per agent i `tools/rapportval/logg-*.md`.
-- **Nytt köp:** `io.eightbitcat.bubbleducks.ankbank` (Ankbanken, $2.99, förbrukningsköp) står som READY_TO_SUBMIT och skickas med nästa inskick.
-- GitHub `8bitcat/bubble-shooter-pixel-ducks` (master pushad), Pages med privacy.html. Pusha som 8bitcat (`gh auth token --user 8bitcat`
-  som http-extraheader).
+- **App Store:** 1.0 (bygge 1) är ute. **1.1 med bygge 6 är inskickad** 23 dec (reviewSubmission `39e67b1f…`) med köpet ankbank.
+  AFTER_APPROVAL. Apple ID 6850623860, bundle `io.eightbitcat.bubbleducks`.
+- **Självuppdatering 1.0.2 är ute** till 1.0-appen: omritningen, knappfelet och iPad-rättningen, utan nytt innehåll.
+- **TestFlight:** bygge 6 är IN_BETA_TESTING och INSTALLED.
+- Butiksbilderna (15 språk, bytta 23 dec) och texterna hör till 1.1 och syns först när den är godkänd.
+- **Balansen** är mätt och inte i balans (BESLUT.md 23 dec). «balans fixaren» äger ekonomin. Mät igen:
+  `cd ../balansagenten && node agent.mjs bubbleducks --fron 3 --samtidigt 2`, sedan `node krav.mjs bubbleducks`.
+- GitHub `8bitcat/bubble-shooter-pixel-ducks`, pusha som 8bitcat (`gh auth token --user 8bitcat` som http-extraheader).
+
+## NYTT i js/conf.js (viktigt)
+- **Tills 1.1 är godkänd:** en självuppdatering måste ha `NYTT = false`, annars når ogranskat innehåll och ett ogranskat köp 1.0-spelarna.
+  Kör `node tools/nyttprov.mjs app/www` (10 kontroller) före släppet. Sätt tillbaka `true` efteråt.
+- **När 1.1 är ute:** självuppdateringar har `NYTT = true`. Tänk på dem som är kvar på 1.0: köpet ankbank är då godkänt.
 
 ## När tornet väcker dig
-1. **Avslag på 1.0 (bygge 1):** läs svaret via API. Koppla bygge 5 (`node app/tools/asc-app.mjs bygge`, som tar det senaste VALID)
-   och kolla med `asc-app.mjs koll`. Skicka igen med `asc-app.mjs skicka`, så följer köpet ankbank med. Ändra inga priser.
-2. **1.0 godkänd och ute (READY_FOR_SALE), med bygge 1:**
-   - Kör först självuppdateringen med omritningen och knappfelet: `node tools/slapp.mjs 1.0.1 "Ny grafik i hela spelet"`.
-   - Gör nästa version 1.0.1 med ett nytt bygge från master (`asc-app.mjs nyversion`).
-   - Ta nya butiksbilder (`node tools/storebilder.mjs`, eftersom all grafik är omritad) och ladda upp dem (`asc-app.mjs bilder --om`).
-   - Uppdatera texterna med stränderna, Vinterdammen, Ankboken och Ankbanken, och skicka in med köpet ankbank.
-   - Gör sedan p8 (In-App Event «Rädda ankungarna i vinterdammen», Vinterdammen pågår 20 dec–15 jan) och p10 (PPO-prov på första
-     butiksbilden). Markera dem i tornet: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport bubble-shooter-pixel-ducks --klar p8,p10`.
-3. **1.0 godkänd med bygge 1, och det är bråttom med knappfelet:** självuppdatering är tillåten när versionen är ute. Kör
-   `node tools/slapp.mjs 1.0.1 "<text>"` med koden från master, så får spelarna rättningen utan nytt bygge.
-4. Väntar en version på granskning: bygg ändringar som nästa byggnummer till TestFlight (`tools/bygg_start.cmd bygg:<nr> <nr> 1.0`
-   via byggkön, `jobb.mjs ny --ko bygg`). Koppla inte om bygget och dra inte tillbaka inskicket.
+1. **1.1 godkänd:** gör p8 (In-App Event om nytt innehåll, inga prisord; Vinterdammen till 15 jan) och p10 (PPO-prov på första bilden).
+   Markera: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport bubble-shooter-pixel-ducks --klar p8,p10`.
+2. **1.1 avslagen:** läs svaret via API, rätta, kolla med `asc-app.mjs koll` och skicka igen med `asc-app.mjs skicka`.
+3. **Medan 1.1 granskas:** nya ändringar byggs bara som nästa byggnummer till TestFlight (byggkön). Rör inte inskicket.
 
 ## Väntar på
-- **Apple:** granskningen av 1.0, och därefter p8/p10 (står som «väntar» i tornet).
-- Inget i byggkön, inget på grafikkortet och inga bakgrundsskal eller vakter i den här sessionen.
+- **Apple:** granskningen av 1.1, och därefter p8/p10.
 
 ## Efter 1.0
 - AI-ljud och musik via grafikkortets kö (KO.md) → `audio/` + `audio/lista.json`, släpps med `node tools/slapp.mjs` (självuppdatering).
