@@ -1,5 +1,6 @@
 // Startskärmen är dammen: hjärtan, mynt och fjädrar överst, dammen med ankungarna, nästa sak att bygga (med stapel),
 // den stora Spela-knappen och fyra ikonknappar med text under: Banor, Gåva, Butik och Meny.
+import { NYTT } from './conf.js';
 import { V, K, hits, button, iconButton, counter, bar, text, tw, panel, plank, fit, reddot } from './ui.js';
 import { pondImage, drawDucks, duckList, duckPos, nextItem, build, itemIcon, itemLayer, ITEMS, PW, PH, nastaStrandBana, dammBakgrund, vy, strandItems } from './pond.js';
 import { inWater } from './strand.js';
@@ -131,7 +132,7 @@ export function makeHome(G) {
     const r = { kista, bank }; PLATS.set(key, r); return r;
   }
   function strand(ctx, L) {
-    if (!save.guide.klar) return;
+    if (!NYTT || !save.guide.klar) return;
     const pl = platser(L), [kx, ky] = pl.kista;
     sak(ctx, L, kx, ky, kistaBild(0), `${kistaVisat()}/${KISTA_MAL}`, () => G.dlg.show('kista', {}), { full: kistaFull() });
     G.targets.kista = [L.px + kx - 4, L.py + ky - 4, 26, 30];
@@ -227,7 +228,7 @@ export function makeHome(G) {
       button(ctx, sx, py, sw, 32, t('Spela'), () => G.play(n), { stil: 'gron', sub });
       if (dagHar) x2(ctx, sx - 5, py - 7);
       // s3: vinstserien som små ankor på knappens överkant, och bomben (3 i rad) och regnbågen (5 i rad) som väntar
-      if (save.serie > 0) {
+      if (NYTT && save.serie > 0) {
         let px0 = sx + sw - 4 - 5 * 8;
         for (let i = 0; i < 5; i++) ctx.drawImage(pipBild(i < save.serie ? 1 : 0), px0 + i * 8, py - 4);
         if (save.serie >= 5) { px0 -= 13; ctx.drawImage(icon('regn'), px0, py - 7); }
@@ -247,13 +248,13 @@ export function makeHome(G) {
         G.targets.jakt = [hx - 4, py - 2, 32, 37];
       }
       // ikonknapparna: Banor, Gåva, Ankbok (s4), Butik och Meny. Orden kortas så att de inte går in i grannens
-      const iy = py + 40, xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => Math.round(V.W * f) - 12), lw = Math.floor(V.W / 5) - 1;
+      const iy = py + 40, xs = (NYTT ? [0.1, 0.3, 0.5, 0.7, 0.9] : [0.125, 0.375, 0, 0.625, 0.875]).map((f) => Math.round(V.W * f) - 12), lw = Math.floor(V.W / (NYTT ? 5 : 4)) - 1;
       iconButton(ctx, xs[0], iy, 'map', fit(t('Banor'), lw), () => G.dlg.show('banor'));
       iconButton(ctx, xs[1], iy, 'gift', fit(t('Gåva'), lw), () => G.dlg.show('gift'), { dot: giftReady() });
-      iconButton(ctx, xs[2], iy, 'book', fit(t('Ankbok'), lw), () => { G.st8('ankbok_oppnad'); G.dlg.show('ankbok', {}); }, { dot: bokNagonRedo() });
+      if (NYTT) iconButton(ctx, xs[2], iy, 'book', fit(t('Ankbok'), lw), () => { G.st8('ankbok_oppnad'); G.dlg.show('ankbok', {}); }, { dot: bokNagonRedo() });
       iconButton(ctx, xs[3], iy, 'shop', fit(t('Butik'), lw), () => G.dlg.show('shop'), { dot: offerLeft() > 0 });
       iconButton(ctx, xs[4], iy, 'gear', fit(t('Meny'), lw), () => G.dlg.show('meny'));
-      G.targets.ankbok = [xs[2] - 4, iy - 2, 32, 37];
+      if (NYTT) G.targets.ankbok = [xs[2] - 4, iy - 2, 32, 37];
       G.targets.gava = [xs[1] - 4, iy - 2, 32, 37];
       void plank; void ITEMS; void ANTAL;
     },

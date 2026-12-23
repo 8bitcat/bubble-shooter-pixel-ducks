@@ -13,7 +13,7 @@ import { LJUD, setLjud, sfx } from './sfx.js';
 import { t, tn, LANGS, LANG, setLang } from './i18n.js';
 import { fx } from './fx.js';
 import { fmtTid } from './home.js';
-import { APP_STORE_ID, BUNDLE, VERSION, WEB } from './conf.js';
+import { APP_STORE_ID, BUNDLE, VERSION, WEB, NYTT } from './conf.js';
 import { MORE_RESERV } from './more.js';
 import { bild, PAL } from './px.js';
 import { metaRutor } from './metarutor.js';
@@ -381,7 +381,7 @@ export function makeDialogs(G) {
     D.vik ??= Math.min(VIKAR - 1, Math.floor((save.lvl - 1) / PER_VIK));
     text(ctx, `${t('Stjärnor')}: ${totStars()}`, p.x, p.y, { color: K.ink });
     // s1: Stjärnkistan till höger på samma rad (ikonen, stapeln och 12/20); trycket öppnar kistan
-    { const s = `${kistaVisat()}/${KISTA_MAL}`, sw = tw(s), kx = p.x + p.w - sw - 52;
+    if (NYTT) { const s = `${kistaVisat()}/${KISTA_MAL}`, sw = tw(s), kx = p.x + p.w - sw - 52;
       ctx.drawImage(kistaIkon(), kx, p.y - 3); bar(ctx, kx + 14, p.y, 34, kistaVisat() / KISTA_MAL, 6, K.gul); text(ctx, s, p.x + p.w, p.y, { align: 'right', color: K.ink });
       if (kistaFull()) reddot(ctx, kx + 9, p.y - 5);
       hits.add(kx - 2, p.y - 9, p.x + p.w - kx + 4, 20, () => G.dlg.swap('kista', {})); }
@@ -420,7 +420,7 @@ export function makeDialogs(G) {
   R.meny = (ctx) => {
     const rows = [toggle(t('Ljud'), LJUD.ljud, () => setLjud('ljud', !LJUD.ljud)), toggle(t('Musik'), LJUD.musik, () => setLjud('musik', !LJUD.musik))];
     if (G.notes.available()) rows.push(toggle(t('Påminnelser'), G.notes.on(), () => G.notes.set(!G.notes.on())));
-    if (save.lvl >= 6) rows.push(toggle(fit(t('Välj hjälpmedel'), Math.min(170, V.W - 16) - 22 - tw(': ' + t(save.foreAv ? 'Av' : 'På'), { bold: true }), { bold: true }), !save.foreAv, () => { save.foreAv = !save.foreAv; persist(); }));   // s7
+    if (NYTT && save.lvl >= 6) rows.push(toggle(fit(t('Välj hjälpmedel'), Math.min(170, V.W - 16) - 22 - tw(': ' + t(save.foreAv ? 'Av' : 'På'), { bold: true }), { bold: true }), !save.foreAv, () => { save.foreAv = !save.foreAv; persist(); }));   // s7
     rows.push([t('Språk'), () => G.dlg.swap('lang')], [t('Guide'), () => close(() => G.guide.replay())], [t('Fler spel från 8bitcat'), () => G.dlg.swap('more')]);
     if (APP_STORE_ID) rows.push([t('Betygsätt spelet'), () => { S8('betyg', 'knapp'); window.open(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`, '_blank'); }]);
     rows.push([t('Integritet'), () => window.open(WEB + 'privacy.html', '_blank')]);

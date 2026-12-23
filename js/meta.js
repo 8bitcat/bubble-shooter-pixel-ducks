@@ -1,5 +1,6 @@
 // Metaspelet runt banorna (rapportvalet 22 dec): Stjärnkistan (s1). Logiken och bilderna här, rutorna i metarutor.js,
 // platserna på dammen i home.js och anropen från spelet i app.js.
+import { NYTT } from './conf.js';
 import { save, persist, dayNo } from './save.js';
 import { PAL, bild, hash, css } from './px.js';
 import { boll } from './rita.js';
@@ -17,9 +18,9 @@ import { ANTAL } from './levels.js';
 export const KISTA_MAL = 20;
 const KISTA_GAVOR = [{ coins: 250 }, { bomb: 1 }, { regn: 1 }];
 export const kistaGava = () => KISTA_GAVOR[(save.kistor || 0) % KISTA_GAVOR.length];
-export const kistaFull = () => (save.kista || 0) >= KISTA_MAL;
+export const kistaFull = () => NYTT && (save.kista || 0) >= KISTA_MAL;
 export const kistaVisat = () => Math.min(KISTA_MAL, save.kista || 0);
-export function kistaStjarnor(n) { if (n > 0) save.kista = (save.kista || 0) + n; }
+export function kistaStjarnor(n) { if (NYTT && n > 0) save.kista = (save.kista || 0) + n; }
 export function oppnaKista() {
   if (!kistaFull()) return null;
   const g = kistaGava();
@@ -32,7 +33,7 @@ export function oppnaKista() {
 // Ersätter den gamla regeln «dagens första vinst dubblas» (save.bonusDay). Notisen «Dagens bana ger dubbla fjädrar
 // i dag» (notes.js) och dagens gåva säger samma sak.
 export function dagens() {
-  if (!save.guide.klar || save.lvl < 3) return null;
+  if (!NYTT || !save.guide.klar || save.lvl < 3) return null;
   const d = dayNo();
   if (!save.dag || save.dag.d !== d) {
     const top = Math.min(save.lvl, ANTAL), lo = Math.max(2, top - 14);
@@ -42,11 +43,13 @@ export function dagens() {
 }
 export const dagensOppen = () => { const d = dagens(); return d && !d.klar ? d : null; };
 // vinst på bana n → true om det var dagens bana (första gången i dag): fjädrarna dubblas
-export function dagensVinst(n) { const d = dagensOppen(); if (!d || d.n !== n) return false; d.klar = true; return true; }
+export function dagensVinst(n) {
+  if (!NYTT) { const idag = dayNo(); if (save.bonusDay === idag) return false; save.bonusDay = idag; return true; }   // 1.0: dagens första vinst dubblas
+  const d = dagensOppen(); if (!d || d.n !== n) return false; d.klar = true; return true; }
 
 // ---------- s3 Vinstserien: 3 vinster i rad → nästa bana börjar med en gratis bomb i slungan, 5 i rad → även en regnbåge ----------
 // Serien (save.serie) räknas upp i G.win och nollas i G.loseHeart (förlorad, lämnad eller omstartad bana).
-export const serieGava = () => ((save.serie || 0) >= 5 ? ['bomb', 'regn'] : (save.serie || 0) >= 3 ? ['bomb'] : []);
+export const serieGava = () => (!NYTT ? [] : (save.serie || 0) >= 5 ? ['bomb', 'regn'] : (save.serie || 0) >= 3 ? ['bomb'] : []);
 
 // ---------- hjälpmedel som läggs i slungan när banan börjar (s3 gratisbomben, s7 rutan före banan) ----------
 // G.arm = ['bomb', 'regn', 'sikte'] (de finns redan i save.boost). play.js har inget anrop för det, så de läggs i genom
@@ -91,7 +94,7 @@ export const bokRedo = (s) => bokAntal(s) >= s.mal && !save.bok?.[s.ras];
 export const bokNagonRedo = () => SIDOR.some(bokRedo);
 export function bokHamta(s) { if (!bokRedo(s)) return null; save.bok = { ...save.bok, [s.ras]: 1 }; ge(s.gava); persist(); return s.gava; }
 // en ras som räddats men inte visats än (efter guiden, från bana 4, så att den inte stör de första banorna)
-export const nyRas = () => (save.guide.klar && save.lvl >= 4 ? SIDOR.find((s) => (save.raser[s.ras] || 0) > 0 && !save.bokSett?.[s.ras]) || null : null);
+export const nyRas = () => (NYTT && save.guide.klar && save.lvl >= 4 ? SIDOR.find((s) => (save.raser[s.ras] || 0) > 0 && !save.bokSett?.[s.ras]) || null : null);
 export function bokSett(ras) { save.bokSett = { ...save.bokSett, [ras]: 1 }; persist(); }
 // en tom plats i boken: ankungens form i pergamentets mörka ton
 const SKUGGA = new Map();
@@ -113,7 +116,7 @@ export function veckaNr(ms = Date.now()) {
   return y * 100 + 1 + Math.floor((tors - Date.UTC(y, 0, 1)) / 864e5 / 7);
 }
 export function jakten() {
-  if (!save.guide.klar || save.lvl < 6) return null;
+  if (!NYTT || !save.guide.klar || save.lvl < 6) return null;
   const v = veckaNr();
   if (!save.jakt || save.jakt.v !== v) {
     const off = 1 + Math.floor(hash(v, 3, 17) * 6 * 0.9999);
@@ -195,10 +198,11 @@ export const kistaIkon = () => bild('kista:ikon', 12, 12, (P) => {
 // från 1 200 mynt, så att köpet alltid ger minst lika mycket som Myntpungen till samma pris.
 export const BANK_VINST = 30, BANK_MAX = 3000, BANK_MIN = 1200;
 export function bankVinst() {
+  if (!NYTT) return 0;
   const fore = save.bank || 0; save.bank = Math.min(BANK_MAX, fore + BANK_VINST);
   return save.bank - fore;
 }
-export const bankSyns = () => save.guide.klar && (save.bank > 0 || save.bankSist > 0);
+export const bankSyns = () => NYTT && save.guide.klar && (save.bank > 0 || save.bankSist > 0);
 // bössan: en rosa ankformad sparbössa i lergods med myntspringa på ryggen; ett mynt i springan när den kan öppnas
 const RO = PAL.rosa;
 export const bankBild = (redo = 0) => bild('bank:' + redo, 18, 16, (P) => {

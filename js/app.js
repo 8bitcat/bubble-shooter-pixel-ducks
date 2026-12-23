@@ -11,7 +11,7 @@ import { makeGuide } from './guide.js';
 import { fx } from './fx.js';
 import { starsFor, VIK, ANTAL, PER_VIK } from './levels.js';
 import { t } from './i18n.js';
-import { STATS_APP, VERSION } from './conf.js';
+import { STATS_APP, VERSION, NYTT } from './conf.js';
 import { startShop } from './store.js';
 import { startNotes } from './notes.js';
 import { startUpdate } from './update.js';
@@ -73,7 +73,7 @@ const G = {
     if (hearts() <= 0) { G.dlg.show('hearts'); st8('pengar_racker_inte', { plats: 'hjartan' }); return; }
     // s6: veckans ankjakt (o.jakt); «Försök igen» på samma bana behåller jakten
     // s7: rutan före banan (från bana 6, efter guiden); den startar sedan banan med o.direkt och spelarens val
-    if (!o.direkt && n >= 6 && save.guide.klar && !save.foreAv) {
+    if (NYTT && !o.direkt && n >= 6 && save.guide.klar && !save.foreAv) {
       G.dlg.show('fore', { n, jakt: !!(o.jakt || (G.jaktAktiv && save.jakt?.n === n)), gratis: serieGava() });
       return;
     }

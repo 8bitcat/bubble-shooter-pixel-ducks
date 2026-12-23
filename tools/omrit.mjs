@@ -30,7 +30,7 @@ async function sida() {
     try {
       await page.clock.install({ time: new Date('2026-11-18T12:00:00') });
       await page.addInitScript((s) => { let a = 7; Math.random = () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.clear(); if (s) localStorage.setItem('ankor.save', JSON.stringify(s)); } }, o.save);
-      await page.goto(`http://127.0.0.1:${port}/?safe&lang=${arg('lang', 'sv')}&testkop&testnotis&vinter=${o.vinter}`);
+      await page.goto(`http://127.0.0.1:${port}/?safe&lang=${arg('lang', 'sv')}&testkop&testnotis&vinter=${o.vinter}&nytt=${arg("nytt", "1")}`);
       await page.waitForFunction(() => window.__dk?.ready, null, { timeout: 15000, polling: 50 }).catch(() => {});
       await page.clock.runFor(600);
       const kor = (js) => page.evaluate((c) => { const { G } = window.__dk; G.dlg.open = null; if (G.dlg.queue) G.dlg.queue.length = 0; new Function('G', c)(G); }, js);

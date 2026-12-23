@@ -13,7 +13,7 @@ export async function open(q = '', save = null) {
   // sparfilen sätts på en sida utan spelet, annars skriver spelet över den när sidan lämnas
   await page.goto(`http://127.0.0.1:${port}/audio/lista.json`);
   await page.evaluate((s) => { localStorage.clear(); if (s) localStorage.setItem('ankor.save', JSON.stringify(s)); }, save);
-  await page.goto(`http://127.0.0.1:${port}/?safe&lang=${lang}&testkop&testnotis${q}`);
+  await page.goto(`http://127.0.0.1:${port}/?safe&lang=${lang}&testkop&testnotis${q}&nytt=${process.env.NYTT || "1"}`);
   await page.waitForFunction(() => window.__dk?.ready, null, { timeout: 15000 });
   await page.waitForTimeout(400);
 }

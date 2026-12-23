@@ -7,8 +7,9 @@
 import { makeGrid, cols, neighbors, get, each, set } from './grid.js';
 import { rng, PAL } from './px.js';
 import { DRAG, MAL } from './drag.js';
+import { NYTT } from './conf.js';
 
-export const PER_VIK = 40, VIKAR = 6, ANTAL = PER_VIK * VIKAR;
+export const PER_VIK = 40, VIKAR = NYTT ? 6 : 5, ANTAL = PER_VIK * VIKAR;
 // vikarnas namn, hinder och färg på kartan (namnen översätts i i18n). Vik 6 öppnas efter bana 200 (s10).
 export const VIK = [
   { namn: 'Vassviken', nytt: null, farg: PAL.gras[1] },
@@ -55,7 +56,7 @@ export function level(n, o = {}) {
   if (HAND[n]) { const g = fromHand(HAND[n]); return { n, vik, grid: g, colors: n === 1 ? 3 : 4, ducks: countDucks(g), drag: DRAG[n] || HAND[n].drag, first: HAND[n].first, mal: 'ankor', malAntal: countDucks(g) }; }
   const k = (n - 1) % PER_VIK, { g, ncol, palette } = generera(n, vik, k, rng(n * 7919 + 13));
   // målet läggs på efteråt med ett eget frö, så att banan i övrigt är exakt densamma som med ankmålet
-  const mal = o.mal !== undefined ? o.mal : o.utanMal ? null : (MAL[n] ? MAL[n][0] : null);
+  const mal = o.mal !== undefined ? o.mal : o.utanMal ? null : (NYTT && MAL[n] ? MAL[n][0] : null);
   const L = { n, vik, grid: g, colors: ncol, ducks: countDucks(g), drag: DRAG[n] || fallbackDrag(g), palette, mal: 'ankor', malAntal: countDucks(g) };
   if (!mal || mal === 'ankor') return L;
   L.mal = mal; L.drag = (o.mal === undefined && MAL[n]?.[1]) || fallbackDrag(g);

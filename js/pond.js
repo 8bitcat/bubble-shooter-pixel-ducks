@@ -3,6 +3,7 @@
 // som visas. Ankungarna som har flyttat in simmar omkring på alla stränder.
 // Själva dammen ritas en gång per uppsättning byggen (bild) och ankungarna och glittret ovanpå varje bildruta.
 // Vintern (s8, sasong.js): snö på marken, is i strandkanten och snö på byggena.
+import { NYTT } from './conf.js';
 import { PAL, Pix, bild, hash, mix, css } from './px.js';
 import { duckling, RASER } from './gfx.js';
 import { save, persist } from './save.js';
@@ -45,7 +46,7 @@ export const SNOGUBBE_ID = SNOGUBBE.id;
 const ALLA = new Map([...STRANDER.flatMap((st) => st.items), SNOGUBBE].map((it) => [it.id, it]));
 export const itemById = (id) => ALLA.get(id) || null;
 // en strand öppnas när dess vik öppnas (första banan i viken går att spela)
-export const strandOppen = (s) => s === 0 || (s > 0 && s < STRANDER.length && save.lvl > STRANDER[s].vik * PER_VIK);
+export const strandOppen = (s) => s === 0 || (NYTT && s > 0 && s < STRANDER.length && save.lvl > STRANDER[s].vik * PER_VIK);
 export const oppnaStrander = () => STRANDER.map((_, i) => i).filter(strandOppen);
 // stranden som visas (save.strand, standard 0 = Vassviken)
 export function vy() { const s = save.strand | 0; return strandOppen(s) ? s : 0; }
@@ -67,7 +68,7 @@ export const dammBakgrund = (w, h, ox, oy, s = vy()) => bakgrund(STRANDER[s].typ
 // rubriken på rutan Dammen: strandens namn när flera stränder är öppna
 export const dammTitel = () => (oppnaStrander().length > 1 ? strandNamn() : 'Dammen');
 // banan där nästa strand öppnas (0 = alla är öppna)
-export function nastaStrandBana() { for (let s = 1; s < STRANDER.length; s++) if (!strandOppen(s)) return STRANDER[s].vik * PER_VIK + 1; return 0; }
+export function nastaStrandBana() { if (!NYTT) return 0; for (let s = 1; s < STRANDER.length; s++) if (!strandOppen(s)) return STRANDER[s].vik * PER_VIK + 1; return 0; }
 // bygget byter till sin strand, så att animationen syns där
 export function build(id) {
   const it = ALLA.get(id); if (!it || it.extra || !strandOppen(it.s) || save.built.includes(id) || save.feathers < it.kost) return false;

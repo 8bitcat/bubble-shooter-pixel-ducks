@@ -27,7 +27,7 @@ for (const set of SETS) {
     const ut = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(ut, { recursive: true });
     await page.goto(`http://127.0.0.1:${port}/audio/lista.json`);
     await page.evaluate((s) => { localStorage.clear(); localStorage.setItem('ankor.save', JSON.stringify(s)); localStorage.setItem('ankor.ljud', JSON.stringify({ ljud: false, musik: false })); }, SAVE);
-    await page.goto(`http://127.0.0.1:${port}/?lang=${lang}`);
+    await page.goto(`http://127.0.0.1:${port}/?lang=${lang}&vinter=0&nytt=1`);
     await page.waitForFunction(() => window.__dk?.ready, null, { timeout: 15000 });
     await page.waitForTimeout(500);
     const ev = (f, a) => page.evaluate(f, a);
