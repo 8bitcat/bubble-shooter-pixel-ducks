@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks, sıcak piksel tarzında bir balon patlatma oyunu. B
 NİŞAN AL, SEKTİR, PATLAT
 Nişan almak için parmağını sürükle. Noktalı çizgi yolu ve kenarlardan sekişi gösterir, atmak için bırakırsın. Aynı renkten üç balon patlar ve boşta kalan her şey düşer. Hamlelerin bitmeden tüm ördek yavrularını kurtar.
 
-BEŞ KOYDA 200 BÖLÜM
-Saz Koyu, Buz Koyu, Taş Koyu, Karahindiba Koyu ve Şimşek Koyu. Her koyda yeni bir engel var: iki kez patlatılması gereken donmuş balonlar, sadece düşen taşlar, etrafındaki her şeyi uçuran karahindibalar ve tüm sırayı alan şimşek balonları. Kalan hamlelerine göre bir ila üç yıldız kazan.
+ALTI KOYDA 240 BÖLÜM
+Saz Koyu, Buz Koyu, Taş Koyu, Karahindiba Koyu ve Şimşek Koyu. Her koyda yeni bir engel var: iki kez patlatılması gereken donmuş balonlar, sadece düşen taşlar, etrafındaki her şeyi uçuran karahindibalar ve tüm sırayı alan şimşek balonları. Kalan hamlelerine göre bir ila üç yıldız kazan. Girdap Koyu'nda girdaplar her atıştan sonra etrafındaki balonları döndürür.
 
 GÖLETİ İNŞA ET
-Geçtiğin her bölüm tüy verir. Onlarla iskeleyi, nilüferleri, sazlığı, ördek evini, kayığı, köprüyü ve kayıkhaneyi yaparsın; toplam on iki şey. Geri döndüğünde kurtardığın ördek yavruları gölette yüzüyor olur.
+Geçtiğin her bölüm tüy verir. Onlarla iskeleyi, nilüferleri, sazlığı, ördek evini, kayığı, köprüyü ve kayıkhaneyi yaparsın; toplam on iki şey. Geri döndüğünde kurtardığın ördek yavruları gölette yüzüyor olur. Sonraki dört koyun her birinin, yapılacak on iki şey daha olan kendi kıyısı var.
 
 GÜÇLENDİRİCİLER
 Bomba, düştüğü yerin etrafındaki her şeyi patlatır. Gökkuşağı balonu, çarptığı balonun rengini alır. Nişan, tüm yolu ve balonun nereye yapışacağını gösterir.
 
 HER GÜN
-Günün hediyesi her gün üst üste büyür ve her günün ilk bölümü iki kat tüy verir. Sen yokken kalplerin dolar.
+Günün hediyesi her gün üst üste büyür ve günün bölümü iki kat tüy verir. Sen yokken kalplerin dolar. Ördek Kitabı'nda türleri topla, Yıldız Sandığı'nı aç ve her hafta altın bir ördek yavrusu kurtar. 20 Aralık'tan 15 Ocak'a kadar gölet karla kaplanır ve on kış bölümü seni bekler.
 
 Kendi hızında oyna: reklam yok, hesap yok, bölümlerde süre baskısı yok. İsteğe bağlı satın almalar altın, güçlendirici ve daha fazla kalp verir, ama tüm bölümler ve gölet ödeme yapmadan bitirilebilir. Oyun 15 dilde oynanabilir.
 
 8bitcat yapımı.
+```
+
+**What's New**
+```
+Tüm grafikler yeniden çizildi: gölet, balonlar, ördek yavruları, menüler ve her koy için ayrı bir manzara.
+
+• Girdap Koyu: girdaplı 40 yeni bölüm
+• Dört koyda yeni bir kıyı ve yapılacak 48 yeni şey
+• 15 Ocak'a kadar Kış göleti: on kış bölümü ve bir kardan adam
+• Ördek Kitabı, Yıldız Sandığı, günün bölümü ve haftanın kurtarması
+• Bazı bölümlerde yeni hedefler ve başlamadan önce güçlendirici seçimi
+• Ördek kumbara: her galibiyet, açabileceğin altınları biriktirir
+• Düğmeler artık her dokunuşa yanıt veriyor
 ```
 
 **Keywords**

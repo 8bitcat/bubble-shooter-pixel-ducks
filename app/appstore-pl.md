@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks to strzelanka z bańkami w ciepłym, pikselowym styl
 CELUJ, ODBIJAJ, ZBIJAJ
 Przeciągnij palcem, aby wycelować. Kropkowana linia pokazuje tor lotu i odbicie od ścian, a strzelasz, puszczając palec. Trzy bańki w tym samym kolorze pękają, a wszystko, co wisi luzem, spada. Uwolnij wszystkie kaczuszki, zanim skończą się ruchy.
 
-200 POZIOMÓW W PIĘCIU ZATOKACH
-Zatoka Trzcin, Zatoka Lodu, Zatoka Kamieni, Zatoka Mleczy i Zatoka Burz. W każdej zatoce czeka nowa przeszkoda: zamrożone bańki, które trzeba rozbić dwa razy, kamienie, które tylko spadają, mlecze, które zdmuchują wszystko dookoła, i bańki z piorunem, które zabierają cały rząd. Zdobądź od jednej do trzech gwiazdek, zależnie od liczby pozostałych ruchów.
+240 POZIOMÓW W SZEŚCIU ZATOKACH
+Zatoka Trzcin, Zatoka Lodu, Zatoka Kamieni, Zatoka Mleczy i Zatoka Burz. W każdej zatoce czeka nowa przeszkoda: zamrożone bańki, które trzeba rozbić dwa razy, kamienie, które tylko spadają, mlecze, które zdmuchują wszystko dookoła, i bańki z piorunem, które zabierają cały rząd. Zdobądź od jednej do trzech gwiazdek, zależnie od liczby pozostałych ruchów. W Zatoce Wirów wiry obracają bańki wokół siebie po każdym strzale.
 
 ROZBUDUJ STAW
-Każdy ukończony poziom daje piórka. Za nie zbudujesz pomost, lilie wodne, trzciny, domek kaczek, łódkę, mostek i przystań – w sumie dwanaście rzeczy. Uratowane kaczuszki pływają po stawie, gdy wracasz.
+Każdy ukończony poziom daje piórka. Za nie zbudujesz pomost, lilie wodne, trzciny, domek kaczek, łódkę, mostek i przystań – w sumie dwanaście rzeczy. Uratowane kaczuszki pływają po stawie, gdy wracasz. Każda z czterech następnych zatok ma własny brzeg z dwunastoma kolejnymi rzeczami do zbudowania.
 
 WZMOCNIENIA
 Bomba wysadza wszystko wokół miejsca trafienia. Tęczowa bańka przybiera kolor tego, w co trafi. Celownik pokazuje cały tor lotu i miejsce, gdzie bańka utknie.
 
 CODZIENNIE
-Prezent dnia rośnie z każdym kolejnym dniem, a pierwszy poziom każdego dnia daje podwójne piórka. Serca odnawiają się, gdy cię nie ma.
+Prezent dnia rośnie z każdym kolejnym dniem, a poziom dnia daje podwójne piórka. Serca odnawiają się, gdy cię nie ma. Zbieraj rasy w Księdze kaczek, otwieraj Skrzynię gwiazd i co tydzień ratuj złote kaczątko. Od 20 grudnia do 15 stycznia staw pokrywa śnieg, a na ciebie czeka dziesięć zimowych poziomów.
 
 Graj we własnym tempie: bez reklam, bez konta i bez presji czasu na poziomach. Opcjonalne zakupy dają monety, wzmocnienia i więcej serc, ale wszystkie poziomy i cały staw można ukończyć bez płacenia. Gra jest dostępna w 15 językach.
 
 Stworzone przez 8bitcat.
+```
+
+**What's New**
+```
+Cała grafika została narysowana od nowa: staw, bańki, kaczuszki, menu i osobny krajobraz dla każdej zatoki.
+
+• Zatoka Wirów: 40 nowych poziomów z wirami
+• Nowy brzeg w czterech zatokach i 48 nowych rzeczy do zbudowania
+• Zimowy staw do 15 stycznia: dziesięć zimowych poziomów i bałwan
+• Księga kaczek, Skrzynia gwiazd, poziom dnia i ratunek tygodnia
+• Nowe cele na niektórych poziomach i wybór wzmocnień przed startem
+• Kacza skarbonka: każda wygrana odkłada monety, które możesz odblokować
+• Przyciski reagują teraz na każde dotknięcie
 ```
 
 **Keywords**

@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks je střílečka bublin v hřejivém pixelovém stylu
 MIŘ, ODRÁŽEJ, ROZBÍJEJ
 Míříš tažením prstu. Tečkovaná čára ukazuje dráhu i odraz od stěn, a když prst pustíš, vystřelíš. Tři bubliny stejné barvy prasknou a vše, co visí volně, spadne. Osvoboď všechna kachňátka dřív, než ti dojdou tahy.
 
-200 ÚROVNÍ V PĚTI ZÁLIVECH
-Rákosový záliv, Ledový záliv, Kamenný záliv, Záliv pampelišek a Bouřkový záliv. Každý záliv přináší novou překážku: zmrzlé bubliny, které je třeba rozbít dvakrát, kameny, které jen padají, pampelišky, které odfouknou vše kolem, a hromové bubliny, které vezmou celou řadu. Získej jednu až tři hvězdy podle toho, kolik tahů ti zbude.
+240 ÚROVNÍ V ŠESTI ZÁLIVECH
+Rákosový záliv, Ledový záliv, Kamenný záliv, Záliv pampelišek a Bouřkový záliv. Každý záliv přináší novou překážku: zmrzlé bubliny, které je třeba rozbít dvakrát, kameny, které jen padají, pampelišky, které odfouknou vše kolem, a hromové bubliny, které vezmou celou řadu. Získej jednu až tři hvězdy podle toho, kolik tahů ti zbude. Ve Vírovém zálivu víry po každém výstřelu otočí bubliny kolem sebe.
 
 POSTAV SI RYBNÍK
-Každá dokončená úroveň dává pírka. Za ně postavíš molo, lekníny, rákosí, kachní domek, loďku, most a loděnici – celkem dvanáct věcí. Zachráněná kachňátka plavou po rybníku, když se vrátíš.
+Každá dokončená úroveň dává pírka. Za ně postavíš molo, lekníny, rákosí, kachní domek, loďku, most a loděnici – celkem dvanáct věcí. Zachráněná kachňátka plavou po rybníku, když se vrátíš. Každý ze čtyř dalších zálivů má vlastní břeh s dalšími dvanácti věcmi ke stavbě.
 
 POMŮCKY
 Bomba rozstřelí vše kolem místa dopadu. Duhová bublina získá barvu toho, do čeho narazí. Mířidlo ukáže celou dráhu a místo, kde bublina uvízne.
 
 KAŽDÝ DEN
-Dnešní dárek roste s každým dnem v řadě a první úroveň každého dne dává dvojnásobek pírek. Srdce se doplňují, i když zrovna nehraješ.
+Dnešní dárek roste s každým dnem v řadě a úroveň dne dává dvojnásobek pírek. Srdce se doplňují, i když zrovna nehraješ. Sbírej plemena v Kachní knize, otevři Hvězdnou truhlu a každý týden zachraň zlaté kachňátko. Od 20. prosince do 15. ledna leží na rybníku sníh a čeká tě deset zimních úrovní.
 
 Hraj svým tempem: žádné reklamy, žádný účet a žádný časový tlak v úrovních. Dobrovolné nákupy přinášejí mince, pomůcky a další srdce, ale všechny úrovně i celý rybník se dají dokončit bez placení. Hra je dostupná v 15 jazycích.
 
 Vytvořilo 8bitcat.
+```
+
+**What's New**
+```
+Veškerá grafika je nově nakreslená: rybník, bubliny, kachňátka, nabídky a vlastní krajina pro každý záliv.
+
+• Vírový záliv: 40 nových úrovní s víry
+• Nový břeh ve čtyřech zálivech a 48 nových věcí ke stavbě
+• Zimní rybník do 15. ledna: deset zimních úrovní a sněhulák
+• Kachní kniha, Hvězdná truhla, úroveň dne a záchrana týdne
+• Nové cíle v některých úrovních a výběr pomůcek před startem
+• Kachní pokladnička: každá výhra spoří mince, které si můžeš odemknout
+• Tlačítka teď reagují na každé klepnutí
 ```
 
 **Keywords**

@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks é um jogo de atirar bolhas com um pixel art aconche
 MIRE, QUIQUE, ESTOURE
 Arraste o dedo para mirar. Uma linha pontilhada mostra o caminho e a tabela nas bordas, e você solta para atirar. Três da mesma cor estouram, e tudo o que fica solto cai. Liberte todos os patinhos antes que os tiros acabem.
 
-200 FASES EM CINCO BAÍAS
-Baía do Junco, Baía do Gelo, Baía da Pedra, Baía das Flores e Baía do Trovão. Cada baía traz um obstáculo novo: bolhas congeladas que precisam ser estouradas duas vezes, pedras que só caem, dentes-de-leão que sopram para longe tudo ao redor e bolhas trovão que levam a fileira inteira. Ganhe de uma a três estrelas conforme os tiros que sobrarem.
+240 FASES EM SEIS BAÍAS
+Baía do Junco, Baía do Gelo, Baía da Pedra, Baía das Flores e Baía do Trovão. Cada baía traz um obstáculo novo: bolhas congeladas que precisam ser estouradas duas vezes, pedras que só caem, dentes-de-leão que sopram para longe tudo ao redor e bolhas trovão que levam a fileira inteira. Ganhe de uma a três estrelas conforme os tiros que sobrarem. Na Baía do Redemoinho, os redemoinhos giram as bolhas ao redor depois de cada tiro.
 
 CONSTRUA A LAGOA
-Cada fase concluída dá penas. Com elas você constrói o píer, as ninfeias, os juncos, a casinha dos patos, o barquinho, a ponte e o galpão de barcos: doze coisas no total. Os patinhos salvos nadam pela lagoa quando você volta.
+Cada fase concluída dá penas. Com elas você constrói o píer, as ninfeias, os juncos, a casinha dos patos, o barquinho, a ponte e o galpão de barcos: doze coisas no total. Os patinhos salvos nadam pela lagoa quando você volta. Cada uma das quatro baías seguintes tem a própria margem com mais doze coisas para construir.
 
 AJUDAS
 A bomba estoura tudo ao redor de onde cai. A bolha arco-íris fica da cor do que acerta. A mira mostra o caminho inteiro e onde a bolha vai grudar.
 
 TODO DIA
-O presente do dia cresce a cada dia seguido, e a primeira fase de cada dia dá penas em dobro. Os corações recarregam enquanto você está fora.
+O presente do dia cresce a cada dia seguido, e a fase do dia dá penas em dobro. Os corações recarregam enquanto você está fora. Colecione as raças no Livro dos patos, abra o Baú de estrelas e resgate um patinho dourado toda semana. De 20 de dezembro a 15 de janeiro a neve cobre a lagoa, com dez fases de inverno.
 
 Jogue no seu ritmo: sem anúncios, sem conta e sem pressa nas fases. Compras opcionais dão moedas, ajudas e mais corações, mas todas as fases e a lagoa inteira podem ser concluídas sem pagar. O jogo está disponível em 15 idiomas.
 
 Feito pela 8bitcat.
+```
+
+**What's New**
+```
+Todos os gráficos foram redesenhados: a lagoa, as bolhas, os patinhos, os menus e uma paisagem própria para cada baía.
+
+• Baía do Redemoinho: 40 fases novas com redemoinhos
+• Uma nova margem em quatro baías, com 48 coisas novas para construir
+• Lagoa de inverno até 15 de janeiro: dez fases e um boneco de neve
+• Livro dos patos, Baú de estrelas, fase do dia e resgate da semana
+• Novos objetivos em algumas fases, e escolha ajudas antes de começar
+• Cofrinho pato: cada vitória guarda moedas que você pode desbloquear
+• Os botões agora respondem a cada toque
 ```
 
 **Keywords**

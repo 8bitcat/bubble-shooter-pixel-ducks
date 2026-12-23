@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks adalah game tembak gelembung dengan gaya piksel yang
 BIDIK, PANTULKAN, PECAHKAN
 Geser jarimu untuk membidik. Garis titik-titik menunjukkan jalurnya dan pantulan di tepi, lalu lepas untuk menembak. Tiga gelembung sewarna pecah, dan semua yang menggantung lepas akan jatuh. Bebaskan semua anak bebek sebelum gerakanmu habis.
 
-200 LEVEL DI LIMA TELUK
-Teluk Ilalang, Teluk Es, Teluk Batu, Teluk Dandelion, dan Teluk Petir. Setiap teluk punya rintangan baru: gelembung beku yang harus dipecahkan dua kali, batu yang hanya bisa jatuh, dandelion yang meniup semua di sekitarnya, dan gelembung petir yang menyapu seluruh baris. Raih satu sampai tiga bintang sesuai sisa gerakanmu.
+240 LEVEL DI ENAM TELUK
+Teluk Ilalang, Teluk Es, Teluk Batu, Teluk Dandelion, dan Teluk Petir. Setiap teluk punya rintangan baru: gelembung beku yang harus dipecahkan dua kali, batu yang hanya bisa jatuh, dandelion yang meniup semua di sekitarnya, dan gelembung petir yang menyapu seluruh baris. Raih satu sampai tiga bintang sesuai sisa gerakanmu. Di Teluk Pusaran, pusaran memutar gelembung di sekitarnya setelah setiap tembakan.
 
 BANGUN KOLAMMU
-Setiap level yang selesai memberi bulu. Dengan bulu itu kamu membangun dermaga, teratai, ilalang, rumah bebek, sampan, jembatan, dan rumah perahu, dua belas hal semuanya. Anak-anak bebek yang kamu selamatkan berenang di kolam saat kamu kembali.
+Setiap level yang selesai memberi bulu. Dengan bulu itu kamu membangun dermaga, teratai, ilalang, rumah bebek, sampan, jembatan, dan rumah perahu, dua belas hal semuanya. Anak-anak bebek yang kamu selamatkan berenang di kolam saat kamu kembali. Empat teluk berikutnya masing-masing punya tepian sendiri dengan dua belas hal lagi untuk dibangun.
 
 BOOSTER
 Bom meledakkan semua di sekitar tempat ia mendarat. Gelembung pelangi berubah jadi warna yang dikenainya. Bidik menunjukkan seluruh jalur dan tempat gelembung menempel.
 
 SETIAP HARI
-Hadiah harian bertambah setiap hari berturut-turut, dan level pertama setiap hari memberi bulu ganda. Hati terisi kembali saat kamu pergi.
+Hadiah harian bertambah setiap hari berturut-turut, dan level hari ini memberi bulu ganda. Hati terisi kembali saat kamu pergi. Kumpulkan jenis bebek di Buku Bebek, buka Peti Bintang, dan selamatkan anak bebek emas setiap minggu. Dari 20 Desember sampai 15 Januari kolam tertutup salju, dengan sepuluh level musim dingin.
 
 Main sesuai iramamu: tanpa iklan, tanpa akun, dan tanpa batas waktu di level. Pembelian opsional memberi koin, booster, dan lebih banyak hati, tapi semua level dan seluruh kolam bisa diselesaikan tanpa membayar. Game ini tersedia dalam 15 bahasa.
 
 Dibuat oleh 8bitcat.
+```
+
+**What's New**
+```
+Semua grafis digambar ulang: kolam, gelembung, anak bebek, menu, dan pemandangan sendiri untuk setiap teluk.
+
+• Teluk Pusaran: 40 level baru dengan pusaran
+• Tepian baru di empat teluk, dengan 48 hal baru untuk dibangun
+• Kolam salju sampai 15 Januari: sepuluh level musim dingin dan manusia salju
+• Buku Bebek, Peti Bintang, level harian, dan penyelamatan mingguan
+• Tujuan baru di beberapa level, dan pilih booster sebelum mulai
+• Celengan bebek: setiap kemenangan menabung koin yang bisa kamu buka
+• Tombol kini merespons setiap ketukan
 ```
 
 **Keywords**

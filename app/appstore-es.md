@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks es un juego de disparar burbujas con un cálido esti
 APUNTA, REBOTA, EXPLOTA
 Desliza el dedo para apuntar. Una línea de puntos te muestra el camino y el rebote en los bordes, y sueltas para disparar. Tres del mismo color estallan, y todo lo que queda suelto cae. Libera a todos los patitos antes de que se acaben los tiros.
 
-200 NIVELES EN CINCO CALAS
-Cala Junco, Cala Hielo, Cala Piedra, Cala Flores y Cala Trueno. Cada cala trae un obstáculo nuevo: burbujas heladas que hay que explotar dos veces, piedras que solo caen, dientes de león que soplan todo lo que tienen alrededor y burbujas trueno que se llevan toda la fila. Consigue de una a tres estrellas según los tiros que te sobren.
+240 NIVELES EN SEIS CALAS
+Cala Junco, Cala Hielo, Cala Piedra, Cala Flores y Cala Trueno. Cada cala trae un obstáculo nuevo: burbujas heladas que hay que explotar dos veces, piedras que solo caen, dientes de león que soplan todo lo que tienen alrededor y burbujas trueno que se llevan toda la fila. Consigue de una a tres estrellas según los tiros que te sobren. En Cala Remolino, los remolinos giran las burbujas de su alrededor después de cada tiro.
 
 CONSTRUYE EL ESTANQUE
-Cada nivel superado te da plumas. Con ellas construyes el muelle, los nenúfares, los juncos, la casita de los patos, la barca, el puente y el cobertizo: doce cosas en total. Los patitos rescatados nadan por el estanque cuando vuelves.
+Cada nivel superado te da plumas. Con ellas construyes el muelle, los nenúfares, los juncos, la casita de los patos, la barca, el puente y el cobertizo: doce cosas en total. Los patitos rescatados nadan por el estanque cuando vuelves. Cada una de las cuatro calas siguientes tiene su propia orilla con doce cosas más para construir.
 
 AYUDAS
 La bomba hace estallar todo alrededor de donde cae. La burbuja arcoíris toma el color de lo que toca. La mira muestra todo el camino y dónde se pega la burbuja.
 
 CADA DÍA
-El regalo del día crece con cada día seguido, y el primer nivel de cada día da plumas dobles. Los corazones se recargan mientras no estás.
+El regalo del día crece con cada día seguido, y el nivel del día da plumas dobles. Los corazones se recargan mientras no estás. Reúne las razas en el Libro de patos, abre el Cofre de estrellas y rescata un patito dorado cada semana. Del 20 de diciembre al 15 de enero la nieve cubre el estanque, con diez niveles de invierno.
 
 Juega a tu ritmo: sin anuncios, sin cuenta y sin prisas en los niveles. Las compras opcionales dan monedas, ayudas y más corazones, pero todos los niveles y todo el estanque se pueden completar sin pagar. El juego está en 15 idiomas.
 
 Hecho por 8bitcat.
+```
+
+**What's New**
+```
+Todos los gráficos se han dibujado de nuevo: el estanque, las burbujas, los patitos, los menús y un paisaje propio para cada cala.
+
+• Cala Remolino: 40 niveles nuevos con remolinos
+• Una orilla nueva en cuatro calas, con 48 cosas nuevas para construir
+• Estanque de invierno hasta el 15 de enero: diez niveles y un muñeco de nieve
+• Libro de patos, Cofre de estrellas, nivel del día y rescate semanal
+• Objetivos nuevos en algunos niveles, y elige ayudas antes de empezar
+• Hucha pato: cada victoria guarda monedas que puedes desbloquear
+• Los botones responden ahora a cada toque
 ```
 
 **Keywords**

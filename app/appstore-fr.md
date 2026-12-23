@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks est un jeu de tir de bulles en pixel art chaleureux.
 VISE, REBONDIS, ÉCLATE
 Fais glisser ton doigt pour viser. Une ligne pointillée montre la trajectoire et le rebond sur les bords, et tu relâches pour tirer. Trois bulles de la même couleur éclatent, et tout ce qui ne tient plus tombe. Libère tous les canetons avant d'être à court de coups.
 
-200 NIVEAUX DANS CINQ BAIES
-La Baie des Roseaux, la Baie des Glaces, la Baie des Pierres, la Baie des Pissenlits et la Baie de l'Orage. Chaque baie apporte un nouvel obstacle : des bulles gelées à éclater deux fois, des pierres qui ne peuvent que tomber, des pissenlits qui soufflent tout autour d'eux et des bulles d'orage qui emportent toute une rangée. Gagne une à trois étoiles selon le nombre de coups restants.
+240 NIVEAUX DANS SIX BAIES
+La Baie des Roseaux, la Baie des Glaces, la Baie des Pierres, la Baie des Pissenlits et la Baie de l'Orage. Chaque baie apporte un nouvel obstacle : des bulles gelées à éclater deux fois, des pierres qui ne peuvent que tomber, des pissenlits qui soufflent tout autour d'eux et des bulles d'orage qui emportent toute une rangée. Gagne une à trois étoiles selon le nombre de coups restants. Dans la Baie des Remous, des tourbillons font tourner les bulles autour d'eux après chaque tir.
 
 BÂTIS TON ÉTANG
-Chaque niveau réussi rapporte des plumes. Avec elles, tu bâtis le ponton, les nénuphars, les roseaux, la canardière, la barque, le pont et l'abri-bateau – douze éléments en tout. Les canetons sauvés nagent sur l'étang quand tu reviens.
+Chaque niveau réussi rapporte des plumes. Avec elles, tu bâtis le ponton, les nénuphars, les roseaux, la canardière, la barque, le pont et l'abri-bateau – douze éléments en tout. Les canetons sauvés nagent sur l'étang quand tu reviens. Les quatre baies suivantes ont chacune leur propre rive avec douze éléments de plus à bâtir.
 
 BONUS
 La bombe fait exploser tout ce qui se trouve autour de l'endroit où elle atterrit. La bulle arc-en-ciel prend la couleur de ce qu'elle touche. La visée montre toute la trajectoire et l'endroit où la bulle va se coller.
 
 CHAQUE JOUR
-Le cadeau du jour grandit chaque jour d'affilée, et le premier niveau de chaque jour rapporte double plumes. Tes cœurs se rechargent pendant ton absence.
+Le cadeau du jour grandit chaque jour d'affilée, et le niveau du jour rapporte double plumes. Tes cœurs se rechargent pendant ton absence. Collectionne les races dans le Livre des canards, ouvre le Coffre étoilé et sauve un caneton doré chaque semaine. Du 20 décembre au 15 janvier, la neige recouvre l'étang, avec dix niveaux d'hiver.
 
 Joue à ton rythme : pas de pub, pas de compte et pas de chrono dans les niveaux. Les achats facultatifs donnent des pièces, des bonus et plus de cœurs, mais tous les niveaux et tout l'étang peuvent être terminés sans payer. Le jeu est disponible en 15 langues.
 
 Créé par 8bitcat.
+```
+
+**What's New**
+```
+Tous les graphismes ont été redessinés : l'étang, les bulles, les canetons, les menus et un paysage pour chaque baie.
+
+• Baie des Remous : 40 nouveaux niveaux avec des tourbillons
+• Une nouvelle rive dans quatre baies, avec 48 éléments à bâtir
+• Étang d'hiver jusqu'au 15 janvier : dix niveaux et un bonhomme de neige
+• Livre des canards, Coffre étoilé, niveau du jour et sauvetage de la semaine
+• De nouveaux objectifs, et des bonus à choisir avant de commencer
+• Banque des canards : chaque victoire met de côté des pièces à débloquer
+• Les boutons réagissent maintenant à chaque appui
 ```
 
 **Keywords**

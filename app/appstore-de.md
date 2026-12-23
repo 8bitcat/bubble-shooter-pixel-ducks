@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks ist ein Bubble Shooter in warmer Pixelgrafik. Ein St
 ZIELEN, ABPRALLEN, PLATZEN LASSEN
 Zieh mit dem Finger, um zu zielen. Eine gepunktete Linie zeigt den Weg und das Abprallen an den Rändern, und wenn du loslässt, wird geschossen. Drei gleiche Farben platzen, und alles, was lose hängt, fällt herunter. Befreie alle Entlein, bevor dir die Züge ausgehen.
 
-200 LEVEL IN FÜNF BUCHTEN
-Schilfbucht, Eisbucht, Steinbucht, Löwenzahnbucht und Donnerbucht. Jede Bucht bringt ein neues Hindernis: gefrorene Blasen, die zweimal platzen müssen, Steine, die nur herunterfallen, Löwenzahn, der alles drumherum wegpustet, und Donnerblasen, die eine ganze Reihe abräumen. Je nachdem, wie viele Züge übrig sind, bekommst du einen bis drei Sterne.
+240 LEVEL IN SECHS BUCHTEN
+Schilfbucht, Eisbucht, Steinbucht, Löwenzahnbucht und Donnerbucht. Jede Bucht bringt ein neues Hindernis: gefrorene Blasen, die zweimal platzen müssen, Steine, die nur herunterfallen, Löwenzahn, der alles drumherum wegpustet, und Donnerblasen, die eine ganze Reihe abräumen. Je nachdem, wie viele Züge übrig sind, bekommst du einen bis drei Sterne. In der Strudelbucht drehen Strudel die Blasen um sich herum nach jedem Schuss.
 
 BAU DEINEN TEICH AUS
-Jedes geschaffte Level bringt Federn. Damit baust du den Steg, die Seerosen, das Schilf, das Entenhaus, das Ruderboot, die Brücke und das Bootshaus – zwölf Dinge insgesamt. Die geretteten Entlein schwimmen im Teich herum, wenn du zurückkommst.
+Jedes geschaffte Level bringt Federn. Damit baust du den Steg, die Seerosen, das Schilf, das Entenhaus, das Ruderboot, die Brücke und das Bootshaus – zwölf Dinge insgesamt. Die geretteten Entlein schwimmen im Teich herum, wenn du zurückkommst. Die nächsten vier Buchten haben je ein eigenes Ufer mit zwölf weiteren Dingen zum Bauen.
 
 HILFSMITTEL
 Die Bombe sprengt alles rund um die Stelle, wo sie landet. Die Regenbogenblase nimmt die Farbe dessen an, was sie trifft. Zielen zeigt die ganze Flugbahn und wo die Blase hängen bleibt.
 
 JEDEN TAG
-Das Tagesgeschenk wächst mit jedem Tag in Folge, und das erste Level jeden Tag bringt doppelte Federn. Deine Herzen füllen sich auf, während du weg bist.
+Das Tagesgeschenk wächst mit jedem Tag in Folge, und das Level des Tages bringt doppelte Federn. Deine Herzen füllen sich auf, während du weg bist. Sammle die Rassen im Entenbuch, öffne die Sternentruhe und rette jede Woche ein goldenes Entlein. Vom 20. Dezember bis 15. Januar liegt Schnee über dem Teich, mit zehn Winterleveln.
 
 Spiel in deinem eigenen Tempo: keine Werbung, kein Konto und kein Zeitdruck in den Leveln. Freiwillige Käufe bringen Münzen, Hilfsmittel und mehr Herzen, aber alle Level und der ganze Teich lassen sich ohne Bezahlen schaffen. Das Spiel gibt es in 15 Sprachen.
 
 Gemacht von 8bitcat.
+```
+
+**What's New**
+```
+Die gesamte Grafik ist neu gezeichnet: der Teich, die Blasen, die Entlein, die Menüs und eine eigene Landschaft für jede Bucht.
+
+• Strudelbucht: 40 neue Level mit Strudeln
+• Ein neues Ufer in vier Buchten mit 48 neuen Dingen zum Bauen
+• Winterteich bis 15. Januar: zehn Winterlevel und ein Schneemann
+• Entenbuch, Sternentruhe, Level des Tages und Entenrettung der Woche
+• Neue Ziele in manchen Leveln, und wähle Hilfsmittel vor dem Start
+• Entenbank: Jeder Sieg spart Münzen, die du freischalten kannst
+• Die Tasten reagieren jetzt auf jedes Tippen
 ```
 
 **Keywords**

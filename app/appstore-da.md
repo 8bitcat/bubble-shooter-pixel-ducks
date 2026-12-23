@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks er et bobleskydespil i varm pixelstil. En storm har 
 SIGT, RAM KANTEN, SPRÆNG
 Træk med fingeren for at sigte. En prikket linje viser vejen og hvordan boblen preller af kanterne, og du slipper for at skyde. Tre i samme farve springer, og alt, der hænger løst, falder ned. Befri alle ællinger, før trækkene slipper op.
 
-200 BANER I FEM VIGE
-Rørvigen, Isvigen, Stenvigen, Mælkebøttevigen og Tordenvigen. Hver vig har en ny forhindring: frosne bobler, der skal sprænges to gange, sten, der kun falder, mælkebøtter, der blæser alt omkring sig væk, og tordenbobler, der tager hele rækken. Få en til tre stjerner efter, hvor mange træk du har tilbage.
+240 BANER I SEKS VIGE
+Rørvigen, Isvigen, Stenvigen, Mælkebøttevigen og Tordenvigen. Hver vig har en ny forhindring: frosne bobler, der skal sprænges to gange, sten, der kun falder, mælkebøtter, der blæser alt omkring sig væk, og tordenbobler, der tager hele rækken. Få en til tre stjerner efter, hvor mange træk du har tilbage. I Hvirvelvigen drejer hvirvlerne boblerne omkring sig efter hvert skud.
 
 BYG DAMMEN OP
-Hver klaret bane giver fjer. Med dem bygger du bryggen, åkanderne, sivene, andehuset, robåden, broen og bådhuset – tolv ting i alt. De reddede ællinger svømmer rundt i dammen, når du kommer tilbage.
+Hver klaret bane giver fjer. Med dem bygger du bryggen, åkanderne, sivene, andehuset, robåden, broen og bådhuset – tolv ting i alt. De reddede ællinger svømmer rundt i dammen, når du kommer tilbage. De næste fire vige har hver sin strand med tolv ting mere at bygge.
 
 HJÆLPEMIDLER
 Bomben sprænger alt omkring, hvor den lander. Regnbueboblen får samme farve som det, den rammer. Sigtet viser hele vejen, og hvor boblen sætter sig fast.
 
 HVER DAG
-Dagens gave vokser for hver dag i træk, og dagens første bane giver dobbelte fjer. Hjerterne fyldes op, mens du er væk.
+Dagens gave vokser for hver dag i træk, og dagens bane giver dobbelte fjer. Hjerterne fyldes op, mens du er væk. Saml racerne i Andebogen, åbn Stjernekisten, og red en guldælling hver uge. Fra 20. december til 15. januar ligger sneen over dammen med ti vinterbaner.
 
 Spil i dit eget tempo: ingen reklamer, ingen konto og intet tidspres i banerne. Frivillige køb giver mønter, hjælpemidler og flere hjerter, men alle baner og hele dammen kan klares uden at betale. Spillet findes på 15 sprog.
 
 Lavet af 8bitcat.
+```
+
+**What's New**
+```
+Al grafik er tegnet om: dammen, boblerne, ællingerne, menuerne og et eget landskab til hver vig.
+
+• Hvirvelvigen: 40 nye baner med hvirvler
+• En ny strand i fire af vigene med 48 nye ting at bygge
+• Vinterdammen til 15. januar: ti vinterbaner og en snemand
+• Andebogen, Stjernekisten, dagens bane og ugens redning
+• Nye mål på nogle baner, og vælg hjælpemidler, før du starter
+• Andebanken: hver sejr sparer mønter, som du kan låse op
+• Knapperne reagerer nu på hvert tryk
 ```
 
 **Keywords**

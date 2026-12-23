@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks è uno sparabolle in un caldo stile pixel art. Una t
 MIRA, RIMBALZA, SCOPPIA
 Trascina il dito per mirare. Una linea tratteggiata mostra il percorso e il rimbalzo sui bordi, e lasci il dito per sparare. Tre bolle dello stesso colore scoppiano e tutto ciò che resta sospeso cade. Libera tutti gli anatroccoli prima che finiscano le mosse.
 
-200 LIVELLI IN CINQUE CALE
-Cala Canneto, Cala Ghiaccio, Cala Sassi, Cala Soffioni e Cala Tuono. Ogni cala porta un nuovo ostacolo: bolle ghiacciate da far scoppiare due volte, sassi che possono solo cadere, soffioni che spazzano via tutto ciò che hanno intorno e bolle tuono che si prendono l'intera fila. Ottieni da una a tre stelle in base alle mosse avanzate.
+240 LIVELLI IN SEI CALE
+Cala Canneto, Cala Ghiaccio, Cala Sassi, Cala Soffioni e Cala Tuono. Ogni cala porta un nuovo ostacolo: bolle ghiacciate da far scoppiare due volte, sassi che possono solo cadere, soffioni che spazzano via tutto ciò che hanno intorno e bolle tuono che si prendono l'intera fila. Ottieni da una a tre stelle in base alle mosse avanzate. A Cala Vortice i vortici fanno girare le bolle intorno a sé dopo ogni tiro.
 
 COSTRUISCI IL LAGHETTO
-Ogni livello superato ti dà piume. Con le piume costruisci il pontile, le ninfee, il canneto, la casa delle anatre, la barca a remi, il ponte e la rimessa: dodici cose in tutto. Gli anatroccoli salvati nuotano nel laghetto quando torni.
+Ogni livello superato ti dà piume. Con le piume costruisci il pontile, le ninfee, il canneto, la casa delle anatre, la barca a remi, il ponte e la rimessa: dodici cose in tutto. Gli anatroccoli salvati nuotano nel laghetto quando torni. Le quattro cale successive hanno ciascuna la propria riva con altre dodici cose da costruire.
 
 AIUTI
 La bomba fa scoppiare tutto intorno a dove atterra. La bolla jolly prende il colore di ciò che colpisce. Il mirino mostra tutto il percorso e dove si attacca la bolla.
 
 OGNI GIORNO
-Il regalo del giorno cresce per ogni giorno di fila, e il primo livello di ogni giorno dà piume doppie. I cuori si ricaricano mentre sei via.
+Il regalo del giorno cresce per ogni giorno di fila, e il livello del giorno dà piume doppie. I cuori si ricaricano mentre sei via. Raccogli le razze nel Libro delle anatre, apri il Forziere stelle e salva un anatroccolo d'oro ogni settimana. Dal 20 dicembre al 15 gennaio la neve copre il laghetto, con dieci livelli invernali.
 
 Gioca con calma: niente pubblicità, nessun account e nessuna fretta nei livelli. Gli acquisti facoltativi danno monete, aiuti e più cuori, ma tutti i livelli e l'intero laghetto si possono completare senza pagare. Il gioco è disponibile in 15 lingue.
 
 Creato da 8bitcat.
+```
+
+**What's New**
+```
+Tutta la grafica è stata ridisegnata: il laghetto, le bolle, gli anatroccoli, i menu e un paesaggio per ogni cala.
+
+• Cala Vortice: 40 nuovi livelli con i vortici
+• Una nuova riva in quattro cale, con 48 cose nuove da costruire
+• Laghetto d'inverno fino al 15 gennaio: dieci livelli e un pupazzo di neve
+• Libro delle anatre, Forziere stelle, livello del giorno e salvataggio della settimana
+• Nuovi obiettivi in alcuni livelli, e scegli gli aiuti prima di iniziare
+• Salvadanaio papera: ogni vittoria mette da parte monete da sbloccare
+• I pulsanti ora rispondono a ogni tocco
 ```
 
 **Keywords**

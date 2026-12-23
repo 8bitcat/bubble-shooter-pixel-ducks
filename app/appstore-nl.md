@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks is een bellenschieter in warme pixelstijl. Een storm
 MIKKEN, KAATSEN, KNALLEN
 Sleep met je vinger om te mikken. Een stippellijn toont de route en hoe de bel tegen de randen kaatst, en je laat los om te schieten. Drie van dezelfde kleur knappen, en alles wat los hangt valt naar beneden. Bevrijd alle eendjes voordat je zetten op zijn.
 
-200 LEVELS IN VIJF BAAIEN
-Rietbaai, IJsbaai, Steenbaai, Paardenbloembaai en Onweersbaai. Elke baai heeft een nieuw obstakel: bevroren bellen die je twee keer moet laten knappen, stenen die alleen vallen, paardenbloemen die alles eromheen wegblazen en onweersbellen die de hele rij meenemen. Verdien één tot drie sterren, afhankelijk van hoeveel zetten je overhoudt.
+240 LEVELS IN ZES BAAIEN
+Rietbaai, IJsbaai, Steenbaai, Paardenbloembaai en Onweersbaai. Elke baai heeft een nieuw obstakel: bevroren bellen die je twee keer moet laten knappen, stenen die alleen vallen, paardenbloemen die alles eromheen wegblazen en onweersbellen die de hele rij meenemen. Verdien één tot drie sterren, afhankelijk van hoeveel zetten je overhoudt. In Draaikolkbaai draaien draaikolken na elk schot de bellen om zich heen.
 
 BOUW DE VIJVER
-Elk gehaald level geeft veren. Daarmee bouw je de steiger, de waterlelies, het riet, het eendenhuis, de roeiboot, de brug en het botenhuis: twaalf dingen in totaal. De geredde eendjes zwemmen rond in de vijver als je terugkomt.
+Elk gehaald level geeft veren. Daarmee bouw je de steiger, de waterlelies, het riet, het eendenhuis, de roeiboot, de brug en het botenhuis: twaalf dingen in totaal. De geredde eendjes zwemmen rond in de vijver als je terugkomt. De volgende vier baaien hebben elk een eigen oever met nog twaalf dingen om te bouwen.
 
 BOOSTERS
 De bom blaast alles op rond de plek waar hij landt. De regenboogbel krijgt de kleur van wat hij raakt. Het vizier toont de hele route en waar de bel blijft plakken.
 
 ELKE DAG
-Het cadeau van de dag groeit met elke dag op rij, en het eerste level van elke dag geeft dubbele veren. Je harten vullen zich bij terwijl je weg bent.
+Het cadeau van de dag groeit met elke dag op rij, en het level van de dag geeft dubbele veren. Je harten vullen zich bij terwijl je weg bent. Verzamel de rassen in het Eendenboek, open de Sterrenkist en red elke week een gouden eendje. Van 20 december tot 15 januari ligt er sneeuw over de vijver, met tien winterlevels.
 
 Speel in je eigen tempo: geen reclame, geen account en geen tijdsdruk in de levels. Optionele aankopen geven munten, boosters en meer harten, maar alle levels en de hele vijver zijn te halen zonder te betalen. De game is beschikbaar in 15 talen.
 
 Gemaakt door 8bitcat.
+```
+
+**What's New**
+```
+Alle graphics zijn opnieuw getekend: de vijver, de bellen, de eendjes, de menu's en een eigen landschap voor elke baai.
+
+• Draaikolkbaai: 40 nieuwe levels met draaikolken
+• Een nieuwe oever in vier baaien, met 48 nieuwe dingen om te bouwen
+• Wintervijver tot 15 januari: tien winterlevels en een sneeuwpop
+• Eendenboek, Sterrenkist, level van de dag en redding van de week
+• Nieuwe doelen in sommige levels, en kies boosters voor je begint
+• Eendenbank: elke winst spaart munten die je kunt vrijspelen
+• Knoppen reageren nu op elke tik
 ```
 
 **Keywords**

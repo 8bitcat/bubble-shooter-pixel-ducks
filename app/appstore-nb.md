@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks er et bobleskytespill i varm pikselstil. En storm ha
 SIKT, SPRETT, SPREKK
 Dra med fingeren for å sikte. En prikket linje viser veien og sprettet mot kantene, og du slipper for å skyte. Tre i samme farge sprekker, og alt som henger løst, faller ned. Befri alle andungene før trekkene tar slutt.
 
-200 BRETT I FEM VIKER
-Sivvika, Isvika, Steinvika, Løvetannvika og Tordenvika. Hver vik har et nytt hinder: frosne bobler som må sprekkes to ganger, steiner som bare faller, løvetann som blåser bort alt rundt seg, og tordenbobler som tar hele raden. Få én til tre stjerner etter hvor mange trekk du har igjen.
+240 BRETT I SEKS VIKER
+Sivvika, Isvika, Steinvika, Løvetannvika og Tordenvika. Hver vik har et nytt hinder: frosne bobler som må sprekkes to ganger, steiner som bare faller, løvetann som blåser bort alt rundt seg, og tordenbobler som tar hele raden. Få én til tre stjerner etter hvor mange trekk du har igjen. I Virvelvika vrir virvlene boblene rundt seg etter hvert skudd.
 
 BYGG OPP DAMMEN
-Hvert klarte brett gir fjær. Med dem bygger du brygga, vannliljene, sivet, andehuset, robåten, brua og båthuset – tolv ting i alt. De reddede andungene svømmer rundt i dammen når du kommer tilbake.
+Hvert klarte brett gir fjær. Med dem bygger du brygga, vannliljene, sivet, andehuset, robåten, brua og båthuset – tolv ting i alt. De reddede andungene svømmer rundt i dammen når du kommer tilbake. De fire neste vikene har hver sin strand med tolv ting til å bygge.
 
 HJELPEMIDLER
 Bomben sprenger alt rundt der den lander. Regnbueboblen får samme farge som det den treffer. Siktet viser hele veien og hvor boblen setter seg fast.
 
 HVER DAG
-Dagens gave vokser for hver dag på rad, og dagens første brett gir doble fjær. Hjertene fylles på mens du er borte.
+Dagens gave vokser for hver dag på rad, og dagens brett gir doble fjær. Hjertene fylles på mens du er borte. Samle rasene i Andeboka, åpne Stjernekisten og redd en gullunge hver uke. Fra 20. desember til 15. januar ligger snøen over dammen, med ti vinterbrett.
 
 Spill i ditt eget tempo: ingen reklame, ingen konto og ikke noe tidspress på brettene. Frivillige kjøp gir mynter, hjelpemidler og flere hjerter, men alle brettene og hele dammen kan klares uten å betale. Spillet finnes på 15 språk.
 
 Laget av 8bitcat.
+```
+
+**What's New**
+```
+All grafikk er tegnet på nytt: dammen, boblene, andungene, menyene og et eget landskap for hver vik.
+
+• Virvelvika: 40 nye brett med virvler
+• En ny strand i fire av vikene, med 48 nye ting å bygge
+• Vinterdammen til 15. januar: ti vinterbrett og en snømann
+• Andeboka, Stjernekisten, dagens brett og ukens redning
+• Nye mål på noen brett, og velg hjelpemidler før du starter
+• Andebanken: hver seier sparer mynter som du kan låse opp
+• Knappene reagerer nå på hvert trykk
 ```
 
 **Keywords**

@@ -24,21 +24,34 @@ Bubble Shooter Pixel: Ducks on kuplanammuntapeli lämpimässä pikselityylissä.
 TÄHTÄÄ, KIMMOTA, PUHKAISE
 Tähtää vetämällä sormella. Pisteviiva näyttää reitin ja kimpoamisen reunoista, ja ammut päästämällä irti. Kolme samanväristä puhkeaa, ja kaikki irrallinen putoaa. Vapauta kaikki ankanpoikaset ennen kuin siirrot loppuvat.
 
-200 TASOA VIIDESSÄ LAHDESSA
-Kaislalahti, Jäälahti, Kivilahti, Voikukkalahti ja Ukkoslahti. Jokaisessa lahdessa on uusi este: jäätyneet kuplat, jotka pitää puhkaista kahdesti, kivet, jotka vain putoavat, voikukat, jotka puhaltavat pois kaiken ympäriltään, ja ukkoskuplat, jotka vievät koko rivin. Saat yhdestä kolmeen tähteä sen mukaan, montako siirtoa jäi jäljelle.
+240 TASOA KUUDESSA LAHDESSA
+Kaislalahti, Jäälahti, Kivilahti, Voikukkalahti ja Ukkoslahti. Jokaisessa lahdessa on uusi este: jäätyneet kuplat, jotka pitää puhkaista kahdesti, kivet, jotka vain putoavat, voikukat, jotka puhaltavat pois kaiken ympäriltään, ja ukkoskuplat, jotka vievät koko rivin. Saat yhdestä kolmeen tähteä sen mukaan, montako siirtoa jäi jäljelle. Pyörrelahdessa pyörteet kääntävät ympärillään olevia kuplia jokaisen laukauksen jälkeen.
 
 RAKENNA LAMPI
-Jokainen läpäisty taso antaa sulkia. Niillä rakennat laiturin, lumpeet, kaislikon, ankkatalon, soutuveneen, sillan ja venevajan – kaikkiaan kaksitoista asiaa. Pelastetut ankanpoikaset uivat lammessa, kun palaat.
+Jokainen läpäisty taso antaa sulkia. Niillä rakennat laiturin, lumpeet, kaislikon, ankkatalon, soutuveneen, sillan ja venevajan – kaikkiaan kaksitoista asiaa. Pelastetut ankanpoikaset uivat lammessa, kun palaat. Neljällä seuraavalla lahdella on kullakin oma ranta, jolla on kaksitoista asiaa lisää rakennettavana.
 
 TEHOSTEET
 Pommi räjäyttää kaiken osumakohdan ympäriltä. Kirjokupla muuttuu samanväriseksi kuin se, mihin se osuu. Tähtäin näyttää koko lentoradan ja kohdan, johon kupla tarttuu.
 
 JOKA PÄIVÄ
-Päivän lahja kasvaa joka peräkkäisenä päivänä, ja päivän ensimmäinen taso antaa tuplasulat. Sydämet täyttyvät, kun olet poissa.
+Päivän lahja kasvaa joka peräkkäisenä päivänä, ja päivän taso antaa tuplasulat. Sydämet täyttyvät, kun olet poissa. Kerää rodut Ankkakirjaan, avaa Tähtiarkku ja pelasta joka viikko kultainen ankanpoikanen. Joulukuun 20. päivästä tammikuun 15. päivään lampi on lumen peitossa, ja pelattavana on kymmenen talvitasoa.
 
 Pelaa omaan tahtiisi: ei mainoksia, ei tiliä eikä aikapainetta tasoissa. Vapaaehtoiset ostot antavat kolikoita, tehosteita ja lisää sydämiä, mutta kaikki tasot ja koko lammen voi pelata läpi maksamatta. Peli on saatavilla 15 kielellä.
 
 Tekijä: 8bitcat.
+```
+
+**What's New**
+```
+Kaikki grafiikka on piirretty uudelleen: lampi, kuplat, ankanpoikaset, valikot ja oma maisema joka lahdelle.
+
+• Pyörrelahti: 40 uutta tasoa, joissa on pyörteitä
+• Uusi ranta neljässä lahdessa ja 48 uutta rakennettavaa asiaa
+• Talvilampi 15. tammikuuta asti: kymmenen talvitasoa ja lumiukko
+• Ankkakirja, Tähtiarkku, päivän taso ja viikon pelastus
+• Uusia tavoitteita joissakin tasoissa, ja valitse tehosteet ennen aloitusta
+• Ankkapankki: jokainen voitto säästää kolikoita, jotka voit avata
+• Painikkeet reagoivat nyt jokaiseen napautukseen
 ```
 
 **Keywords**

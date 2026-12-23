@@ -5,13 +5,13 @@ const ROT = path.resolve(process.argv[2] || 'app/www'), UT = 'tools/out/nyttprov
 const T = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(ROT, q.url.split('?')[0].replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'text/plain' }); r.end(d); }); });
 await new Promise((r) => srv.listen(0, r)); const B = `http://127.0.0.1:${srv.address().port}`;
-const br = await chromium.launch(), fel = []; let n = 0;
+const br = await chromium.launch({ args: ['--mute-audio'] }), fel = []; let n = 0;
 const ok = (v, s) => { n++; if (!v) fel.push(s); console.log(v ? '  ok ' : '  FEL', s); };
 const stj = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i + 1, 3]));
 const BAS = { v: 1, feathers: 500, coins: 1250, ducks: 40, raser: { gul: 35, grasand: 4 }, guide: { steg: 5, klar: true }, sessions: 3, wins: 40, offers: { ankpaket: 1 }, tips: { byt: 1, studs: 1, hjalp: 1, hinder_is: 1, hinder_sten: 1, hinder_mask: 1, hinder_aska: 1 } };
-for (const [namn, S] of [['ny', null], ['bana50', { ...BAS, lvl: 50, stars: stj(49), built: ['brygga', 'nackros'] }], ['bana200', { ...BAS, lvl: 200, stars: stj(200), built: ['brygga'] }]]) {
+await Promise.all([['ny', null], ['bana50', { ...BAS, lvl: 50, stars: stj(49), built: ['brygga', 'nackros'] }], ['bana200', { ...BAS, lvl: 200, stars: stj(200), built: ['brygga'] }]].map(async ([namn, S]) => {
   const p = await (await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
-  p.on('pageerror', (e) => fel.push(`${namn}: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Content Security/.test(m.text())) fel.push(`${namn}: ${m.text()}`); });
+  p.on('pageerror', (e) => fel.push(`${namn}: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|audio device|Content Security/.test(m.text())) fel.push(`${namn}: ${m.text()}`); });
   await p.goto(B + '/audio/lista.json'); if (S) await p.evaluate((s) => localStorage.setItem('ankor.save', JSON.stringify(s)), S);
   await p.goto(B + '/?safe&lang=sv'); await p.waitForFunction(() => window.__dk?.ready); await p.waitForTimeout(700);
   const r = await p.evaluate(async () => {
@@ -34,5 +34,5 @@ for (const [namn, S] of [['ny', null], ['bana50', { ...BAS, lvl: 50, stars: stj(
     await p.waitForTimeout(1500); await p.screenshot({ path: `${UT}/${namn}-vinst.png` });
     for (const d of ['banor', 'shop', 'meny', 'dammen']) { await p.evaluate((d) => { const G = __dk.G; G.dlg.open = null; G.dlg.queue.length = 0; G.goto('home'); G.dlg.show(d); }, d); await p.waitForTimeout(500); await p.screenshot({ path: `${UT}/${namn}-${d}.png` }); }
   } else ok(r.scen === 'play', 'ny: första starten går rakt in i bana 1');
-}
+}));
 await br.close(); srv.close(); console.log(fel.length ? 'FEL:\n' + fel.join('\n') : `✓ ${n} kontroller klara, inga fel`); process.exit(fel.length ? 1 : 0);
